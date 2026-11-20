@@ -136,10 +136,18 @@ try {
   fs.writeFileSync(path.join(dist, '404.html'), page(notFound));
 
   // ── 3. sitemap.xml ──
+  // Real URLs only (every route below was actually written to dist/), the
+  // production domain, a git-derived lastmod, and the product photos as
+  // image entries so they are discoverable in image search.
   const urls = routes
-    .map((r) => `  <url>\n    <loc>${abs(r.path)}</loc>\n    <lastmod>${r.lastmod}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority.toFixed(1)}</priority>\n  </url>`)
+    .map((r) => {
+      const images = (r.images || [])
+        .map((img) => `\n    <image:image>\n      <image:loc>${img.loc}</image:loc>\n      <image:title>${img.title}</image:title>\n    </image:image>`)
+        .join('');
+      return `  <url>\n    <loc>${abs(r.path)}</loc>\n    <lastmod>${r.lastmod}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority.toFixed(1)}</priority>${images}\n  </url>`;
+    })
     .join('\n');
-  fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>\n`);
 
   // ── 4. robots.txt — explicit allow for every search + AI crawler ──
   const privateDisallows = ['/admin', '/checkout', '/order-success', '/track-order', '/wishlist', '/feedback', '/api/'];

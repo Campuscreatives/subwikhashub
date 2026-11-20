@@ -87,12 +87,13 @@ export default function AdminEmailSettings() {
         updatedAt: new Date(),
       }, { merge: true });
       const token = await auth.currentUser?.getIdToken();
-      const res = await fetch('/api/send-test-email', {
+      const res = await fetch('/api/admin-email', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({ action: 'test' }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -113,13 +114,13 @@ export default function AdminEmailSettings() {
     setRetrying(key);
     try {
       const token = await auth.currentUser?.getIdToken();
-      const res = await fetch('/api/retry-email', {
+      const res = await fetch('/api/admin-email', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ key }),
+        body: JSON.stringify({ action: 'retry', key }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {

@@ -6,7 +6,7 @@ import {
   storyParagraphs, storyHighlight, storyThanks, milestones, values, howItsMade, aboutFacts,
 } from '../data/aboutContent.js';
 import {
-  SITE, SUMMARY, DELIVERY_SUMMARY, PRICE_RANGE, rupee, priceText, daysText, liveProducts, CITY_LINE, goodImages,
+  SITE, SUMMARY, DELIVERY_SUMMARY, PRICE_RANGE, rupee, priceText, daysText, liveProducts, CITY_LINE, goodImages, abs,
 } from '../data/site.js';
 import {
   categoryPages, giftPages, blogPosts, productsForPage, listStats, buildProductFaqs,
@@ -377,7 +377,12 @@ export function buildRoutes() {
   add('/shop', staticHeads.shop(), <ShopBody />, ['src/data/products.js', 'src/pages/Shop/Shop.jsx'], { changefreq: 'weekly', priority: 0.9 });
   categoryPages.forEach((c) => add(`/category/${c.slug}`, categoryHead(c, productsForPage(c)), <CategoryBody c={c} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
   giftPages.forEach((g) => add(`/gifts/${g.slug}`, giftHead(g, productsForPage(g)), <GiftBody g={g} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
-  products.forEach((p) => add(`/product/${p.slug}`, productHead(p), <ProductBody p={p} />, ['src/data/products.js'], { priority: 0.8 }));
+  products.forEach((p) => add(`/product/${p.slug}`, productHead(p), <ProductBody p={p} />, ['src/data/products.js'], {
+    priority: 0.8,
+    // The product's real photos, so they can be listed in the image sitemap —
+    // image search is a genuine source of traffic for a gift shop.
+    images: goodImages(p).map((src) => ({ loc: abs(src), title: `${p.name} — handmade in ${SITE.city}` })),
+  }));
   add('/blog', staticHeads.blog(), <BlogIndexBody />, ['src/data/seoContent.js'], { priority: 0.6 });
   blogPosts.forEach((b) => add(`/blog/${b.slug}`, blogHead(b), <BlogPostBody post={b} />, ['src/data/seoContent.js'], { priority: 0.6, lastmod: b.date }));
   add('/about', staticHeads.about(), <AboutBody />, ['src/pages/About/About.jsx', 'src/data/aboutContent.js']);

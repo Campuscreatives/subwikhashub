@@ -114,7 +114,10 @@ export default function ProductCard({ product }) {
         {product.images.map((src, i) => (
           <img
             key={i} src={src} alt={productImageAlt(product, i)}
+            width="600"
+            height="600"
             loading="lazy"
+            decoding="async"
             className={`${styles.img} ${imgIdx === i ? styles.imgVisible : ''}`}
           />
         ))}

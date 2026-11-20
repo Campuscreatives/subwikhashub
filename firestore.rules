@@ -153,16 +153,33 @@ service cloud.firestore {
     // Customer-submitted gift reminders (name/email/date) — anyone can create one
     // (that's the point of the feature), nobody can read/list them back except the
     // admin/cron job (which uses the Admin SDK and bypasses this anyway).
+    //
+    // The create is limited to exactly these fields, so an open create cannot be
+    // used to write anything else into the collection.
     match /reminders/{reminderId} {
-      allow create: if true;
+      allow create: if request.resource.data.keys().hasOnly([
+        'name', 'email', 'occasion', 'date', 'recurringYearly', 'notified', 'createdAt'
+      ]);
       allow read, update, delete: if isAdmin();
     }
 
-    // Referral codes: publicly readable so a referral link can be validated
-    // client-side pre-checkout; only the server (Admin SDK) or admin creates/updates them.
+    // Referral codes — one per customer, created by the browser after their order
+    // (src/pages/OrderSuccess/OrderSuccess.jsx) and validated by the server at
+    // checkout (api/create-order.js).
+    //
+    // These used to be publicly READABLE, which published every customer's name
+    // and email address to anyone who opened the collection in the Firebase
+    // console. The client stopped reading this collection a long time ago (the
+    // checkout validates the code on the server instead), so the read is now
+    // admin-only and the leak is closed.
+    //
+    // Creating one is still open — that is the feature — but only with these
+    // fields, and only with a zero use count.
     match /referrals/{referralId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly([
+        'code', 'ownerName', 'ownerEmail', 'uses', 'createdAt'
+      ]) && request.resource.data.uses == 0;
     }
 
     // UGC gallery: public reads only for approved photos; admin manages everything.

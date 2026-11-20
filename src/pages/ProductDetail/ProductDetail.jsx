@@ -241,7 +241,18 @@ export default function ProductDetail() {
         {/* Images */}
         <div className={styles.images}>
           <div className={styles.mainImg}>
-            <img src={product.images[activeImg]} alt={productImageAlt(product, activeImg)} loading="lazy" />
+            {/* The main product photo is this page's Largest Contentful Paint — it
+                must load eagerly and be fetched first, or the page looks empty
+                while the browser lazily fetches the one image that matters. */}
+            <img
+              src={product.images[activeImg]}
+              alt={productImageAlt(product, activeImg)}
+              width="800"
+              height="800"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
             {product.badge && <span className={styles.badge}>{product.badge}</span>}
             {discount > 0 && <span className={styles.discountTag}>−{discount}% OFF</span>}
           </div>

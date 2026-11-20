@@ -44,6 +44,88 @@ Custom domain: change `SITE.url` in `src/data/site.js`, rebuild, and add a 301 f
 Open TODOs are marked `TODO(owner)` in `src/data/site.js` (phone number, founder one-liner) and
 `src/data/seoContent.js` (review the for-him / for-her picks; add first-hand resin process details).
 
+### Validating the build
+
+```powershell
+npm run build            # prerenders every route and writes the crawl files
+npm run check:imports    # every relative import resolves (catches server-only typos)
+npm run check:seo        # validates the BUILT output in dist/
+npm run check:seo:live   # the same checks, plus a live fetch of robots/sitemap/llms + a 404 test
+```
+
+`check:seo` fails the build on: a missing/duplicate title or description, a canonical pointing at
+another host, a public page carrying `noindex`, invalid or duplicated JSON-LD, an image without
+`alt`, an internal link to a page that was never built, a sitemap URL that is private or was never
+built, a sitemap/llms.txt link to a missing page, or a `robots.txt` that disallows the whole site.
+
+### Performance — what is already done, and how to measure it
+
+Already in the code:
+
+| Change | Where | Why |
+|---|---|---|
+| Every route is code-split (`React.lazy`) | `src/App.jsx` | a visitor to `/shop` never downloads the checkout, admin or game bundles |
+| three.js loads only when the 3D section is near the viewport, and the render loop **stops** when it is scrolled past or the tab is hidden | `src/components/Scroll3DShowcase/` | a permanent 60fps WebGL loop was the most expensive thing on Home and Shop |
+| The custom cursor does not run at all without a mouse, and stops when the pointer is idle | `src/components/Cursor/` | it was running a rAF loop on every page, phones included |
+| The splash screen opens as soon as the page is ready (700ms minimum) instead of blocking for a fixed 2.6s | `src/components/Loader/` | the site was waiting on a timer, not on the network |
+| Webfonts use `display=swap` and load asynchronously | `index.html` | without `swap` the text is invisible until the font arrives (LCP + CLS) |
+| The LCP image on a product page is `fetchpriority="high"` and eager; every other image is lazy | `src/pages/ProductDetail/` | the main photo is the Largest Contentful Paint |
+| Images carry `width`/`height` so the layout is reserved before they load | `ProductCard`, `ProductDetail`, `Home` | Cumulative Layout Shift |
+| Photos uploaded in the personalization studio are resized in the browser before upload | `src/lib/cloudinary.js` | 8MB phone photos become ~200KB — much faster upload, far less memory |
+| Hashed assets are cached for a year; HTML and crawl files revalidate | `vercel.json` | repeat visits are instant |
+
+**To measure it (don't trust the code — measure):**
+
+1. **Vercel Speed Insights** — Vercel dashboard → project → **Speed Insights** → Enable. It installs a
+   small script and shows **real-user** LCP, INP and CLS as they happen, which is the number Google
+   actually uses. No npm dependency needed; it asks you to paste one `<script>` into `index.html`.
+2. **PageSpeed Insights** — <https://pagespeed.web.dev/> → paste the URL → *Mobile* and *Desktop*.
+3. **Lighthouse from a terminal** (needs Chrome installed):
+   `npx lighthouse https://subwikhahub.vercel.app --preset=desktop --view`
+4. **In Chrome DevTools** → *Performance* → record → *Lighthouse* panel; use *4× CPU slowdown* and
+   *Slow 4G* to see what a mid-range phone on mobile data actually experiences.
+
+Targets: **LCP ≤ 2.5s**, **INP ≤ 200ms**, **CLS ≤ 0.1** (75th percentile of real visits).
+Note that LCP on this site is dominated by the hero image and the webfont — check those first.
+
+### Search console, analytics and verification (manual steps)
+
+Nothing below is automatic — each needs an account you own. No tokens are committed to the repo.
+
+| What | Where | What to do |
+|---|---|---|
+| Google Search Console | search.google.com/search-console | *Add property* → **Domain** → verify with DNS TXT (or URL prefix with a file). Then **Sitemaps** → paste `sitemap.xml` |
+| Bing Webmaster Tools | bing.com/webmasters | *Add site* → import from GSC or verify with a meta tag. Submit `sitemap.xml` under **Sitemaps** |
+| Google Analytics 4 | analytics.google.com | The property ID already in `index.html` is `G-1C7MSJXVCN` — confirm it is the right property, or replace it in `index.html` |
+| Microsoft Clarity | clarity.microsoft.com | Optional. Add the project, then paste its snippet into `index.html` next to the GA4 tag |
+| Core Web Vitals | PageSpeed Insights / GSC | CrUX data appears in GSC → *Experience* once the site has real visitors |
+
+**To verify the site with a file** (works for both GSC and Bing without DNS access): create
+`public/google-verification.html` (and/or `public/bing-verification.html`) containing the meta tag
+the console gives you, then rebuild — the file is served at `/google-verification.html`.
+
+**Domain verification via DNS** (recommended once a real domain is added): the console gives a TXT
+record; add it at the domain registrar. This survives the site moving and covers every subdomain.
+
+**To move to a real domain:** set `SITE.url` in `src/data/site.js` to the new origin, rebuild (every
+canonical, sitemap entry, OG URL and schema URL derives from it), and add a **301** from
+`subwikhahub.vercel.app` to the new domain in Vercel → *Settings → Domains → Redirects* — otherwise
+the two versions compete and the wrong one can be indexed.
+
+**Environment variables** (Vercel → Settings → Environment Variables — never in the repo):
+
+| Variable | Used by | Required? |
+|---|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | every `api/` function (Admin SDK) | **yes** |
+| `RAZORPAY_KEY_SECRET` | `create-order`, `verify-payment`, `razorpay-webhook` | **yes** (live key before launch) |
+| `RAZORPAY_WEBHOOK_SECRET` | `razorpay-webhook` — without it the webhook refuses to act | recommended |
+| `ADMIN_NOTIFICATION_EMAIL` | fallback address for notifications | or set it in `/admin/settings` |
+| `EMAIL_PROVIDER` | `emailjs` (default) or `resend` | optional |
+| `EMAIL_FROM` | the sender address for Resend | with Resend |
+| `RESEND_API_KEY` | Resend sending | with Resend |
+| `EMAILJS_BUYER_TEMPLATE_ID` | customer emails (order confirmation, feedback request) | for customer email via EmailJS |
+| `CRON_SECRET` | locks down `/api/send-reminders` — if set, the caller must send the same value in an `x-cron-secret` header | optional but recommended |
+
 ## Gift orders / surprise delivery
 
 Customers can send a gift to somebody else instead of ordering for themselves. The checkout keeps
@@ -249,7 +331,7 @@ abandoned, failed, converted, conversion rate, potential revenue, recovered reve
 trend), and the detail drawer with the WhatsApp button, a call button, the follow-up status
 buttons, scheduling a follow-up date, private notes and mark-as-lost/converted/reopen.
 
-**Retention** — the nightly cron (`/api/sweep-leads`) marks stale checkouts abandoned and deletes
+**Retention** — the nightly cron (`/api/send-reminders`, which also runs the lead sweep) marks stale checkouts abandoned and deletes
 leads that never converted once they are older than the retention window (default 90 days,
 configurable in /admin/leads). Set the retention to 0 to keep leads forever.
 
@@ -373,8 +455,8 @@ order from being created.
 
 ### Admin-only endpoints
 
-- `POST /api/send-test-email` — sends the test email (admin token required).
-- `POST /api/retry-email` — re-sends a logged notification (admin token required).
+- `POST /api/admin-email` — `{ action: 'test' }` sends the test email, `{ action: 'retry', key }`
+  re-sends a logged notification (admin token required).
 
 Both check the Firebase ID token server-side and only accept the admin account.
 

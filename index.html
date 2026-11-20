@@ -23,10 +23,28 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonts: `display=swap` means the text is painted immediately in the fallback
+         face and swaps when the webfont arrives (without it the text stays INVISIBLE
+         until the font loads — the classic "invisible text" LCP/CLS killer). The
+         stylesheet itself is loaded asynchronously so it never blocks the first paint;
+         the <noscript> copy keeps the fonts working if JavaScript is off. -->
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Nunito:wght@300;400;500;600;700&display=swap"
+    />
     <link
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Nunito:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Nunito:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- Razorpay's checkout.js was previously loaded here in <head> on every single page —
          it's now loaded on-demand only on /checkout (see src/pages/Checkout/Checkout.jsx),

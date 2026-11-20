@@ -174,7 +174,15 @@ export default function Home() {
           ].map(({ label, emoji, img, to }, i) => (
             <RevealSection key={label} delay={i * 80}>
               <Link to={to} className={styles.catCard}>
-                <img src={img} alt={`${label} — handmade gifts from ${SITE.city}`} className={styles.catImg} />
+                <img
+                  src={img}
+                  alt={`${label} — handmade gifts from ${SITE.city}`}
+                  width="600"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                  className={styles.catImg}
+                />
                 <div className={styles.catOverlay} />
                 <div className={styles.catLabel}>
                   <span className={styles.catEmoji}>{emoji}</span>

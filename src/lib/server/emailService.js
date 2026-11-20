@@ -25,7 +25,7 @@ import {
   EMAIL_SETTINGS_DOC,
   NOTIFICATION_TYPE,
 } from '../emailConfig.js';
-import { SITE } from '../site.js';
+import { SITE } from '../../data/site.js';
 
 /**
  * Resolves the effective email settings.

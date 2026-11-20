@@ -106,6 +106,34 @@ export function breadcrumbSchema(items) {
   };
 }
 
+/**
+ * The page itself.
+ *
+ * Every page on the site describes itself with this — its name, its URL, the
+ * site it belongs to, the business it is about, and its breadcrumb trail. It
+ * is what tells an AI engine (or a rich result) "this URL is a page about
+ * this shop", not just "a URL that happens to contain some text".
+ */
+export function webPageSchema({
+  name, description, path, image, type = 'WebPage', datePublished, dateModified, breadcrumb,
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': type,
+    '@id': `${abs(path)}#webpage`,
+    url: abs(path),
+    name,
+    description,
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': abs('/#website') },
+    about: { '@id': abs('/#organization') },
+    ...(breadcrumb ? { breadcrumb } : {}),
+    ...(image ? { primaryImageOfPage: { '@type': 'ImageObject', url: abs(image) } } : {}),
+    ...(datePublished ? { datePublished } : {}),
+    ...(dateModified ? { dateModified } : {}),
+  };
+}
+
 export function faqSchema(faqs) {
   return {
     '@context': 'https://schema.org',
@@ -213,7 +241,24 @@ export function articleSchema(post) {
 }
 
 // ───────────────────────── Head objects ─────────────────────────
-function head({ title, description, path, image, imageAlt, type = 'website', robots, jsonLd = [], preload }) {
+function head({
+  title, description, path, image, imageAlt, type = 'website', robots, jsonLd = [], preload,
+  datePublished, dateModified, breadcrumb,
+}) {
+  // Every page describes itself. The WebPage object is added here rather than in
+  // each caller, so no page can forget it — and because both the prerender and
+  // the runtime <Seo> component render this same object, the two can't disagree.
+  const webPage = webPageSchema({
+    name: title,
+    description,
+    path: path === '/' ? '/' : path,
+    image: image || SITE.ogImage,
+    type: 'WebPage',
+    datePublished,
+    dateModified,
+    breadcrumb,
+  });
+
   return {
     title,
     description,
@@ -224,7 +269,7 @@ function head({ title, description, path, image, imageAlt, type = 'website', rob
     isDefaultImage: !image,
     type,
     robots,
-    jsonLd,
+    jsonLd: [webPage, ...jsonLd],
     preload,
   };
 }
@@ -404,6 +449,10 @@ export function blogHead(post) {
     image: post.image,
     imageAlt: post.imageAlt,
     type: 'article',
+    // The real publication date of the guide — an AI engine deciding whether a
+    // page is current reads this, so it must be the actual date, never today's.
+    datePublished: post.date,
+    dateModified: post.updatedDate || post.date,
     jsonLd: [
       articleSchema(post),
       breadcrumbSchema([HOME, crumb('Blog', '/blog'), crumb(post.title, `/blog/${post.slug}`)]),
