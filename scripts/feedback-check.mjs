@@ -4,7 +4,7 @@
 // a visitor can and cannot do, and they are all pure functions.
 //
 //   node scripts/feedback-check.mjs
-import handler from '../api/feedback/[...path].js';
+import handler from '../api/feedback.js';
 import {
   checkRequest,
   generateFeedbackToken,
@@ -39,19 +39,34 @@ function mockRes() {
 console.log('\nRouting');
 {
   const res = mockRes();
-  await handler({ method: 'GET', query: { path: ['nonsense'] }, headers: {} }, res);
-  check('an unknown path returns 404', res.statusCode === 404, `got ${res.statusCode}`);
+  await handler({ method: 'GET', query: { action: 'nonsense' }, headers: {} }, res);
+  check('an unknown action returns 404', res.statusCode === 404, `got ${res.statusCode}`);
   check('the 404 body is JSON with ok:false', res.body && res.body.ok === false);
 }
 {
   const res = mockRes();
-  await handler({ method: 'GET', query: { path: ['admin', 'list'] }, headers: {} }, res);
-  check('an admin route without a token returns 401', res.statusCode === 401, `got ${res.statusCode}`);
+  await handler({ method: 'GET', query: {}, headers: {} }, res);
+  check('a missing action returns 404', res.statusCode === 404, `got ${res.statusCode}`);
 }
 {
   const res = mockRes();
-  await handler({ method: 'POST', query: { path: ['admin', 'request'] }, headers: {} }, res);
+  await handler({ method: 'GET', query: { action: 'admin.list' }, headers: {} }, res);
+  check('an admin action without a token returns 401', res.statusCode === 401, `got ${res.statusCode}`);
+}
+{
+  const res = mockRes();
+  await handler({ method: 'POST', query: { action: 'admin.request' }, headers: {} }, res);
   check('an admin POST without a token returns 401', res.statusCode === 401, `got ${res.statusCode}`);
+}
+{
+  const res = mockRes();
+  await handler({ method: 'PATCH', query: { action: 'admin.status', ref: 'FB-ABC123' }, headers: {} }, res);
+  check('an admin PATCH without a token returns 401', res.statusCode === 401, `got ${res.statusCode}`);
+}
+{
+  const res = mockRes();
+  await handler({ method: 'DELETE', query: { action: 'admin.delete', ref: 'FB-ABC123' }, headers: {} }, res);
+  check('an admin DELETE without a token returns 401', res.statusCode === 401, `got ${res.statusCode}`);
 }
 
 // ── 2. The token rules ────────────────────────────────────────────────────

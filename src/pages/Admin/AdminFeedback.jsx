@@ -69,6 +69,9 @@ export default function AdminFeedback() {
   const [reply, setReply] = useState('');
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState('');
+  // The personal review link for an order, so it can be copied and sent by
+  // hand (WhatsApp, Instagram DM) instead of by email.
+  const [manualLink, setManualLink] = useState(null);
 
   // ── Load everything the panel needs ───────────────────────────────────
   useEffect(() => {
@@ -178,7 +181,8 @@ export default function AdminFeedback() {
   const resendRequest = async (orderId) => {
     setBusy(`resend-${orderId}`);
     try {
-      const data = await adminFetch('/api/feedback/admin/resend', { orderId });
+      const data = await adminFetch('/api/feedback?action=admin.resend', { orderId });
+      if (data.link) setManualLink({ orderId, link: data.link });
       toast.success(data.sent ? 'The invitation went out again' : 'The invitation was not sent');
       const snap = await getDocs(collection(db, REQUESTS_COLLECTION));
       setRequests(snap.docs.map(d => ({ firestoreId: d.id, ...d.data() })));
@@ -193,7 +197,7 @@ export default function AdminFeedback() {
   const runReminders = async () => {
     setBusy('reminders');
     try {
-      const data = await adminFetch('/api/feedback/admin/reminders', {});
+      const data = await adminFetch('/api/feedback?action=admin.reminders', {});
       toast.success(`${data.remindersSent || 0} reminder${data.remindersSent === 1 ? '' : 's'} sent`);
     } catch (err) {
       console.error(err);
@@ -203,11 +207,21 @@ export default function AdminFeedback() {
     }
   };
 
+  const copyManualLink = async () => {
+    if (!manualLink) return;
+    try {
+      await navigator.clipboard.writeText(manualLink.link);
+      toast.success('Link copied — paste it into a WhatsApp or DM');
+    } catch {
+      toast.error('Could not copy it — select the link and copy it by hand');
+    }
+  };
+
   const exportCsv = async () => {
     setBusy('export');
     try {
       const token = await auth.currentUser?.getIdToken();
-      const res = await fetch('/api/feedback/admin/export', {
+      const res = await fetch('/api/feedback?action=admin.export', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('The export failed.');
@@ -509,6 +523,35 @@ export default function AdminFeedback() {
                   </tbody>
                 </table>
               </div>
+            )}
+
+            {manualLink && (
+              <section className={styles.card}>
+                <h4 className={styles.cardTitle}>🔗 The personal link for {manualLink.orderId}</h4>
+                <p className={styles.hint}>
+                  This link opens the review form for that one order and nothing else. It is not
+                  stored anywhere — only a hash of its token is — so if you lose it, press
+                  <strong> Re-send</strong> above to make a new one (the old one stops working).
+                </p>
+                <input
+                  className={styles.numberInput}
+                  readOnly
+                  value={manualLink.link}
+                  onFocus={e => e.target.select()}
+                  aria-label="The review link"
+                />
+                <div className={styles.actionRow}>
+                  <button className={styles.primaryBtn} onClick={copyManualLink}>📋 Copy link</button>
+                  <a
+                    className={styles.smallBtn}
+                    href={`https://wa.me/?text=${encodeURIComponent(`Hi! We would love to hear what you thought of your gift — it takes less than a minute: ${manualLink.link}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    💬 Send on WhatsApp
+                  </a>
+                </div>
+              </section>
             )}
           </>
         )}

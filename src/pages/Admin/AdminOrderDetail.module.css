@@ -613,6 +613,44 @@
 .feedbackBtn:hover:not(:disabled) { background: rgba(201, 168, 76, 0.22); }
 .feedbackBtn:disabled { opacity: 0.5; cursor: default; }
 
+/* The personal review link — shown after an invitation is created so it can
+   be copied and sent by hand. */
+.feedbackLinkBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px 16px;
+  background: rgba(201, 168, 76, 0.06);
+  border: 1px solid rgba(201, 168, 76, 0.3);
+  border-radius: 10px;
+}
+
+.feedbackLinkLabel { font-size: 0.72rem; color: rgba(255, 255, 255, 0.55); }
+
+.feedbackLinkInput {
+  width: 100%;
+  padding: 9px 12px;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #c9a84c;
+  font-family: monospace;
+  font-size: 0.74rem;
+  outline: none;
+}
+
+.feedbackLinkInput:focus { border-color: rgba(201, 168, 76, 0.5); }
+
+.feedbackLinkActions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.feedbackLinkActions a {
+  display: inline-block;
+  text-decoration: none;
+  text-align: center;
+}
+
 .recipientError {
   padding: 14px 16px;
   background: rgba(245, 158, 11, 0.08);

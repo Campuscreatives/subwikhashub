@@ -6,7 +6,7 @@
 // it on from the dashboard) — not editing a dozen components.
 //
 // Shared by the browser (the form, the admin panel) and the server
-// (api/feedback/submit), so what a customer can submit is exactly what the
+// (api/feedback.js), so what a customer can submit is exactly what the
 // server accepts.
 
 export const FEEDBACK_CATEGORIES = {

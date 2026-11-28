@@ -425,27 +425,35 @@ featured flag, the attachment URLs, the status, the admin reply, the internal no
 timestamps.
 
 **The API** — every endpoint lives in one serverless function,
-[`api/feedback/[...path].js`](api/feedback/[...path].js), because Vercel's Hobby plan allows only
-12 functions per deployment:
+[`api/feedback.js`](api/feedback.js), because Vercel's Hobby plan allows only
+12 functions per deployment. The action is a query parameter, so there is exactly one route and
+nothing depends on catch-all routing:
 
 | Endpoint | What it does |
 | --- | --- |
-| `POST /api/feedback/submit` | A customer submits feedback or a review |
-| `GET /api/feedback/public` | The approved reviews (with product, rating and sort filters) |
-| `GET /api/feedback/summary` | The average rating, the count and the distribution |
-| `GET /api/feedback/verify/<token>` | What a review link is for (used by the review page) |
-| `GET /api/feedback/admin/list` | Every review + the totals (admin) |
-| `GET /api/feedback/admin/requests` | The invitation log (admin) |
-| `GET/PATCH /api/feedback/admin/settings` | The review settings (admin) |
-| `GET /api/feedback/admin/export` | The CSV export (admin) |
-| `POST /api/feedback/admin/reminders` | Run the one-time nudge now (admin) |
-| `POST /api/feedback/admin/request` | Invite a customer to review (admin) |
-| `POST /api/feedback/admin/resend` | Re-issue a link — the token is rotated (admin) |
-| `PATCH /api/feedback/admin/<ref>/status\|featured\|reply\|notes` | Moderate one review (admin) |
-| `DELETE /api/feedback/admin/<ref>` | Delete one review (admin) |
+| `POST /api/feedback?action=submit` | A customer submits feedback or a review |
+| `GET /api/feedback?action=public` | The approved reviews (with product, rating and sort filters) |
+| `GET /api/feedback?action=summary` | The average rating, the count and the distribution |
+| `GET /api/feedback?action=verify&token=…` | What a review link is for (used by the review page) |
+| `GET /api/feedback?action=admin.list` | Every review + the totals (admin) |
+| `GET /api/feedback?action=admin.requests` | The invitation log (admin) |
+| `GET/PATCH /api/feedback?action=admin.settings` | The review settings (admin) |
+| `GET /api/feedback?action=admin.export` | The CSV export (admin) |
+| `POST /api/feedback?action=admin.reminders` | Run the one-time nudge now (admin) |
+| `POST /api/feedback?action=admin.request&orderId=…` | Invite a customer to review (admin) |
+| `POST /api/feedback?action=admin.resend&orderId=…` | Re-issue a link — the token is rotated (admin) |
+| `PATCH /api/feedback?action=admin.status\|featured\|reply\|notes&ref=…` | Moderate one review (admin) |
+| `DELETE /api/feedback?action=admin.delete&ref=…` | Delete one review (admin) |
 
-Every `/admin/...` route checks the caller's Firebase ID token against the admin account, exactly
+Every `admin.*` action checks the caller's Firebase ID token against the admin account, exactly
 like the other admin endpoints.
+
+**Sending the link by hand.** The order page and the admin panel's **Invitations** tab both show
+the personal link after an invitation is created, with a **📋 Copy link** button and a
+**💬 Send on WhatsApp** button — so you can invite a customer over WhatsApp or Instagram DM
+instead of by email. The link is only ever shown to you, at the moment you create it: it is not
+stored (only a hash of its token is), so if you lose it, press **Re-send** to make a new one —
+which retires the old link.
 
 **/admin/feedback** — three tabs:
 
@@ -594,7 +602,7 @@ order from being created.
 
 - `POST /api/admin-email` — `{ action: 'test' }` sends the test email, `{ action: 'retry', key }`
   re-sends a logged notification (admin token required).
-- `POST /api/feedback/admin/*` — the review invitation, the re-send, the reminder run, the settings
+- `POST /api/feedback?action=admin.*` — the review invitation, the re-send, the reminder run, the settings
   and the CSV export (see the feedback section above).
 
 Both check the Firebase ID token server-side and only accept the admin account.

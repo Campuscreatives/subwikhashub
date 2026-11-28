@@ -7,6 +7,7 @@ import {
   FEEDBACK_CATEGORY_CONFIG,
 } from '../../lib/feedback';
 import { uploadToCloudinary } from '../../lib/cloudinary';
+import { submitFeedback } from '../../lib/reviewsApi';
 import styles from './FeedbackForm.module.css';
 
 const MESSAGE_LIMIT = 1500;
@@ -142,32 +143,27 @@ export default function FeedbackForm({
     submittingRef.current = true;
     setSubmitting(true);
     try {
-      const res = await fetch('/api/feedback/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          token: token || undefined,
-          category: category || fixedCategory,
-          name: form.name,
-          phone: form.phone,
-          email: form.email,
-          rating: form.rating || null,
-          productQualityRating: form.productQualityRating || null,
-          packagingRating: form.packagingRating || null,
-          deliveryRating: form.deliveryRating || null,
-          recommendation: form.recommendation,
-          message: form.message,
-          details,
-          productId,
-          productName,
-          orderId,
-          sourcePage,
-          isAnonymous: canBeAnonymous && form.isAnonymous,
-          attachmentUrls: attachments.filter(a => !a.uploading).map(a => a.url),
-        }),
+      const data = await submitFeedback({
+        token: token || undefined,
+        category: category || fixedCategory,
+        name: form.name,
+        phone: form.phone,
+        email: form.email,
+        rating: form.rating || null,
+        productQualityRating: form.productQualityRating || null,
+        packagingRating: form.packagingRating || null,
+        deliveryRating: form.deliveryRating || null,
+        recommendation: form.recommendation,
+        message: form.message,
+        details,
+        productId,
+        productName,
+        orderId,
+        sourcePage,
+        isAnonymous: canBeAnonymous && form.isAnonymous,
+        attachmentUrls: attachments.filter(a => !a.uploading).map(a => a.url),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
+      if (!data.ok) {
         if (data.duplicate) {
           setDone(true);
           setReference(data.reference || '');

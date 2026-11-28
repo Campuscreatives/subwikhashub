@@ -2,50 +2,51 @@
 //
 // Why one file: Vercel's Hobby plan allows 12 serverless functions per
 // deployment and this project is already close to the limit, so the whole
-// feedback API is a catch-all route (`/api/feedback/*`) that dispatches on
-// the path.
+// feedback API lives here.
 //
-//   POST   /api/feedback/submit                      -> a customer submits
-//   GET    /api/feedback/public                      -> approved reviews
-//   GET    /api/feedback/public/<productId>          -> approved reviews for a product
-//   GET    /api/feedback/summary                     -> rating summary + featured
-//   GET    /api/feedback/verify/<token>              -> what a feedback link is for
+// The action is in the query string, not in the path — `/api/feedback?action=…`
+// — so there is exactly one route and no catch-all routing to depend on.
 //
-//   GET    /api/feedback/admin/list                  -> all reviews + stats   (admin)
-//   GET    /api/feedback/admin/requests              -> the invitation log    (admin)
-//   GET    /api/feedback/admin/settings              -> settings              (admin)
-//   PATCH  /api/feedback/admin/settings              (admin)
-//   GET    /api/feedback/admin/export                -> CSV                   (admin)
-//   POST   /api/feedback/admin/reminders             -> run the nudge now     (admin)
-//   POST   /api/feedback/admin/request               -> invite a customer     (admin)
-//   POST   /api/feedback/admin/resend                -> re-issue a link       (admin)
-//   GET    /api/feedback/admin/<reference>           -> one review            (admin)
-//   PATCH  /api/feedback/admin/<reference>/status    (admin)
-//   PATCH  /api/feedback/admin/<reference>/featured  (admin)
-//   PATCH  /api/feedback/admin/<reference>/reply     (admin)
-//   PATCH  /api/feedback/admin/<reference>/notes     (admin)
-//   DELETE /api/feedback/admin/<reference>           (admin)
+//   POST   ?action=submit                       → a customer submits
+//   GET    ?action=public                       → approved reviews (public)
+//   GET    ?action=summary                      → rating summary + featured
+//   GET    ?action=verify&token=…               → what a feedback link is for
+//
+//   GET    ?action=admin.list                   → all reviews + stats   (admin)
+//   GET    ?action=admin.requests               → the invitation log    (admin)
+//   GET    ?action=admin.settings               → settings              (admin)
+//   PATCH  ?action=admin.settings               (admin)
+//   GET    ?action=admin.export                 → CSV                   (admin)
+//   POST   ?action=admin.reminders              → run the nudge now     (admin)
+//   POST   ?action=admin.request&orderId=…      → invite a customer     (admin)
+//   POST   ?action=admin.resend&orderId=…       → re-issue a link       (admin)
+//   GET    ?action=admin.get&ref=…              → one review            (admin)
+//   PATCH  ?action=admin.status&ref=…&status=…  (admin)
+//   PATCH  ?action=admin.featured&ref=…         (admin)
+//   PATCH  ?action=admin.reply&ref=…            (admin)
+//   PATCH  ?action=admin.notes&ref=…            (admin)
+//   DELETE ?action=admin.delete&ref=…           (admin)
 //
 // Rules that hold everywhere in here:
-//   * only APPROVED reviews are ever returned to the public;
-//   * the browser's copy of an order id or a customer name is never trusted
-//     when a token is present - the server's own copy wins;
-//   * a customer can review an order once, and only with a valid token;
-//   * nothing internal (notes, phone, email, a pending review) leaks into a
+//   • only APPROVED reviews are ever returned to the public;
+//   • the browser's copy of an order id or a customer name is never trusted
+//     when a token is present — the server's own copy wins;
+//   • a customer can review an order once, and only with a valid token;
+//   • nothing internal (notes, phone, email, a pending review) leaks into a
 //     public response.
-import { getDb } from '../../src/lib/server/orderCreation.js';
-import { requireAdmin } from '../../src/lib/server/adminAuth.js';
-import { sendNotification, sendFeedbackRequest } from '../../src/lib/server/emailService.js';
-import { renderFeedbackEmail } from '../../src/lib/server/emailTemplates.js';
-import { NOTIFICATION_TYPE } from '../../src/lib/emailConfig.js';
-import { SITE } from '../../src/data/site.js';
+import { getDb } from '../src/lib/server/orderCreation.js';
+import { requireAdmin } from '../src/lib/server/adminAuth.js';
+import { sendNotification, sendFeedbackRequest } from '../src/lib/server/emailService.js';
+import { renderFeedbackEmail } from '../src/lib/server/emailTemplates.js';
+import { NOTIFICATION_TYPE } from '../src/lib/emailConfig.js';
+import { SITE } from '../src/data/site.js';
 import {
   FEEDBACK_STATUS,
   FEEDBACK_STATUS_ORDER,
   PUBLISHED_FEEDBACK_STATUS,
   feedbackCategoryConfig,
   generateFeedbackReference,
-} from '../../src/lib/feedback.js';
+} from '../src/lib/feedback.js';
 import {
   checkRequest,
   createFeedbackRequest,
@@ -55,7 +56,7 @@ import {
   markRequestSubmitted,
   setFeedbackSettings,
   sweepFeedbackReminders,
-} from '../../src/lib/server/feedbackRequests.js';
+} from '../src/lib/server/feedbackRequests.js';
 
 const COLLECTION = 'feedbacks';
 const REQUESTS_COLLECTION = 'feedbackRequests';
@@ -65,7 +66,7 @@ const MAX_ATTACHMENTS = 4;
 
 // ── Rate limiting ─────────────────────────────────────────────────────────
 // A tiny in-memory limiter: at most a handful of submissions per IP per hour.
-// Serverless instances are short-lived, so this is best-effort - it stops a
+// Serverless instances are short-lived, so this is best-effort — it stops a
 // bored script, not a determined one.
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT_MAX = 6;
@@ -129,7 +130,7 @@ function toIso(value) {
   return ms ? new Date(ms).toISOString() : null;
 }
 
-/** The public shape of an approved review - no phone, no email, no notes. */
+/** The public shape of an approved review — no phone, no email, no notes. */
 function publicReview(doc) {
   const d = doc.data ? doc.data() : doc;
   return {
@@ -152,7 +153,7 @@ function publicReview(doc) {
   };
 }
 
-/** The admin shape - everything, including what the public never sees. */
+/** The admin shape — everything, including what the public never sees. */
 function adminReview(doc) {
   const d = doc.data ? doc.data() : doc;
   return {
@@ -193,55 +194,56 @@ function csvCell(value) {
 
 // ── The handler ───────────────────────────────────────────────────────────
 export default async function handler(req, res) {
-  const segments = (req.query.path || []).map(String);
-  const [head, second, third] = segments;
+  const action = String((req.query && req.query.action) || '').trim();
+  const query = req.query || {};
+  const body = req.body || {};
 
   try {
-    // ── Admin routes ──────────────────────────────────────────────────────
-    if (head === 'admin') {
-      const adminUser = await requireAdmin(req);
-      if (!adminUser) {
-        res.status(401).json({ ok: false, error: 'Not authorised.' });
-        return;
-      }
-      const db = getDb();
-      await handleAdmin({ db, req, res, action: second, reference: third });
-      return;
-    }
-
     // ── Public routes ─────────────────────────────────────────────────────
-    if (head === 'public' && req.method === 'GET') {
-      const db = getDb();
-      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
-      await handlePublicList({ db, res, query: req.query, productId: second || req.query.productId || null });
-      return;
-    }
-
-    if (head === 'summary' && req.method === 'GET') {
-      const db = getDb();
-      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
-      await handleSummary({ db, res, productId: req.query.productId || null });
-      return;
-    }
-
-    if (head === 'verify' && req.method === 'GET') {
-      const db = getDb();
-      await handleVerify({ db, res, token: second });
-      return;
-    }
-
-    if (head === 'submit' && req.method === 'POST') {
+    if (action === 'submit' && req.method === 'POST') {
       const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
       if (rateLimited(ip)) {
         res.status(429).json({ ok: false, error: 'You have sent several messages already. Please try again later.' });
         return;
       }
       const db = getDb();
-      await handleSubmit({ db, req, res });
+      await handleSubmit({ db, res, body });
       return;
     }
 
-    res.status(404).json({ ok: false, error: 'Unknown endpoint.' });
+    if (action === 'public' && req.method === 'GET') {
+      const db = getDb();
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
+      await handlePublicList({ db, res, query });
+      return;
+    }
+
+    if (action === 'summary' && req.method === 'GET') {
+      const db = getDb();
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
+      await handleSummary({ db, res, query });
+      return;
+    }
+
+    if (action === 'verify' && req.method === 'GET') {
+      const db = getDb();
+      await handleVerify({ db, res, token: query.token });
+      return;
+    }
+
+    // ── Admin routes ──────────────────────────────────────────────────────
+    if (action.startsWith('admin.')) {
+      const adminUser = await requireAdmin(req);
+      if (!adminUser) {
+        res.status(401).json({ ok: false, error: 'Not authorised.' });
+        return;
+      }
+      const db = getDb();
+      await handleAdmin({ db, req, res, action: action.slice('admin.'.length), query, body });
+      return;
+    }
+
+    res.status(404).json({ ok: false, error: 'Unknown action.' });
   } catch (err) {
     console.error('feedback api failed:', err);
     res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' });
@@ -249,13 +251,13 @@ export default async function handler(req, res) {
 }
 
 // ── Submit ────────────────────────────────────────────────────────────────
-async function handleSubmit({ db, req, res }) {
+async function handleSubmit({ db, res, body }) {
   const {
     token, category, name, phone, email, rating,
     productQualityRating, packagingRating, deliveryRating,
     message, productId, productName, productIds, orderId, sourcePage, isAnonymous,
     attachmentUrls, details, recommendation,
-  } = req.body || {};
+  } = body;
 
   const config = feedbackCategoryConfig(category);
   if (!config) {
@@ -280,7 +282,7 @@ async function handleSubmit({ db, req, res }) {
   const typedEmail = clean(email, MAX_NAME_LENGTH);
   const cleanMessage = clean(message, MAX_MESSAGE_LENGTH);
 
-  // With a token, the SERVER's copy of the customer and the order wins - the
+  // With a token, the SERVER's copy of the customer and the order wins — the
   // browser cannot name a different order, a different person or a different
   // address to reply to.
   const finalOrderId = request ? request.orderId : (clean(orderId, 120) || null);
@@ -475,8 +477,9 @@ async function handleSubmit({ db, req, res }) {
 }
 
 // ── Public list ───────────────────────────────────────────────────────────
-async function handlePublicList({ db, res, query, productId }) {
+async function handlePublicList({ db, res, query }) {
   const ratingFilter = ratingOrNull(query.rating);
+  const productId = clean(query.productId, 120) || null;
   const sort = query.sort === 'rating' ? 'rating' : 'newest';
   const limit = Math.min(50, Math.max(1, parseInt(query.limit, 10) || 12));
   const offset = Math.max(0, parseInt(query.offset, 10) || 0);
@@ -519,7 +522,9 @@ async function handlePublicList({ db, res, query, productId }) {
 }
 
 // ── Public summary ────────────────────────────────────────────────────────
-async function handleSummary({ db, res, productId }) {
+async function handleSummary({ db, res, query }) {
+  const productId = clean(query.productId, 120) || null;
+
   const snap = await db.collection(COLLECTION)
     .where('status', '==', PUBLISHED_FEEDBACK_STATUS)
     .get();
@@ -585,15 +590,17 @@ async function handleVerify({ db, res, token }) {
 }
 
 // ── Admin ─────────────────────────────────────────────────────────────────
-async function handleAdmin({ db, req, res, action, reference }) {
-  // ── /admin/list ──
+async function handleAdmin({ db, req, res, action, query, body }) {
+  const reference = clean(query.ref, 120);
+
+  // ── admin.list ──
   if (action === 'list' && req.method === 'GET') {
     const snap = await db.collection(COLLECTION).get();
     const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
-    const statusFilter = req.query.status;
-    const ratingFilter = ratingOrNull(req.query.rating);
-    const search = (req.query.q || '').toString().trim().toLowerCase();
+    const statusFilter = query.status;
+    const ratingFilter = ratingOrNull(query.rating);
+    const search = (query.q || '').toString().trim().toLowerCase();
 
     const reviews = all.filter((d) => {
       if (statusFilter && statusFilter !== 'ALL' && d.status !== statusFilter) return false;
@@ -627,7 +634,7 @@ async function handleAdmin({ db, req, res, action, reference }) {
     return;
   }
 
-  // ── /admin/requests ──
+  // ── admin.requests ──
   if (action === 'requests' && req.method === 'GET') {
     const snap = await db.collection(REQUESTS_COLLECTION).get();
     const requests = snap.docs
@@ -652,20 +659,20 @@ async function handleAdmin({ db, req, res, action, reference }) {
     return;
   }
 
-  // ── /admin/settings ──
+  // ── admin.settings ──
   if (action === 'settings') {
     if (req.method === 'GET') {
       res.status(200).json({ ok: true, settings: await getFeedbackSettings(db) });
       return;
     }
     if (req.method === 'PATCH' || req.method === 'POST') {
-      const next = await setFeedbackSettings(db, req.body || {});
+      const next = await setFeedbackSettings(db, body);
       res.status(200).json({ ok: true, settings: next });
       return;
     }
   }
 
-  // ── /admin/export ──
+  // ── admin.export ──
   if (action === 'export' && req.method === 'GET') {
     const snap = await db.collection(COLLECTION).get();
     const rows = snap.docs
@@ -689,7 +696,7 @@ async function handleAdmin({ db, req, res, action, reference }) {
     return;
   }
 
-  // ── /admin/reminders - run the one-time nudge now ──
+  // ── admin.reminders — run the one-time nudge now ──
   if (action === 'reminders' && req.method === 'POST') {
     const summary = await sweepFeedbackReminders(db, {
       sendReminder: async (request, order, link) => {
@@ -713,85 +720,81 @@ async function handleAdmin({ db, req, res, action, reference }) {
     return;
   }
 
-  // ── /admin/request - invite a customer to review their order ──
-  if (action === 'request' && req.method === 'POST') {
-    const result = await inviteCustomerToReview(db, req.body || {});
+  // ── admin.request / admin.resend — invite a customer to review ──
+  if ((action === 'request' || action === 'resend') && req.method === 'POST') {
+    const result = await inviteCustomerToReview(db, body);
     res.status(result.ok ? 200 : (result.status || 400)).json(result);
     return;
   }
 
-  // ── /admin/resend - re-issue a link (the token is rotated) ──
-  if (action === 'resend' && req.method === 'POST') {
-    const result = await inviteCustomerToReview(db, req.body || {});
-    res.status(result.ok ? 200 : (result.status || 400)).json(result);
+  // ── admin.<something> — one review ──
+  if (!reference) {
+    res.status(400).json({ ok: false, error: 'Which review?' });
     return;
   }
 
-  // ── /admin/<reference>/... ──
-  if (reference) {
-    if (action === 'status' && (req.method === 'PATCH' || req.method === 'POST')) {
-      const status = String((req.body && req.body.status) || '').toUpperCase();
-      if (!Object.values(FEEDBACK_STATUS).includes(status)) {
-        res.status(400).json({ ok: false, error: 'Unknown status.' });
-        return;
-      }
-      await db.collection(COLLECTION).doc(reference).set({ status, updated_at: new Date() }, { merge: true });
-      res.status(200).json({ ok: true, reference, status });
+  if (action === 'status' && (req.method === 'PATCH' || req.method === 'POST')) {
+    const status = String((body && body.status) || query.status || '').toUpperCase();
+    if (!Object.values(FEEDBACK_STATUS).includes(status)) {
+      res.status(400).json({ ok: false, error: 'Unknown status.' });
       return;
     }
-
-    if (action === 'featured' && (req.method === 'PATCH' || req.method === 'POST')) {
-      const isFeatured = Boolean(req.body && req.body.isFeatured);
-      await db.collection(COLLECTION).doc(reference).set({ is_featured: isFeatured, updated_at: new Date() }, { merge: true });
-      res.status(200).json({ ok: true, reference, isFeatured });
-      return;
-    }
-
-    if (action === 'reply' && (req.method === 'PATCH' || req.method === 'POST')) {
-      const reply = clean(req.body && req.body.adminReply, 1000);
-      await db.collection(COLLECTION).doc(reference).set({ admin_reply: reply, updated_at: new Date() }, { merge: true });
-      res.status(200).json({ ok: true, reference, adminReply: reply });
-      return;
-    }
-
-    if (action === 'notes' && (req.method === 'PATCH' || req.method === 'POST')) {
-      const notes = clean(req.body && req.body.internalNotes, 1000);
-      await db.collection(COLLECTION).doc(reference).set({ internal_notes: notes, updated_at: new Date() }, { merge: true });
-      res.status(200).json({ ok: true, reference, internalNotes: notes });
-      return;
-    }
-
-    if (req.method === 'GET') {
-      const snap = await db.collection(COLLECTION).doc(reference).get();
-      if (!snap.exists) {
-        res.status(404).json({ ok: false, error: 'That feedback no longer exists.' });
-        return;
-      }
-      let request = null;
-      const orderId = snap.data().order_id;
-      if (orderId) {
-        const reqSnap = await db.collection(REQUESTS_COLLECTION).doc(orderId).get();
-        if (reqSnap.exists) request = { id: reqSnap.id, ...reqSnap.data() };
-      }
-      res.status(200).json({ ok: true, review: adminReview(snap), request });
-      return;
-    }
-
-    if (req.method === 'DELETE') {
-      await db.collection(COLLECTION).doc(reference).delete();
-      res.status(200).json({ ok: true, reference, deleted: true });
-      return;
-    }
+    await db.collection(COLLECTION).doc(reference).set({ status, updated_at: new Date() }, { merge: true });
+    res.status(200).json({ ok: true, reference, status });
+    return;
   }
 
-  res.status(404).json({ ok: false, error: 'Unknown admin endpoint.' });
+  if (action === 'featured' && (req.method === 'PATCH' || req.method === 'POST')) {
+    const isFeatured = Boolean(body && body.isFeatured);
+    await db.collection(COLLECTION).doc(reference).set({ is_featured: isFeatured, updated_at: new Date() }, { merge: true });
+    res.status(200).json({ ok: true, reference, isFeatured });
+    return;
+  }
+
+  if (action === 'reply' && (req.method === 'PATCH' || req.method === 'POST')) {
+    const reply = clean((body && body.adminReply) || query.reply, 1000);
+    await db.collection(COLLECTION).doc(reference).set({ admin_reply: reply, updated_at: new Date() }, { merge: true });
+    res.status(200).json({ ok: true, reference, adminReply: reply });
+    return;
+  }
+
+  if (action === 'notes' && (req.method === 'PATCH' || req.method === 'POST')) {
+    const notes = clean((body && body.internalNotes) || query.notes, 1000);
+    await db.collection(COLLECTION).doc(reference).set({ internal_notes: notes, updated_at: new Date() }, { merge: true });
+    res.status(200).json({ ok: true, reference, internalNotes: notes });
+    return;
+  }
+
+  if (action === 'get' && req.method === 'GET') {
+    const snap = await db.collection(COLLECTION).doc(reference).get();
+    if (!snap.exists) {
+      res.status(404).json({ ok: false, error: 'That feedback no longer exists.' });
+      return;
+    }
+    let request = null;
+    const orderId = snap.data().order_id;
+    if (orderId) {
+      const reqSnap = await db.collection(REQUESTS_COLLECTION).doc(orderId).get();
+      if (reqSnap.exists) request = { id: reqSnap.id, ...reqSnap.data() };
+    }
+    res.status(200).json({ ok: true, review: adminReview(snap), request });
+    return;
+  }
+
+  if (action === 'delete' && req.method === 'DELETE') {
+    await db.collection(COLLECTION).doc(reference).delete();
+    res.status(200).json({ ok: true, reference, deleted: true });
+    return;
+  }
+
+  res.status(404).json({ ok: false, error: 'Unknown admin action.' });
 }
 
 /**
  * Creates the feedback request for an order and emails the customer a link
  * that only works for them.
  *
- * The raw token lives in the email and nowhere else - the database only ever
+ * The raw token lives in the email and nowhere else — the database only ever
  * holds its SHA-256 hash. Sending it again rotates the token, so the old link
  * stops working.
  */
@@ -852,6 +855,11 @@ async function inviteCustomerToReview(db, { orderId }) {
     sent,
     to,
     orderId: id,
+    // The personal link, returned to the ADMIN only. The raw token is never
+    // stored — only its hash — so this is the one and only time the link
+    // exists in a form that can be copied. If it is lost, re-send to make a
+    // new one (which retires the old link).
+    link,
     expiresAt: toIso(expiresAt),
     error: sent ? undefined : (result.error || result.reason || 'The customer email could not be delivered - check the notification settings.'),
   };

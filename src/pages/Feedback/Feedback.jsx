@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import FeedbackForm from '../../components/Feedback/FeedbackForm';
+import { verifyFeedbackToken } from '../../lib/reviewsApi';
 import { FEEDBACK_CATEGORY_CONFIG } from '../../lib/feedback';
 import styles from './Feedback.module.css';
 
@@ -26,8 +27,7 @@ export default function Feedback() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`/api/feedback/verify/${encodeURIComponent(token)}`);
-        const data = await res.json().catch(() => ({}));
+        const data = await verifyFeedbackToken(token);
         if (cancelled) return;
         if (data.valid) {
           setReview(data);

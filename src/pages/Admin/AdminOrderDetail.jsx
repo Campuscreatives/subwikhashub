@@ -56,6 +56,9 @@ export default function AdminOrderDetail() {
   const [loading, setLoading] = useState(true);
   const [newStatus, setNewStatus] = useState('');
   const [updating, setUpdating] = useState(false);
+  // The personal review link, shown after an invitation is created so it can
+  // be copied and sent by hand as well.
+  const [feedbackLink, setFeedbackLink] = useState('');
 
   useEffect(() => {
     if (authed) fetchOrder();
@@ -134,10 +137,13 @@ export default function AdminOrderDetail() {
   // Sends the buyer the review invitation — the customer is asked how the
   // product, the packaging and the delivery were only once the gift has
   // actually reached them. The link only works for that one order.
+  //
+  // The link comes back with the response so it can also be copied and sent
+  // by hand (WhatsApp, Instagram DM) if you would rather not email it.
   const sendFeedbackForm = async () => {
     try {
       const token = await auth.currentUser?.getIdToken();
-      const res = await fetch('/api/feedback/admin/request', {
+      const res = await fetch('/api/feedback?action=admin.request', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -150,6 +156,7 @@ export default function AdminOrderDetail() {
         toast.error(data.error || 'The review invitation could not be sent');
         return false;
       }
+      if (data.link) setFeedbackLink(data.link);
       if (data.sent) {
         await updateDoc(doc(db, 'orders', orderId), { feedbackRequestSentAt: serverTimestamp() }).catch(() => {});
         setOrder(prev => ({ ...prev, feedbackRequestSentAt: new Date() }));
@@ -159,12 +166,22 @@ export default function AdminOrderDetail() {
         return true;
       }
       // Already sent, or switched off — not an error worth shouting about.
-      toast(data.reason || 'The review invitation was not sent');
+      toast(data.reason || data.error || 'The review invitation was not sent');
       return false;
     } catch (err) {
       console.error('Could not send the review invitation:', err);
       toast.error('The review invitation could not be sent');
       return false;
+    }
+  };
+
+  const copyFeedbackLink = async () => {
+    if (!feedbackLink) return;
+    try {
+      await navigator.clipboard.writeText(feedbackLink);
+      toast.success('Link copied — paste it into a WhatsApp or DM');
+    } catch {
+      toast.error('Could not copy it — select the link and copy it by hand');
     }
   };
 
@@ -337,10 +354,35 @@ export default function AdminOrderDetail() {
                       className={styles.feedbackBtn}
                       onClick={sendFeedbackForm}
                       disabled={updating}
-                      title="Emails the buyer the feedback form, with their order and gift already filled in"
+                      title="Emails the buyer the review form, and shows you the personal link so you can also send it by hand"
                     >
                       {order.feedbackRequestSentAt ? '💝 Feedback form sent' : '💝 Send feedback form'}
                     </button>
+                  )}
+                  {feedbackLink && (
+                    <div className={styles.feedbackLinkBox}>
+                      <span className={styles.feedbackLinkLabel}>
+                        The personal review link — it works for this order only:
+                      </span>
+                      <input
+                        className={styles.feedbackLinkInput}
+                        readOnly
+                        value={feedbackLink}
+                        onFocus={e => e.target.select()}
+                        aria-label="The review link"
+                      />
+                      <div className={styles.feedbackLinkActions}>
+                        <button className={styles.feedbackBtn} onClick={copyFeedbackLink}>📋 Copy link</button>
+                        <a
+                          className={styles.recipientBtn}
+                          href={`https://wa.me/?text=${encodeURIComponent(`Hi! We would love to hear what you thought of your gift — it takes less than a minute: ${feedbackLink}`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          💬 Send on WhatsApp
+                        </a>
+                      </div>
+                    </div>
                   )}
                 </>
               )}
