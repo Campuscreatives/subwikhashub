@@ -115,6 +115,47 @@
 .emptyState { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 60px 20px; color: rgba(255,255,255,0.4); background: #111; border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; }
 .emptyIcon { font-size: 2.4rem; }
 
+/* ── The reviews table ── */
+.featuredMark { display: block; font-size: 0.62rem; color: #c9a84c; margin-top: 3px; }
+.verifiedMark { display: block; font-size: 0.62rem; color: #4ade80; margin-top: 2px; }
+.ratingSub { display: block; font-size: 0.68rem; color: rgba(255,255,255,0.32); margin-top: 3px; white-space: nowrap; }
+.toolbarNote { font-size: 0.76rem; color: rgba(255,255,255,0.42); line-height: 1.6; margin: 0; flex: 1; min-width: 260px; }
+.requestError { display: block; font-size: 0.66rem; color: #f87171; margin-top: 4px; max-width: 220px; }
+
+/* ── Settings ── */
+.settingsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+
+.checkRow { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.checkRow input { width: 17px; height: 17px; margin-top: 2px; accent-color: #c9a84c; cursor: pointer; flex-shrink: 0; }
+.checkRow > span { display: flex; flex-direction: column; gap: 3px; }
+.checkTitle { font-size: 0.83rem; color: #fff; font-weight: 500; }
+.checkHint { font-size: 0.72rem; color: rgba(255,255,255,0.42); line-height: 1.6; }
+
+.numberInput {
+  width: 100%;
+  padding: 10px 14px;
+  background: #1a1a1a;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+.numberInput:focus { outline: none; border-color: rgba(201,168,76,0.45); }
+
+.infoList { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; }
+.infoList li { font-size: 0.78rem; color: rgba(255,255,255,0.6); line-height: 1.65; }
+
+.hint { font-size: 0.72rem; color: rgba(255,255,255,0.35); line-height: 1.6; margin: 12px 0 0; }
+
+/* ── The rating breakdown in the drawer ── */
+.ratingBreakdown { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; }
+.miniRating { display: flex; flex-direction: column; gap: 2px; }
+.miniRatingLabel { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.35); }
+.miniRatingValue { font-size: 0.82rem; color: #c9a84c; }
+.recommendLine { font-size: 0.8rem; color: rgba(255,255,255,0.7); margin: 0 0 10px; }
+
 @media (max-width: 768px) {
   .content { padding: 16px; }
   .topBar { padding: 0 14px; }

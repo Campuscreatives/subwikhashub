@@ -1,0 +1,204 @@
+.section {
+  width: 100%;
+  padding: 70px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.heading {
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+  font-weight: 400;
+  color: var(--white);
+}
+
+.headMeta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.headScore {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.headStar { font-size: 1.1rem; margin-left: 4px; }
+
+.headCount { font-size: 0.8rem; color: var(--text-secondary); }
+
+/* ── The distribution bars ── */
+.distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.distRow {
+  display: grid;
+  grid-template-columns: 44px 1fr 34px;
+  align-items: center;
+  gap: 12px;
+}
+
+.distLabel { font-size: 0.72rem; color: var(--gold); }
+
+.distTrack {
+  height: 6px;
+  background: var(--black-soft);
+  border: 1px solid var(--black-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.distFill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  transition: width 0.4s ease;
+}
+
+.distCount { font-size: 0.72rem; color: var(--text-secondary); text-align: right; }
+
+/* ── The cards ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 24px;
+  background: var(--black-card);
+  border: 1px solid var(--black-border);
+  border-radius: 14px;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.card:hover { border-color: var(--gold-dark); transform: translateY(-3px); }
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardName { font-size: 0.88rem; color: var(--white); font-weight: 500; }
+
+.verified {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+
+.stars { display: inline-flex; gap: 2px; font-size: 1rem; line-height: 1; }
+.starsSm { font-size: 0.82rem; }
+
+.starOn { color: var(--gold); }
+.starOff { color: rgba(255, 255, 255, 0.14); }
+
+.cardProduct {
+  font-size: 0.72rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.cardText {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.reply {
+  padding: 12px 14px;
+  background: rgba(201, 168, 76, 0.05);
+  border-left: 2px solid var(--gold-dark);
+  border-radius: 0 8px 8px 0;
+}
+
+.replyLabel {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+
+.replyText { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.7; }
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.cardDate { font-size: 0.68rem; color: #555; }
+
+.recommend, .notRecommend { font-size: 0.66rem; letter-spacing: 0.06em; }
+.recommend { color: #4ade80; }
+.notRecommend { color: #f87171; }
+
+/* ── States ── */
+.empty {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.foot { display: flex; justify-content: center; }
+.foot a { padding: 13px 30px; font-size: 0.78rem; letter-spacing: 0.12em; }
+
+.loadingRow { display: flex; justify-content: center; gap: 8px; padding: 40px 0; }
+
+.loadingDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.35;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.loadingDot:nth-child(2) { animation-delay: 0.2s; }
+.loadingDot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 0.9; transform: translateY(-4px); }
+}
+
+@media (max-width: 600px) {
+  .section { padding: 50px 20px; }
+}

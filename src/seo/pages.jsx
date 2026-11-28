@@ -77,6 +77,7 @@ function Shell({ children }) {
               <li><a href="/faq">FAQ</a></li>
               <li><a href="/hamper">Build a hamper</a></li>
               <li><a href="/gift-finder">Gift finder</a></li>
+              <li><a href="/reviews">Customer reviews</a></li>
             </ul>
           </div>
         </div>
@@ -91,7 +92,7 @@ const withShell = (el) => <Shell>{el}</Shell>;
 function HomeBody() {
   return (
     <>
-      <h1>Handmade Customized Gifts, Chocolate Bouquets &amp; Resin Art in Coimbatore</h1>
+      <h1>Customized &amp; Handmade Gifts in Coimbatore — Chocolate Bouquets &amp; Resin Art</h1>
       <AnswerBox>{SUMMARY}</AnswerBox>
       <p><a href="/shop">Shop all handmade gifts</a> · <a href="/about">Our story</a></p>
       <ExploreLinks heading="Shop by category and occasion" />
@@ -357,6 +358,27 @@ function BlogPostBody({ post }) {
   );
 }
 
+function ReviewsBody() {
+  // The reviews themselves are loaded from the server when the page opens, so
+  // the static copy deliberately contains NO reviews and NO rating numbers.
+  // Inventing either would be a lie in the crawler's copy of the page.
+  return (
+    <>
+      <Breadcrumbs items={[HOME_CRUMB, { name: 'Customer Reviews', path: '/reviews' }]} />
+      <h1>What Our Customers Say</h1>
+      <AnswerBox>{`Every review on this page comes from a real ${SITE.name} order. After a gift is delivered we invite the buyer to rate the product, the packaging and the delivery, and to tell us whether they would recommend us. Only approved reviews are published.`}</AnswerBox>
+      <h2>How our reviews work</h2>
+      <ul>
+        <li>Every order is asked for a review by email, a few days after the gift is delivered.</li>
+        <li>The link in that email opens the review form for that order only — it cannot be used to review anything else.</li>
+        <li>Each review carries an overall rating out of five, plus separate ratings for the product, the packaging and the delivery.</li>
+        <li>Reviews are read by our team before they appear here.</li>
+      </ul>
+      <p><a href="/feedback">Share your own feedback</a> · <a href="/shop">Browse the collection</a></p>
+    </>
+  );
+}
+
 function NotFoundBody() {
   return (
     <>
@@ -388,6 +410,7 @@ export function buildRoutes() {
   add('/about', staticHeads.about(), <AboutBody />, ['src/pages/About/About.jsx', 'src/data/aboutContent.js']);
   add('/faq', staticHeads.faq(FAQS), <FaqBody />, ['src/data/faqs.js', 'src/pages/FAQ/FAQ.jsx']);
   add('/contact', staticHeads.contact(), <ContactBody />, ['src/pages/Contact/Contact.jsx', 'src/data/site.js']);
+  add('/reviews', staticHeads.reviews(), <ReviewsBody />, ['src/pages/Reviews/Reviews.jsx'], { priority: 0.7 });
   add('/hamper', staticHeads.hamper(), <HamperBody />, ['src/pages/Hamper/HamperBuilder.jsx']);
   add('/gift-finder', staticHeads.giftFinder(), <GiftFinderBody />, ['src/pages/GiftFinder/GiftFinder.jsx']);
   add('/game', staticHeads.game(), <GameBody />, ['src/pages/Game/Game.jsx'], { priority: 0.4 });

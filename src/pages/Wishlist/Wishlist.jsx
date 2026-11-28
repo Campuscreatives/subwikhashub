@@ -5,6 +5,7 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../hooks/useWishlist';
 import { isOutOfStock } from '../../lib/stock';
 import { trackEvent, toGaItem } from '../../lib/analytics';
+import { SITE } from '../../data/site';
 import toast from 'react-hot-toast';
 import styles from './Wishlist.module.css';
 
@@ -49,11 +50,11 @@ export default function Wishlist() {
       <Helmet>
         <title>My Wishlist | Subwikha's Hub</title>
         <meta name="description" content="View your saved gifts on Subwikha's Hub. Add them to your cart and get them delivered beautifully wrapped to your door." />
-        <link rel="canonical" href="https://subwikhahub.vercel.app/wishlist" />
+        <link rel="canonical" href={`${SITE.url}/wishlist`} />
         <meta property="og:title" content="My Wishlist | Subwikha's Hub" />
         <meta property="og:description" content="View your saved gifts and add them to cart — handcrafted with love, delivered beautifully." />
-        <meta property="og:image" content="https://subwikhahub.vercel.app/logo.png" />
-        <meta property="og:url" content="https://subwikhahub.vercel.app/wishlist" />
+        <meta property="og:image" content={`${SITE.url}/logo.png`} />
+        <meta property="og:url" content={`${SITE.url}/wishlist`} />
         <meta property="og:type" content="website" />
       </Helmet>
 

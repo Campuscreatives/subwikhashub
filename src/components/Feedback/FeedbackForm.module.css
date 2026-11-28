@@ -86,8 +86,61 @@
   letter-spacing: 0.04em;
 }
 
+/* ── The four review ratings ── */
+.ratingGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 18px 16px;
+  background: var(--black-soft);
+  border: 1px solid var(--black-border);
+  border-radius: 12px;
+}
+
+.ratingGrid .label { font-size: 0.64rem; }
+
+/* ── Would you recommend us ── */
+.recommendRow { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.recommendBtn {
+  padding: 10px 18px;
+  background: transparent;
+  border: 1px solid var(--black-border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.recommendBtn:hover { border-color: var(--gold-dark); color: var(--white); }
+
+.recommendOn {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(201, 168, 76, 0.08);
+}
+
+/* ── Character counter ── */
+.counter {
+  float: right;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 300;
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+}
+
 /* ── Attachments ── */
 .attachmentRow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.thumbBusy {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(1px);
+}
 
 .thumbWrap { position: relative; width: 68px; height: 68px; border-radius: 8px; overflow: hidden; border: 1px solid var(--black-border); }
 .thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -186,5 +239,6 @@
 
 @media (max-width: 600px) {
   .row2 { grid-template-columns: 1fr; }
+  .ratingGrid { grid-template-columns: 1fr; }
   .star { font-size: 1.7rem; }
 }

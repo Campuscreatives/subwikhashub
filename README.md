@@ -81,7 +81,7 @@ Already in the code:
    actually uses. No npm dependency needed; it asks you to paste one `<script>` into `index.html`.
 2. **PageSpeed Insights** — <https://pagespeed.web.dev/> → paste the URL → *Mobile* and *Desktop*.
 3. **Lighthouse from a terminal** (needs Chrome installed):
-   `npx lighthouse https://subwikhahub.vercel.app --preset=desktop --view`
+   `npx lighthouse https://subwikha.campuscreatives.in --preset=desktop --view`
 4. **In Chrome DevTools** → *Performance* → record → *Lighthouse* panel; use *4× CPU slowdown* and
    *Slow 4G* to see what a mid-range phone on mobile data actually experiences.
 
@@ -107,10 +107,39 @@ the console gives you, then rebuild — the file is served at `/google-verificat
 **Domain verification via DNS** (recommended once a real domain is added): the console gives a TXT
 record; add it at the domain registrar. This survives the site moving and covers every subdomain.
 
-**To move to a real domain:** set `SITE.url` in `src/data/site.js` to the new origin, rebuild (every
-canonical, sitemap entry, OG URL and schema URL derives from it), and add a **301** from
-`subwikhahub.vercel.app` to the new domain in Vercel → *Settings → Domains → Redirects* — otherwise
-the two versions compete and the wrong one can be indexed.
+**The official domain is `https://subwikha.campuscreatives.in`.** It is set in exactly one place —
+`SITE.url` in `src/data/site.js` — and every canonical link, sitemap entry, robots.txt line,
+`og:url`, Twitter tag, JSON-LD `@id` and llms.txt entry derives from it. To move the site again,
+change that one value and rebuild.
+
+**The old address is redirected, not left to compete.** `vercel.json` carries a host-scoped
+permanent redirect from the Vercel hostnames to the official domain:
+
+```json
+{
+  "source": "/:path*",
+  "has": [{ "type": "host", "value": "subwikhashub\\.vercel\\.app" }],
+  "destination": "https://subwikha.campuscreatives.in/:path*",
+  "permanent": true
+}
+```
+
+The `has` condition matches the **host only**, so the official domain is never redirected to
+itself (no loop) and the preview deployments keep working. The path is preserved, so
+`…/product/example` lands on `…/product/example`.
+
+> Vercel's configuration redirects return **308**, not 301. If you want a literal 301, set it in
+> the dashboard instead: **Vercel → Settings → Domains → the three dots next to the old domain →
+> "Redirect to another domain"** (a domain redirect can be a 301). Do both if you like — they
+> point at the same place.
+
+**To check the migration after deploying:**
+
+```
+npm run check:seo          # the built output: canonicals, sitemap, robots, JSON-LD, no old hosts
+npm run check:seo:live     # the live site: the same, plus the live canonical
+npm run check:redirect     # the old hostname really does redirect to the new one
+```
 
 **Environment variables** (Vercel → Settings → Environment Variables — never in the repo):
 
@@ -125,6 +154,40 @@ the two versions compete and the wrong one can be indexed.
 | `RESEND_API_KEY` | Resend sending | with Resend |
 | `EMAILJS_BUYER_TEMPLATE_ID` | customer emails (order confirmation, feedback request) | for customer email via EmailJS |
 | `CRON_SECRET` | locks down `/api/send-reminders` — if set, the caller must send the same value in an `x-cron-secret` header | optional but recommended |
+
+## Domain migration — the official address
+
+The official website is **`https://subwikha.campuscreatives.in`**. The old address
+(`subwikhahub.vercel.app`) was what Google had indexed, because every canonical link, sitemap
+entry and `og:url` on the site pointed at it — one value in `src/data/site.js`.
+
+**What was changed**
+
+| File | What changed |
+|---|---|
+| `src/data/site.js` | `SITE.url` → `https://subwikha.campuscreatives.in` (the source of truth for every URL) |
+| `index.html` | the fallback canonical in the shell |
+| `src/pages/Wishlist/Wishlist.jsx` | its canonical / og:url / og:image, now derived from `SITE.url` instead of being typed out |
+| `api/send-reminders.js` | the link inside the gift-reminder email |
+| `vercel.json` | host-scoped permanent redirects from the Vercel hostnames to the official domain |
+| `scripts/seo-check.mjs` | checks against the new domain, **fails the build if any old domain is left in the output**, and can verify the live redirect (`--check-redirect`) |
+| `src/lib/seo.js` | the homepage title/description, and `LocalBusiness` added to the store schema |
+| `package.json` | `check:seo:live` and the new `check:redirect` script |
+
+**What did NOT change** — the checkout, the payment flow, the order records, the delivery zones
+and every customer-facing feature. The domain is metadata and routing, not behaviour.
+
+**Deploying it** — push, then let Vercel build. The redirect only starts working once the
+deployment that contains it is live, and only for the Vercel hostnames that are actually attached
+to the project.
+
+**If Google still shows the old URL**, it is because the old pages are still in its index. Give it
+time, and speed it up:
+
+1. Google Search Console → **Sitemaps** → add `https://subwikha.campuscreatives.in/sitemap.xml`.
+2. Google Search Console → **URL Inspection** → paste a few old URLs (one product, one category,
+   the homepage) → **Request Indexing**. This is the step that moves them fastest.
+3. Wait for the crawl — the canonical and the redirect then do the rest.
 
 ## Gift orders / surprise delivery
 
@@ -355,13 +418,51 @@ Adding a category means adding an entry there, not editing a dozen components.
 
 **`feedbacks` collection** — the server creates these (the browser never writes to Firestore
 directly, so validation, sanitisation and rate limiting can't be bypassed). Fields: the reference
-(`FB-XXXXXX`), customer name / phone / email, the category and type, the rating, the message, the
-category details, the product id, the order id, the source page, the anonymous flag, the attachment
-URLs, the status, the admin reply, the internal notes and the timestamps.
+(`FB-XXXXXX`), customer name / phone / email, the category and type, the four ratings (overall,
+product quality, packaging, delivery), the recommendation, the message, the category details, the
+product id(s), the order id, the source page, the anonymous flag, the verified-purchase flag, the
+featured flag, the attachment URLs, the status, the admin reply, the internal notes and the
+timestamps.
 
-**/admin/feedback** — the totals (total, average rating, positive, negative, pending, resolved
-complaints), the category filters, the rating / status / date filters, the search, and the detail
-drawer with the status buttons, the reply, the private internal notes and delete.
+**The API** — every endpoint lives in one serverless function,
+[`api/feedback/[...path].js`](api/feedback/[...path].js), because Vercel's Hobby plan allows only
+12 functions per deployment:
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /api/feedback/submit` | A customer submits feedback or a review |
+| `GET /api/feedback/public` | The approved reviews (with product, rating and sort filters) |
+| `GET /api/feedback/summary` | The average rating, the count and the distribution |
+| `GET /api/feedback/verify/<token>` | What a review link is for (used by the review page) |
+| `GET /api/feedback/admin/list` | Every review + the totals (admin) |
+| `GET /api/feedback/admin/requests` | The invitation log (admin) |
+| `GET/PATCH /api/feedback/admin/settings` | The review settings (admin) |
+| `GET /api/feedback/admin/export` | The CSV export (admin) |
+| `POST /api/feedback/admin/reminders` | Run the one-time nudge now (admin) |
+| `POST /api/feedback/admin/request` | Invite a customer to review (admin) |
+| `POST /api/feedback/admin/resend` | Re-issue a link — the token is rotated (admin) |
+| `PATCH /api/feedback/admin/<ref>/status\|featured\|reply\|notes` | Moderate one review (admin) |
+| `DELETE /api/feedback/admin/<ref>` | Delete one review (admin) |
+
+Every `/admin/...` route checks the caller's Firebase ID token against the admin account, exactly
+like the other admin endpoints.
+
+**/admin/feedback** — three tabs:
+
+- **Reviews** — the totals (total, average rating, approved, rejected, pending, featured, verified,
+  positive, negative, resolved complaints), the category / status / rating filters, the search, the
+  CSV export, and the detail drawer with the status buttons, the *feature this review* toggle, the
+  reply, the private internal notes and delete.
+- **Invitations** — who was invited, when, whether it was delivered, when the link expires,
+  whether the reminder went out, and a **Re-send** button (which rotates the token).
+- **Settings** — how many days after delivery the reminder goes out, whether verified reviews are
+  published automatically, and how long a link stays valid.
+
+**The public pages** — the homepage section ("What Our Customers Say ❤️"), `/reviews` (the full
+list with the rating distribution, the filters, the sort and *load more*) and the product pages
+(each product's own reviews) all read from the same approved list, through
+[`src/lib/reviewsApi.js`](src/lib/reviewsApi.js). There is no hardcoded review or rating anywhere:
+if nothing has been approved, the section says so rather than inventing an average.
 
 The customer gets *"Thank you for sharing your experience with Subwikha's Hub! Your feedback helps
 us make every gift more special. 💝"*, and the shop gets an email with the category, rating,
@@ -370,6 +471,10 @@ message and reference.
 **Privacy** — only the details needed for the reply are stored, no card/UPI/CVV data ever reaches
 the site (Razorpay handles all of it), anonymous feedback stores no name or contact details,
 internal notes are never shown to customers, and feedback is readable by admins only.
+
+**Checking it** — `npm run check:feedback` runs the routing and token rules without needing
+Firebase: the admin routes must refuse a request without a token, a revoked / submitted / expired
+token must be refused, and the hash must never be the token itself.
 
 ## Email notifications — the shop's inbox
 
@@ -392,31 +497,63 @@ zone, the final amount paid, the payment status and transaction id, the order da
 delivery address, whether it is a gift order, the recipient's details and gift message, whether it
 is a pickup or a delivery — and a button that opens the order in the admin dashboard.
 
-### The feedback form goes to the customer — after delivery
+### The review invitation goes to the customer — after delivery
 
-Nobody can rate the packaging of a gift they have not received yet. So the feedback form is sent
-when the order is marked **delivered**: in the admin panel, changing the status to *Delivered*
-emails the **buyer** a link to the form straight away (and there is a **💝 Send feedback form**
-button to send it by hand if you need to).
+Nobody can rate the packaging of a gift they have not received yet. So the review invitation is
+sent when the order is marked **delivered**: in the admin panel, changing the status to *Delivered*
+emails the **buyer** a link straight away (and there is a **💝 Send review invitation** button to
+send it by hand if you need to).
 
-The link already knows the order:
+The link carries a **token**, not the order id:
 
 ```
-/feedback?order=<ORDER_ID>&product=<PRODUCT_ID>&name=<GIFT_NAME>
+/feedback?token=<RANDOM_TOKEN>
 ```
 
-so the form opens with the right category pre-selected, the gift's name filled in, and the
-customer's comment lands on the right order in `/admin/feedback`. They can rate the **product**,
-the **packaging** and the **delivery**, and they can stay anonymous.
-
+- The token is 32 random bytes, base64url-encoded. **Only its SHA-256 hash is stored** (in the
+  `feedbackRequests` collection) — the raw token exists in the email and nowhere else, so a leaked
+  database cannot be turned back into working links.
+- The link opens the review form for **that order only**: the server looks the token up, finds the
+  order, and uses **its own copy** of the customer's name and email. The browser cannot name a
+  different order or a different person.
+- One review per order. The second attempt is refused with *"You have already reviewed this
+  order."*
+- **Re-sending rotates the token** — the old link stops working immediately and a new one goes
+  out. That is the only way to re-send without ever storing the raw token.
+- Links expire (30 days by default, changeable in the admin panel).
 - Only the **buyer** is ever emailed — the recipient of a surprise gift is never contacted, and
-  never learns that a form exists.
+  never learns that a review exists.
 - Once per order (the notification key is the order id), and the send is recorded on the order as
   `feedbackRequestSentAt`.
 - Switch it off in `/admin/settings` (**"The feedback form, after delivery"**).
 
 > With the EmailJS provider this needs `EMAILJS_BUYER_TEMPLATE_ID` — a template of your own for
 > customer emails. With Resend the branded email is sent as it is, to any address.
+
+### The one-time reminder
+
+The daily cron (`/api/send-reminders`) sends **one** follow-up email to a customer whose order was
+delivered a few days ago and who has not reviewed yet. The customer gets a **fresh** link (the
+token is rotated again), and it is the only nudge they ever get — never twice, never before the
+gift was delivered, never after they have reviewed.
+
+- How many days later: **Settings** in `/admin/feedback` (default 3).
+- It can be switched off entirely, and it can be run by hand from the same screen
+  (**⏰ Run reminders now**).
+
+### Published reviews
+
+A review is published only when its status is **APPROVED**.
+
+- A review that arrives with a valid order token is a real purchase, so it is **published
+  automatically** (this can be switched off in the admin panel — then every review waits for you).
+- General feedback from the site (`/feedback`, the product page) waits for approval, like always.
+- The **public** pages — the homepage section, `/reviews` and the product pages — read from the
+  approved list and nothing else. There is no query a visitor can make that shows a pending,
+  rejected or private review.
+- Public review data never contains a phone number, an email address, the internal notes or the
+  customer's order id. It does carry the reviewer's first name (or "Anonymous"), the ratings, the
+  message, the photos and the shop's reply.
 
 ### Where it is sent, and by whom
 
@@ -457,6 +594,8 @@ order from being created.
 
 - `POST /api/admin-email` — `{ action: 'test' }` sends the test email, `{ action: 'retry', key }`
   re-sends a logged notification (admin token required).
+- `POST /api/feedback/admin/*` — the review invitation, the re-send, the reminder run, the settings
+  and the CSV export (see the feedback section above).
 
 Both check the Firebase ID token server-side and only accept the admin account.
 
@@ -491,7 +630,8 @@ order page under **🎨 Personalization** so the maker can see exactly what to p
 1. **Publish the Firestore rules** — `firebase deploy --only firestore:rules` (or paste
    `firestore.rules` into Firebase Console → Firestore → Rules → Publish). This is required for the
    admin panel to read the new collections (`giftRecipients`, `deliveryZones`, `deliverySettings`,
-   `checkoutLeads`, `checkoutSettings`, `feedbacks`, `emailSettings`, `emailNotifications`).
+   `checkoutLeads`, `checkoutSettings`, `feedbacks`, `feedbackRequests`, `feedbackSettings`,
+   `emailSettings`, `emailNotifications`).
 2. **Add your WhatsApp number** to `SITE.whatsapp` in `src/data/site.js` to enable the WhatsApp
    buttons (delivery enquiries and lead follow-ups).
 3. **Set `RAZORPAY_WEBHOOK_SECRET`** and add the Razorpay webhook for `payment.captured`.
@@ -502,4 +642,7 @@ order page under **🎨 Personalization** so the maker can see exactly what to p
 6. **Review the starter delivery zones** in /admin/delivery — press **Check a PIN code** to confirm
    each area lands in the right zone, and edit the lists to match the areas you deliver to.
 7. **Optional:** set the lead inactivity window / retention period in /admin/leads.
+8. **Optional:** set the review settings in `/admin/feedback` → **Settings** (how many days before
+   the one-time reminder, whether verified reviews publish automatically, how long a link stays
+   valid). The defaults (3 days, published, 30 days) are fine to start with.
 

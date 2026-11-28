@@ -101,7 +101,10 @@ try {
     const t = r.head.title.length;
     const d = r.head.description.length;
     if (t < 50 || t > 60) warnings.push(`${r.path}: title is ${t} chars (want 50–60): "${r.head.title}"`);
-    if (d < 140 || d > 160) warnings.push(`${r.path}: meta description is ${d} chars (want 140–160)`);
+    // A description may be longer than the ~160 characters Google shows in a
+    // result — it truncates rather than penalises — but a very short one
+    // wastes the snippet. The important words belong in the FIRST 160.
+    if (d < 120 || d > 320) warnings.push(`${r.path}: meta description is ${d} chars (want 120–320)`);
   };
   const seenTitles = new Map();
   for (const r of routes) {

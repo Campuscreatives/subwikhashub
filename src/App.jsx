@@ -40,6 +40,7 @@ const BlogIndex = lazy(() => import('./pages/Blog/BlogIndex'));
 const BlogPost = lazy(() => import('./pages/Blog/BlogPost'));
 const Wishlist = lazy(() => import('./pages/Wishlist/Wishlist'));
 const Feedback = lazy(() => import('./pages/Feedback/Feedback'));
+const Reviews = lazy(() => import('./pages/Reviews/Reviews'));
 const AdminLogin = lazy(() => import('./pages/Admin/AdminLogin'));
 const AdminOrders = lazy(() => import('./pages/Admin/AdminOrders'));
 const AdminOrderDetail = lazy(() => import('./pages/Admin/AdminOrderDetail'));
@@ -126,6 +127,7 @@ function AnimatedRoutes() {
             <Route path="/game" element={<Game />} />
             <Route path="/wishlist" element={<Wishlist />} />
             <Route path="/feedback" element={<Feedback />} />
+            <Route path="/reviews" element={<Reviews />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

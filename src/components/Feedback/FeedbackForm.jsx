@@ -1,8 +1,15 @@
 import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { RATING_LABELS, feedbackCategoryConfig, FEEDBACK_CATEGORY_CONFIG } from '../../lib/feedback';
+import {
+  RATING_LABELS,
+  REVIEW_RATING_FIELDS,
+  feedbackCategoryConfig,
+  FEEDBACK_CATEGORY_CONFIG,
+} from '../../lib/feedback';
 import { uploadToCloudinary } from '../../lib/cloudinary';
 import styles from './FeedbackForm.module.css';
+
+const MESSAGE_LIMIT = 1500;
 
 /**
  * The universal feedback form.
@@ -14,6 +21,15 @@ import styles from './FeedbackForm.module.css';
  *
  *   <FeedbackForm category="product" productId={p.id} productName={p.name}
  *                 sourcePage={`product:${p.slug}`} />
+ *
+ * It also has a second mode: with a `token` it is the REVIEW form. The token
+ * comes from the invitation email we send after a delivery, and it changes
+ * three things:
+ *   • the customer is asked for the four ratings (overall, product quality,
+ *     packaging, delivery) and whether they would recommend us;
+ *   • their name and email come from the order — they cannot be edited, and
+ *     the server ignores whatever the browser sends anyway;
+ *   • the review is attached to the order and counts as a verified purchase.
  */
 export default function FeedbackForm({
   category: fixedCategory,
@@ -27,11 +43,20 @@ export default function FeedbackForm({
   compact = false,
   initialDetails = null,
   onSubmitted = null,
+  // Review mode
+  token = null,
+  lockedName = null,
+  lockedEmail = null,
+  lockedPhone = null,
 }) {
   const fixedConfig = fixedCategory ? feedbackCategoryConfig(fixedCategory) : null;
+  const isReview = Boolean(token);
+
   const [category, setCategory] = useState(fixedCategory || '');
   const [form, setForm] = useState({
-    name: '', phone: '', email: '', message: '', rating: 0, isAnonymous: false,
+    name: lockedName || '', phone: lockedPhone || '', email: lockedEmail || '',
+    message: '', rating: 0, productQualityRating: 0, packagingRating: 0,
+    deliveryRating: 0, recommendation: null, isAnonymous: false,
   });
   // Pre-filled answers — the link we email after an order already knows which
   // product the feedback is about, so the customer is not asked for it again.
@@ -43,9 +68,10 @@ export default function FeedbackForm({
   const [reference, setReference] = useState('');
   const [errors, setErrors] = useState({});
   const fileRef = useRef(null);
+  const submittingRef = useRef(false);
 
   const config = fixedConfig || feedbackCategoryConfig(category);
-  const canBeAnonymous = allowAnonymous && config?.allowAnonymous !== false;
+  const canBeAnonymous = allowAnonymous && config?.allowAnonymous !== false && !isReview;
 
   const setField = (name, value) => {
     setForm(f => ({ ...f, [name]: value }));
@@ -60,17 +86,29 @@ export default function FeedbackForm({
     }
     setUploading(true);
     try {
-      const urls = [];
       for (const file of list) {
-        urls.push(await uploadToCloudinary(file, 'feedback'));
+        // A local preview appears straight away, so the customer sees their
+        // photo while the upload is still running.
+        const localUrl = URL.createObjectURL(file);
+        setAttachments(prev => [...prev, { url: localUrl, uploading: true }].slice(0, 4));
+        const uploaded = await uploadToCloudinary(file, 'feedback');
+        setAttachments(prev => prev.map(a => (a.url === localUrl ? { url: uploaded, uploading: false } : a)));
       }
-      setAttachments(prev => [...prev, ...urls].slice(0, 4));
     } catch (err) {
       console.error(err);
+      setAttachments(prev => prev.filter(a => !a.uploading));
       toast.error('Could not upload the image. Please try again.');
     } finally {
       setUploading(false);
     }
+  };
+
+  const removeAttachment = (index) => {
+    setAttachments(prev => {
+      const target = prev[index];
+      if (target && target.url.startsWith('blob:')) URL.revokeObjectURL(target.url);
+      return prev.filter((_, i) => i !== index);
+    });
   };
 
   const validate = () => {
@@ -79,9 +117,10 @@ export default function FeedbackForm({
     if (!form.isAnonymous && !form.name.trim()) errs.name = 'Please tell us your name';
     if (form.phone.trim() && !/^\d{10}$/.test(form.phone.trim())) errs.phone = 'Enter a valid 10-digit phone number';
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Enter a valid email address';
-    if (!form.message.trim() && Object.keys(details).filter(k => details[k]).length === 0) {
+    if (!form.message.trim() && Object.keys(details).filter(k => details[k]).length === 0 && !(isReview && form.rating)) {
       errs.message = 'Please share a little more with us';
     }
+    if (isReview && !form.rating) errs.rating = 'Please give us an overall rating';
     (config?.fields || []).forEach(field => {
       if (field.required && !details[field.key]) errs[field.key] = 'This one helps us a lot';
     });
@@ -90,6 +129,9 @@ export default function FeedbackForm({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // A double tap must not create two reviews.
+    if (submittingRef.current) return;
+
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
@@ -97,17 +139,23 @@ export default function FeedbackForm({
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
-      const res = await fetch('/api/submit-feedback', {
+      const res = await fetch('/api/feedback/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          token: token || undefined,
           category: category || fixedCategory,
           name: form.name,
           phone: form.phone,
           email: form.email,
           rating: form.rating || null,
+          productQualityRating: form.productQualityRating || null,
+          packagingRating: form.packagingRating || null,
+          deliveryRating: form.deliveryRating || null,
+          recommendation: form.recommendation,
           message: form.message,
           details,
           productId,
@@ -115,11 +163,17 @@ export default function FeedbackForm({
           orderId,
           sourcePage,
           isAnonymous: canBeAnonymous && form.isAnonymous,
-          attachmentUrls: attachments,
+          attachmentUrls: attachments.filter(a => !a.uploading).map(a => a.url),
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
+        if (data.duplicate) {
+          setDone(true);
+          setReference(data.reference || '');
+          toast.success('You have already reviewed this order — thank you!');
+          return;
+        }
         toast.error(data.error || 'We could not save your feedback. Please try again.');
         setSubmitting(false);
         return;
@@ -130,6 +184,7 @@ export default function FeedbackForm({
     } catch {
       toast.error('We could not reach the server. Please check your connection.');
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -139,7 +194,11 @@ export default function FeedbackForm({
       <div className={styles.success}>
         <span className={styles.successIcon}>💝</span>
         <h3 className={styles.successTitle}>Thank you for sharing your experience with Subwikha's Hub!</h3>
-        <p className={styles.successText}>Your feedback helps us make every gift more special. 💝</p>
+        <p className={styles.successText}>
+          {isReview
+            ? 'Your review is in. Once it is approved it appears on our reviews page — and it genuinely helps other people choose their gift.'
+            : 'Your feedback helps us make every gift more special. 💝'}
+        </p>
         {reference && <p className={styles.successRef}>Your reference: {reference}</p>}
       </div>
     );
@@ -153,7 +212,8 @@ export default function FeedbackForm({
           <p className={styles.formSubtitle}>{subtitle}</p>
         </div>
       )}
-      {!fixedCategory && (
+
+      {!fixedCategory && !isReview && (
         <div className={styles.field}>
           <label className={styles.label} htmlFor="feedback-category">What is your feedback about?</label>
           <select
@@ -172,11 +232,50 @@ export default function FeedbackForm({
         </div>
       )}
 
-      {/* Rating */}
+      {/* ── The four ratings ─────────────────────────────────────────────── */}
       <div className={styles.field}>
-        <span className={styles.label}>Overall rating</span>
+        <span className={styles.label}>
+          Overall rating
+          {isReview && <span className={styles.optional}>(required for a review)</span>}
+        </span>
         <StarRating value={form.rating} onChange={v => setField('rating', v)} />
+        {errors.rating && <span className={styles.errorMsg}>{errors.rating}</span>}
       </div>
+
+      {isReview && (
+        <div className={styles.ratingGrid}>
+          {REVIEW_RATING_FIELDS.filter(f => f.key !== 'rating').map(field => (
+            <div key={field.key} className={styles.field}>
+              <span className={styles.label}>{field.label}</span>
+              <StarRating
+                value={form[field.key]}
+                onChange={v => setField(field.key, v)}
+                small
+              />
+              <span className={styles.hint}>{field.hint}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Would you recommend us? ──────────────────────────────────────── */}
+      {isReview && (
+        <div className={styles.field}>
+          <span className={styles.label}>Would you recommend Subwikha's Hub to a friend?</span>
+          <div className={styles.recommendRow}>
+            <button
+              type="button"
+              className={`${styles.recommendBtn} ${form.recommendation === true ? styles.recommendOn : ''}`}
+              onClick={() => setField('recommendation', form.recommendation === true ? null : true)}
+            >👍 Yes</button>
+            <button
+              type="button"
+              className={`${styles.recommendBtn} ${form.recommendation === false ? styles.recommendOn : ''}`}
+              onClick={() => setField('recommendation', form.recommendation === false ? null : false)}
+            >👎 No</button>
+          </div>
+        </div>
+      )}
 
       {/* Who you are */}
       <div className={styles.row2}>
@@ -189,6 +288,7 @@ export default function FeedbackForm({
             onChange={e => setField('name', e.target.value)}
             placeholder="Your name"
             disabled={canBeAnonymous && form.isAnonymous}
+            readOnly={isReview}
           />
           {errors.name && <span className={styles.errorMsg}>{errors.name}</span>}
         </div>
@@ -201,6 +301,7 @@ export default function FeedbackForm({
             value={form.phone}
             onChange={e => setField('phone', e.target.value)}
             placeholder="10-digit mobile number"
+            readOnly={isReview}
           />
           {errors.phone && <span className={styles.errorMsg}>{errors.phone}</span>}
         </div>
@@ -215,6 +316,7 @@ export default function FeedbackForm({
           value={form.email}
           onChange={e => setField('email', e.target.value)}
           placeholder="you@example.com"
+          readOnly={isReview}
         />
         {errors.email && <span className={styles.errorMsg}>{errors.email}</span>}
       </div>
@@ -274,10 +376,14 @@ export default function FeedbackForm({
 
       {/* Message */}
       <div className={styles.field}>
-        <label className={styles.label} htmlFor="feedback-message">Your Feedback</label>
+        <label className={styles.label} htmlFor="feedback-message">
+          Your Feedback
+          <span className={styles.counter}>{form.message.length} / {MESSAGE_LIMIT}</span>
+        </label>
         <textarea
           id="feedback-message"
           rows={5}
+          maxLength={MESSAGE_LIMIT}
           className={`${styles.textarea} ${errors.message ? styles.inputError : ''}`}
           value={form.message}
           onChange={e => setField('message', e.target.value)}
@@ -291,13 +397,15 @@ export default function FeedbackForm({
         <div className={styles.field}>
           <span className={styles.label}>Add a photo <span className={styles.optional}>(Optional)</span></span>
           <div className={styles.attachmentRow}>
-            {attachments.map((url, i) => (
-              <span key={url} className={styles.thumbWrap}>
-                <img src={url} alt="" className={styles.thumb} />
+            {attachments.map((a, i) => (
+              <span key={`${a.url}-${i}`} className={styles.thumbWrap}>
+                <img src={a.url} alt="" className={styles.thumb} />
+                {a.uploading && <span className={styles.thumbBusy} />}
                 <button
                   type="button"
                   className={styles.thumbRemove}
-                  onClick={() => setAttachments(prev => prev.filter((_, idx) => idx !== i))}
+                  onClick={() => removeAttachment(i)}
+                  aria-label="Remove photo"
                 >✕</button>
               </span>
             ))}
@@ -342,7 +450,7 @@ export default function FeedbackForm({
       )}
 
       <button type="submit" className={`btn-gold ${styles.submit}`} disabled={submitting || uploading}>
-        {submitting ? <span className={styles.spinner} /> : 'Send Feedback'}
+        {submitting ? <span className={styles.spinner} /> : (isReview ? 'Submit My Review' : 'Send Feedback')}
       </button>
     </form>
   );

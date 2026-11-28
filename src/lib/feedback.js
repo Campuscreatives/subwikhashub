@@ -6,7 +6,7 @@
 // it on from the dashboard) — not editing a dozen components.
 //
 // Shared by the browser (the form, the admin panel) and the server
-// (api/submit-feedback.js), so what a customer can submit is exactly what the
+// (api/feedback/submit), so what a customer can submit is exactly what the
 // server accepts.
 
 export const FEEDBACK_CATEGORIES = {
@@ -27,6 +27,10 @@ export const FEEDBACK_STATUS = {
   IN_PROGRESS: 'IN_PROGRESS',
   RESOLVED: 'RESOLVED',
   CLOSED: 'CLOSED',
+  // A published review: shown on the site, counted in the public rating.
+  APPROVED: 'APPROVED',
+  // Turned down: kept for the record, never shown publicly.
+  REJECTED: 'REJECTED',
 };
 
 export const FEEDBACK_STATUS_LABELS = {
@@ -35,6 +39,84 @@ export const FEEDBACK_STATUS_LABELS = {
   IN_PROGRESS: 'In progress',
   RESOLVED: 'Resolved',
   CLOSED: 'Closed',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+};
+
+/**
+ * The status a piece of feedback needs before it may appear on the site.
+ * Everything else — new, in progress, rejected, resolved — stays private.
+ */
+export const PUBLISHED_FEEDBACK_STATUS = FEEDBACK_STATUS.APPROVED;
+
+/** The statuses the admin can filter by (in the order the dropdown shows them). */
+export const FEEDBACK_STATUS_ORDER = [
+  FEEDBACK_STATUS.NEW,
+  FEEDBACK_STATUS.UNDER_REVIEW,
+  FEEDBACK_STATUS.IN_PROGRESS,
+  FEEDBACK_STATUS.APPROVED,
+  FEEDBACK_STATUS.RESOLVED,
+  FEEDBACK_STATUS.CLOSED,
+  FEEDBACK_STATUS.REJECTED,
+];
+
+/**
+ * The four rating questions a review asks. The overall one is the headline
+ * number; the other three say WHY it was that number — which is what the
+ * customer service team actually needs.
+ */
+export const REVIEW_RATING_FIELDS = [
+  { key: 'rating', label: 'Overall rating', hint: 'How would you rate the whole experience?' },
+  { key: 'productQualityRating', label: 'Product quality', hint: 'How good was the gift itself?' },
+  { key: 'packagingRating', label: 'Packaging', hint: 'How beautifully and safely was it packed?' },
+  { key: 'deliveryRating', label: 'Delivery', hint: 'How was the delivery experience?' },
+];
+
+/** The status of a feedback REQUEST (the invitation we send the customer). */
+export const FEEDBACK_REQUEST_STATUS = {
+  PENDING: 'PENDING',     // created, not sent yet
+  SENT: 'SENT',           // sent, waiting for the customer
+  SUBMITTED: 'SUBMITTED', // the customer has reviewed it
+  EXPIRED: 'EXPIRED',     // the link went stale
+  REVOKED: 'REVOKED',     // withdrawn by the admin
+  FAILED: 'FAILED',       // the notification could not be delivered
+};
+
+export const FEEDBACK_REQUEST_STATUS_LABELS = {
+  PENDING: 'Not sent yet',
+  SENT: 'Sent',
+  SUBMITTED: 'Reviewed',
+  EXPIRED: 'Expired',
+  REVOKED: 'Revoked',
+  FAILED: 'Delivery failed',
+};
+
+/** How a request was delivered. */
+export const FEEDBACK_CHANNEL = {
+  EMAIL: 'email',
+  WHATSAPP: 'whatsapp',
+  NONE: 'none',
+};
+
+/** Firestore collection holding one document per feedback request. */
+export const FEEDBACK_REQUESTS_COLLECTION = 'feedbackRequests';
+
+/** Firestore collection holding the feedback settings (admin editable). */
+export const FEEDBACK_SETTINGS_COLLECTION = 'feedbackSettings';
+export const FEEDBACK_SETTINGS_DOC = 'main';
+
+/** The starter settings. */
+export const DEFAULT_FEEDBACK_SETTINGS = {
+  // Days after delivery before the customer is nudged once.
+  reminderDays: 3,
+  // The one-time reminder can be switched off entirely.
+  remindersEnabled: true,
+  // Reviews that arrive with a valid order token are real purchases — they are
+  // published automatically instead of waiting for a moderator. Everything else
+  // (general feedback from the site) still waits for approval.
+  autoApproveVerified: true,
+  // How long a feedback link stays valid.
+  tokenExpiryDays: 30,
 };
 
 export const RATING_LABELS = {

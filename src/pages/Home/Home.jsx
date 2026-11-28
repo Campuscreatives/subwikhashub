@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../../components/Seo/Seo';
 import { staticHeads } from '../../lib/seo';
@@ -12,6 +13,10 @@ import HeroShowcase from '../../components/HeroShowcase/HeroShowcase';
 import Scroll3DShowcase from '../../components/Scroll3DShowcase/Scroll3DShowcase';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import styles from './Home.module.css';
+
+// The real customer reviews are fetched from the server, so this chunk is
+// loaded separately and never delays the homepage's first paint.
+const ReviewsSection = lazy(() => import('../../components/Reviews/ReviewsSection'));
 
 function RevealSection({ children, className = '', delay = 0 }) {
   const [ref, visible] = useScrollReveal();
@@ -99,7 +104,7 @@ export default function Home() {
             <span className={styles.heroLabel}>✦ {SITE.tagline} ✦</span>
 
           <h1 className={styles.heroTitle}>
-            <span className={styles.heroLine1}>Handmade Customized Gifts, Chocolate Bouquets &amp; Resin Art</span>
+            <span className={styles.heroLine1}>Customized &amp; Handmade Gifts, Chocolate Bouquets &amp; Resin Art</span>
             <em className={styles.heroLine2}>in Coimbatore</em>
           </h1>
 
@@ -310,6 +315,13 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ── REAL CUSTOMER REVIEWS ── */}
+      {/* These come from the server — only approved reviews ever reach this
+          page, and they are real orders, real people, real ratings. */}
+      <Suspense fallback={null}>
+        <ReviewsSection limit={6} />
+      </Suspense>
 
       {/* Real <a href> links to every landing page and product — the sitewide hub crawlers
           (and AI engines) follow from the homepage. Mirrors the prerendered static page. */}

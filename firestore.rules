@@ -98,21 +98,40 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Feedback — customer feedback from the universal feedback form.
+    // Feedback — customer feedback from the universal feedback form and from
+    // the review invitation that follows a delivery.
     //
     // The browser never writes here directly: feedback goes through
-    // api/submit-feedback.js, which validates and sanitises it, applies rate
-    // limiting and stamps the trusted fields (reference, status, timestamps).
-    // That is why `create` is denied below — a browser write would bypass
-    // every one of those checks.
+    // api/feedback/submit, which validates and sanitises it, applies rate
+    // limiting, checks the review token and stamps the trusted fields
+    // (reference, status, timestamps). That is why `create` is denied below —
+    // a browser write would bypass every one of those checks.
     //
     // Reads are admin-only: feedback can contain a customer's name, phone and
     // order id.
     match /feedbacks/{feedbackId} {
       allow read: if isAdmin();
-      allow create: if false; // Only api/submit-feedback.js (Admin SDK) ever creates one.
+      allow create: if false; // Only the server (Admin SDK) ever creates one.
       allow update: if isAdmin();
       allow delete: if isAdmin();
+    }
+
+    // Feedback requests — one document per order, holding the invitation we
+    // sent the buyer and the SHA-256 HASH of the token that lets them review
+    // it. The raw token is never stored, so this collection can be read by
+    // nobody but the admin; a leaked copy cannot be turned back into a working
+    // link.
+    match /feedbackRequests/{orderId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false; // Only the server (Admin SDK) writes these.
+    }
+
+    // Feedback settings — the admin-editable knobs (how many days before the
+    // one-time nudge, whether verified reviews publish automatically, how
+    // long a link stays valid). Admin-only: it is the shop's own
+    // configuration, and no secret is ever stored in it.
+    match /feedbackSettings/{docId} {
+      allow read, write: if isAdmin();
     }
 
     // Email settings — the address notifications go to, the sender details and

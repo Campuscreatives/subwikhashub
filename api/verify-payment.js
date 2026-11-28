@@ -190,6 +190,6 @@ export async function sendOrderNotifications({
     // NOT sent here: the customer is asked how the product, the packaging and
     // the delivery were only AFTER the gift has reached them. The admin panel
     // sends it the moment the order is marked delivered
-    // (see api/send-feedback-request.js).
+    // (see api/feedback/admin/request).
   }
 }

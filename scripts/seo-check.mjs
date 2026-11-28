@@ -13,7 +13,7 @@
 //   • private routes that leaked into a public discovery file;
 //   • JSON-LD that is not valid JSON, or the same schema object twice.
 //
-// Usage:  node scripts/seo-check.mjs [--live https://subwikhahub.vercel.app]
+// Usage:  node scripts/seo-check.mjs [--live https://subwikha.campuscreatives.in]
 // Exit code 1 = hard errors (the build should not be published), 0 = warnings only.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,7 +48,18 @@ function walk(dir, out = []) {
 }
 
 /** The production domain every canonical / og:url / sitemap entry must use. */
-const PROD_HOST = 'https://subwikhahub.vercel.app';
+const PROD_HOST = 'https://subwikha.campuscreatives.in';
+
+/**
+ * The domains the site has moved away from. Nothing in the built output may
+ * point at one of them — a single leftover canonical or sitemap entry is
+ * enough to send Google back to the old address.
+ */
+const OLD_HOSTS = [
+  'https://subwikhahub.vercel.app',
+  'https://subwikhashub.vercel.app',
+  'https://subwikha.vercel.app',
+];
 
 const PRIVATE_PREFIXES = ['/admin', '/checkout', '/order-success', '/track-order', '/wishlist', '/feedback', '/api/'];
 
@@ -104,7 +115,7 @@ for (const file of htmlFiles) {
   if (!desc) {
     fail(`${route}: no meta description`);
   } else {
-    if (desc.length < 70 || desc.length > 200) warn(`${route}: description is ${desc.length} chars`);
+    if (desc.length < 70 || desc.length > 320) warn(`${route}: description is ${desc.length} chars`);
     if (seenDescriptions.has(desc)) fail(`${route}: duplicate meta description — also on ${seenDescriptions.get(desc)}`);
     else seenDescriptions.set(desc, route);
   }
@@ -250,7 +261,20 @@ if (fs.existsSync(llmsPath)) {
   }
 }
 
-// ── 7. optional: check the LIVE site ────────────────────────────────────
+// ── 7. no leftover references to the domains we moved away from ──────────
+// A single canonical, sitemap entry or og:url pointing at the old address is
+// enough to keep Google showing the old URL, so this is a hard error.
+for (const file of walk(dist)) {
+  const src = fs.readFileSync(file, 'utf8');
+  for (const old of OLD_HOSTS) {
+    if (src.includes(old)) {
+      fail(`${path.relative(dist, file)} still points at ${old}`);
+      break;
+    }
+  }
+}
+
+// ── 8. optional: check the LIVE site ────────────────────────────────────
 if (LIVE) {
   notes.push(`checking the live site at ${LIVE}`);
   for (const f of ['robots.txt', 'sitemap.xml', 'llms.txt']) {
@@ -268,6 +292,44 @@ if (LIVE) {
     else notes.push(`live 404 behaviour: ${res.status}`);
   } catch (err) {
     warn(`could not test the live 404 behaviour — ${err.message}`);
+  }
+
+  // The canonical on the LIVE page must already be the official domain —
+  // otherwise Google is still being told the old address is the real one.
+  for (const p of ['/', '/shop']) {
+    try {
+      const res = await fetch(`${LIVE}${p}`, { redirect: 'follow' });
+      const html = await res.text();
+      const canonical = (/<link[^>]+rel="canonical"[^>]+href="([^"]*)"/.exec(html) || [])[1];
+      if (!canonical) fail(`live ${p} has no canonical`);
+      else if (!canonical.startsWith(PROD_HOST)) fail(`live ${p} canonical is ${canonical}, not ${PROD_HOST}`);
+      else notes.push(`live ${p} canonical: ${canonical}`);
+    } catch (err) {
+      fail(`live ${p} could not be fetched — ${err.message}`);
+    }
+  }
+}
+
+// ── 9. optional: check that the OLD domain redirects to the new one ─────
+// The old Vercel hostname must send a permanent redirect to the official
+// domain, with the path preserved.
+if (OLD_HOSTS.length && process.argv.includes('--check-redirect')) {
+  for (const old of OLD_HOSTS) {
+    try {
+      const res = await fetch(`${old}/shop`, { redirect: 'manual' });
+      const location = res.headers.get('location') || '';
+      if (res.status >= 300 && res.status < 400) {
+        if (!location.startsWith(PROD_HOST)) {
+          fail(`${old} redirects to ${location || '(no location)'}, not ${PROD_HOST}`);
+        } else {
+          notes.push(`${old} → ${res.status} ${location}`);
+        }
+      } else {
+        fail(`${old} did not redirect — it returned ${res.status}`);
+      }
+    } catch (err) {
+      fail(`could not check the redirect for ${old} — ${err.message}`);
+    }
   }
 }
 

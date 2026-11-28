@@ -131,13 +131,13 @@ export default function AdminOrderDetail() {
     }
   };
 
-  // Sends the buyer the feedback form — the customer is asked how the
+  // Sends the buyer the review invitation — the customer is asked how the
   // product, the packaging and the delivery were only once the gift has
-  // actually reached them.
+  // actually reached them. The link only works for that one order.
   const sendFeedbackForm = async () => {
     try {
       const token = await auth.currentUser?.getIdToken();
-      const res = await fetch('/api/send-feedback-request', {
+      const res = await fetch('/api/feedback/admin/request', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -147,23 +147,23 @@ export default function AdminOrderDetail() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        toast.error(data.error || 'The feedback form could not be sent');
+        toast.error(data.error || 'The review invitation could not be sent');
         return false;
       }
       if (data.sent) {
         await updateDoc(doc(db, 'orders', orderId), { feedbackRequestSentAt: serverTimestamp() }).catch(() => {});
         setOrder(prev => ({ ...prev, feedbackRequestSentAt: new Date() }));
-        toast.success(`Feedback form sent to ${data.to}`, {
+        toast.success(`Review invitation sent to ${data.to}`, {
           style: { background: '#111', color: '#fff', border: '1px solid rgba(201,168,76,0.3)' },
         });
         return true;
       }
       // Already sent, or switched off — not an error worth shouting about.
-      toast(data.skipped ? (data.reason || 'The feedback form was not sent') : 'The feedback form was not sent');
+      toast(data.reason || 'The review invitation was not sent');
       return false;
     } catch (err) {
-      console.error('Could not send the feedback form:', err);
-      toast.error('The feedback form could not be sent');
+      console.error('Could not send the review invitation:', err);
+      toast.error('The review invitation could not be sent');
       return false;
     }
   };

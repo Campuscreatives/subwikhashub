@@ -300,7 +300,7 @@ async function dispatch({ settings, recipient, subject, html, text, useCustomerT
  * many times the payment gateway tells us about it.
  */
 export async function sendFeedbackRequest(db, {
-  to, name, orderId, productName = '', productId = null, feedbackUrl,
+  to, name, orderId, productName = '', productId = null, feedbackUrl, key = null,
 }) {
   if (!to) return { sent: false, skipped: true, reason: 'No email address for the customer' };
 
@@ -312,7 +312,10 @@ export async function sendFeedbackRequest(db, {
   const email = renderFeedbackRequestEmail({ name, orderId, productName, productId, feedbackUrl });
 
   return sendNotification(db, {
-    key: `feedback_request_${orderId}`,
+    // The key is the idempotency key. The first invitation for an order uses
+    // the plain order id, so a repeated trigger sends exactly one email; a
+    // deliberate re-send passes its own key and really does go out again.
+    key: key || `feedback_request_${orderId}`,
     type: NOTIFICATION_TYPE.ORDER_FEEDBACK_REQUEST,
     to,
     subject: email.subject,

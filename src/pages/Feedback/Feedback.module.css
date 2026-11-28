@@ -105,6 +105,81 @@
 .privacyLink a { color: var(--gold); text-decoration: none; }
 .privacyLink a:hover { text-decoration: underline; }
 
+/* ── The review invitation ── */
+.orderBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  margin-bottom: 26px;
+  background: rgba(201, 168, 76, 0.06);
+  border: 1px solid var(--gold-dark);
+  border-radius: 10px;
+}
+
+.orderLabel {
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.orderValue { font-size: 0.95rem; color: var(--gold); }
+
+.privacyList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.privacyList li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.privacyList li::before {
+  content: '✦';
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-size: 0.7rem;
+}
+
+.stateBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.stateIcon { font-size: 2.4rem; }
+
+.stateText {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  max-width: 460px;
+}
+
+.stateText a { color: var(--gold); }
+
+.stateSpinner {
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgba(201, 168, 76, 0.25);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: rotate 0.8s linear infinite;
+}
+
+@keyframes rotate { to { transform: rotate(360deg); } }
+
 @media (max-width: 900px) {
   .inner { grid-template-columns: 1fr; }
 }

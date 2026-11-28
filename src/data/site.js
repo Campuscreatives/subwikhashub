@@ -8,9 +8,14 @@ import { products } from './products.js';
 export const SITE = {
   name: "Subwikha's Hub",
   tagline: 'Where Memories Become Gifts',
-  // Change this ONE value when the custom domain goes live (e.g. https://subwikhahub.in) —
-  // canonicals, sitemap, schema, og tags and llms.txt all derive from it.
-  url: 'https://subwikhahub.vercel.app',
+  // THE OFFICIAL DOMAIN. Every canonical link, sitemap URL, robots.txt line,
+  // og:url, Twitter tag, JSON-LD @id and llms.txt entry derives from this one
+  // value — change it here and the whole site follows.
+  //
+  // The old address (subwikhahub.vercel.app) is still what Google had indexed,
+  // which is why it kept showing up in the results. vercel.json now sends a
+  // permanent redirect from the Vercel hostname to this one.
+  url: 'https://subwikha.campuscreatives.in',
   city: 'Coimbatore',
   region: 'Tamil Nadu',
   country: 'IN',

@@ -53,7 +53,11 @@ export function orgAndStoreSchema() {
         knowsAbout: ['Handmade gifts', 'Chocolate bouquets', 'Resin art', 'Personalized photo frames', 'Custom keychains', 'Night lights', 'Memory keepsakes'],
       },
       {
-        '@type': 'Store',
+        // "Store" is a LocalBusiness, and saying so plainly is what lets
+        // Google treat this as a business in Coimbatore rather than just a
+        // website. Every fact here comes from SITE (the business brief) —
+        // no address, phone number or rating is invented.
+        '@type': ['LocalBusiness', 'Store'],
         '@id': abs('/#store'),
         name: SITE.name,
         url: BASE,
@@ -67,7 +71,11 @@ export function orgAndStoreSchema() {
         email: SITE.email,
         ...(SITE.phone ? { telephone: SITE.phone } : {}),
         address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressRegion: SITE.region, addressCountry: SITE.country },
-        areaServed: { '@type': 'Country', name: SITE.countryName },
+        areaServed: [
+          { '@type': 'City', name: SITE.city, containedInPlace: { '@type': 'State', name: SITE.region } },
+          { '@type': 'State', name: SITE.region },
+          { '@type': 'Country', name: SITE.countryName },
+        ],
         openingHoursSpecification: [{
           '@type': 'OpeningHoursSpecification',
           dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -143,6 +151,20 @@ export function faqSchema(faqs) {
       name: q,
       acceptedAnswer: { '@type': 'Answer', text: a },
     })),
+  };
+}
+
+export function reviewsPageSchema() {
+  // The reviews themselves are fetched at runtime and are deliberately NOT
+  // listed here: a schema that invents review entries would be a lie, and the
+  // real ones are only ever in the page once they have been approved.
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Customer reviews',
+    url: abs('/reviews'),
+    description: `Customer reviews of ${SITE.name}'s handmade gifts, rated by buyers after delivery.`,
+    isPartOf: { '@id': abs('/#website') },
   };
 }
 
@@ -279,8 +301,8 @@ const HOME = crumb('Home', '/');
 
 export const staticHeads = {
   home: () => head({
-    title: `Handmade Customized Gifts in Coimbatore${suffix}`,
-    description: `Handmade customized gifts from ${SITE.city}: chocolate bouquets, resin art, photo frames, keychains and night lights from ${rupee(PRICE_MIN)}. Delivered across ${SITE.countryName}.`,
+    title: "Subwikha's Hub | Customized & Handmade Gifts in Coimbatore",
+    description: `Discover beautiful handmade and customized gifts in Coimbatore at Subwikha's Hub. Explore chocolate bouquets, resin art, personalized photo frames, keychains and unique gifts for birthdays, anniversaries and special occasions.`,
     path: '/',
     // The homepage hero's first slide (HeroShowcase SLIDE_IDS[0] = product id 8) is the LCP
     // element; preloading it here (homepage only) instead of on every route in index.html.
@@ -304,6 +326,12 @@ export const staticHeads = {
     description: `Contact ${SITE.name} in ${SITE.city} for custom gift orders and questions: Instagram ${SITE.instagramHandle}, email or the contact form. We reply within 24 hours, Mon–Sat.`,
     path: '/contact',
     jsonLd: [breadcrumbSchema([HOME, crumb('Contact', '/contact')])],
+  }),
+  reviews: () => head({
+    title: `Customer Reviews of Our Handmade Gifts${suffix}`,
+    description: `Read what our customers say about the handmade gifts from ${SITE.city}: the product, the packaging and the delivery, rated by the people who received them.`,
+    path: '/reviews',
+    jsonLd: [reviewsPageSchema(), breadcrumbSchema([HOME, crumb('Customer Reviews', '/reviews')])],
   }),
   faq: (faqs) => head({
     title: `FAQs: Ordering, Shipping & Custom Gifts${suffix}`,

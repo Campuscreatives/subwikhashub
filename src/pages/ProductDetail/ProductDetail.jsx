@@ -23,6 +23,9 @@ import styles from './ProductDetail.module.css';
 // never pays for it.
 const PersonalizeModal = lazy(() => import('../../components/Personalize/PersonalizeModal'));
 
+// The reviews are fetched from the server, so they live in their own chunk.
+const ReviewsSection = lazy(() => import('../../components/Reviews/ReviewsSection'));
+
 function hashStr(str) {
   let h = 0;
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
@@ -502,6 +505,12 @@ export default function ProductDetail() {
         </div>
       </section>
 
+      {/* The reviews real customers left for THIS product. Only approved
+          reviews are ever returned by the server. */}
+      <Suspense fallback={null}>
+        <ReviewsSection productId={product.slug} limit={6} showLink={false} heading={`Reviews of the ${product.name}`} />
+      </Suspense>
+
       {/* Feedback about THIS product — the same universal form, pre-set to the
           product category and carrying the product id with it. */}
       <section className={styles.feedback}>
@@ -514,7 +523,7 @@ export default function ProductDetail() {
           <FeedbackForm
             compact
             category="product"
-            productId={product.id}
+            productId={product.slug}
             productName={product.name}
             sourcePage={`product:${product.slug}`}
           />

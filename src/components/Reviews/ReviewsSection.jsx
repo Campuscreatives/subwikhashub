@@ -1,0 +1,181 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { fetchReviews, fetchReviewSummary, formatReviewDate } from '../../lib/reviewsApi';
+import styles from './ReviewsSection.module.css';
+
+/**
+ * The "What Our Customers Say" section.
+ *
+ * It is used in two places: on the homepage (a teaser with the best few
+ * reviews) and on a product page (only that product's reviews). Both read
+ * from the same place, so a review shows the same everywhere it appears.
+ *
+ * Nothing here is ever invented: if there are no published reviews the
+ * section says so instead of showing a made-up average.
+ */
+export default function ReviewsSection({
+  productId = null,
+  limit = 6,
+  showDistribution = false,
+  heading = 'What Our Customers Say',
+  showLink = true,
+}) {
+  // The key changes whenever the question changes — a different product, or a
+  // different number of reviews — and the previous answer stops being the
+  // answer to the new question.
+  const key = `${productId || 'all'}|${limit}`;
+  const [result, setResult] = useState({ key, loading: true, failed: false, summary: null, reviews: [] });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const [sum, list] = await Promise.all([
+          fetchReviewSummary(productId),
+          fetchReviews({ productId, limit }),
+        ]);
+        if (cancelled) return;
+        setResult({ key, loading: false, failed: false, summary: sum, reviews: list.reviews || [] });
+      } catch {
+        if (cancelled) return;
+        setResult({ key, loading: false, failed: true, summary: null, reviews: [] });
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [key, productId, limit]);
+
+  // While the key has changed, the old answer is stale — show the loader.
+  const loading = result.loading || result.key !== key;
+  const failed = !loading && result.failed;
+  const summary = result.key === key ? result.summary : null;
+  const reviews = result.key === key ? result.reviews : [];
+
+  if (loading) {
+    return (
+      <section className={styles.section} aria-busy="true">
+        <div className={styles.loadingRow}>
+          <span className={styles.loadingDot} />
+          <span className={styles.loadingDot} />
+          <span className={styles.loadingDot} />
+        </div>
+      </section>
+    );
+  }
+
+  if (failed) return null;
+
+  const total = summary ? summary.totalReviews : 0;
+  if (!total && !reviews.length) return null;
+
+  const average = summary ? summary.averageRating : 0;
+
+  return (
+    <section className={styles.section}>
+      <div className={styles.head}>
+        <span className="section-label">Customer Reviews</span>
+        <h2 className={styles.heading}>{heading} ❤️</h2>
+        {total > 0 && (
+          <div className={styles.headMeta}>
+            <span className={styles.headScore}>
+              {average ? average.toFixed(1) : '—'}<span className={styles.headStar}>★</span>
+            </span>
+            <span className={styles.headCount}>
+              {total} review{total === 1 ? '' : 's'}
+              {summary && summary.verifiedCount > 0 && ` · ${summary.verifiedCount} verified purchase${summary.verifiedCount === 1 ? '' : 's'}`}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {showDistribution && summary && total > 0 && (
+        <Distribution distribution={summary.distribution} total={total} />
+      )}
+
+      {reviews.length > 0 ? (
+        <div className={styles.grid}>
+          {reviews.map(review => (
+            <ReviewCard key={review.reference} review={review} />
+          ))}
+        </div>
+      ) : (
+        <p className={styles.empty}>
+          We have not published any reviews yet — but every order is asked for one, so this will
+          fill up soon.
+        </p>
+      )}
+
+      {showLink && (
+        <div className={styles.foot}>
+          <Link to="/reviews" className="btn-gold">Read all reviews</Link>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** One review, as a card. */
+export function ReviewCard({ review }) {
+  return (
+    <article className={styles.card}>
+      <div className={styles.cardTop}>
+        <span className={styles.cardName}>{review.name}</span>
+        {review.isVerifiedPurchase && (
+          <span className={styles.verified} title="Verified purchase">✓ Verified</span>
+        )}
+      </div>
+      <Stars rating={review.rating} />
+      {review.productName && <span className={styles.cardProduct}>{review.productName}</span>}
+      {review.message && <p className={styles.cardText}>{review.message}</p>}
+      {review.adminReply && (
+        <div className={styles.reply}>
+          <span className={styles.replyLabel}>Reply from Subwikha's Hub</span>
+          <p className={styles.replyText}>{review.adminReply}</p>
+        </div>
+      )}
+      <div className={styles.cardFoot}>
+        {review.createdAt && <span className={styles.cardDate}>{formatReviewDate(review.createdAt)}</span>}
+        {review.recommendation === true && <span className={styles.recommend}>Would recommend</span>}
+        {review.recommendation === false && <span className={styles.notRecommend}>Would not recommend</span>}
+      </div>
+    </article>
+  );
+}
+
+/** A row of five stars. */
+export function Stars({ rating = 0, size = 'md' }) {
+  const value = parseInt(rating, 10) || 0;
+  return (
+    <span
+      className={`${styles.stars} ${size === 'sm' ? styles.starsSm : ''}`}
+      role="img"
+      aria-label={value ? `${value} out of 5 stars` : 'Not rated'}
+    >
+      {[1, 2, 3, 4, 5].map(n => (
+        <span key={n} className={n <= value ? styles.starOn : styles.starOff}>★</span>
+      ))}
+    </span>
+  );
+}
+
+/** The five bars that show how the ratings are spread. */
+export function Distribution({ distribution = {}, total = 0 }) {
+  return (
+    <div className={styles.distribution}>
+      {[5, 4, 3, 2, 1].map(n => {
+        const count = distribution[n] || 0;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        return (
+          <div key={n} className={styles.distRow}>
+            <span className={styles.distLabel}>{n} ★</span>
+            <span className={styles.distTrack}>
+              <span className={styles.distFill} style={{ width: `${pct}%` }} />
+            </span>
+            <span className={styles.distCount}>{count}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

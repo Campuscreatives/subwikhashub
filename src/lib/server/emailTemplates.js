@@ -350,8 +350,15 @@ export function renderFeedbackRequestEmail(data) {
                 gift — the makers, the packing team and us. You can rate the
                 <strong style="color:${GOLD};">product</strong>, the
                 <strong style="color:${GOLD};">packaging</strong> and the
-                <strong style="color:${GOLD};">delivery</strong>, and you can stay anonymous if you
-                would rather.
+                <strong style="color:${GOLD};">delivery</strong>, tell us whether you would
+                recommend us, and you can stay anonymous if you would rather.
+              </td></tr>`),
+      panel('This link is yours', `
+              <tr><td style="padding:12px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:${TEXT};line-height:1.8;">
+                The button below opens the review form for
+                ${orderId ? `order <strong style="color:${GOLD};">${orderId}</strong>` : 'your order'} only.
+                It cannot be used to review anything else, and it stops working once you have
+                reviewed. If the link has expired, reply to this email and we will send a fresh one.
               </td></tr>`),
     ],
     ctaLabel: 'Share your feedback',
@@ -367,7 +374,9 @@ export function renderFeedbackRequestEmail(data) {
     'Your gift has arrived — and we would love to hear what you think of it.',
     productName ? `Your gift: ${productName}` : '',
     '',
-    'It takes less than a minute. You can rate the product, the packaging and the delivery, and you can stay anonymous if you would rather.',
+    'It takes less than a minute. You can rate the product, the packaging and the delivery, tell us whether you would recommend us, and you can stay anonymous if you would rather.',
+    '',
+    'This link opens the review form for your order only, and stops working once you have reviewed. If it has expired, reply to this email and we will send a fresh one.',
     '',
     feedbackUrl ? `Share your feedback: ${feedbackUrl}` : '',
   ].filter(Boolean).join('\n');
