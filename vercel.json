@@ -1,15 +1,33 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "subwikhashub\\.vercel\\.app" }],
+      "destination": "https://subwikha.campuscreatives.in/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "subwikhashub\\.vercel\\.app" }],
       "destination": "https://subwikha.campuscreatives.in/:path*",
       "permanent": true
     },
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "subwikhahub\\.vercel\\.app" }],
+      "destination": "https://subwikha.campuscreatives.in/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "subwikhahub\\.vercel\\.app" }],
       "destination": "https://subwikha.campuscreatives.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "subwikha\\.vercel\\.app" }],
+      "destination": "https://subwikha.campuscreatives.in/",
       "permanent": true
     },
     {
