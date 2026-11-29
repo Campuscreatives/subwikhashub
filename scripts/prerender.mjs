@@ -17,6 +17,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeXml, parseXml, textOf } from './xml.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -144,15 +145,48 @@ try {
   // Real URLs only (every route below was actually written to dist/), the
   // production domain, a git-derived lastmod, and the product photos as
   // image entries so they are discoverable in image search.
+  //
+  // EVERY dynamic value is escaped. The image titles are product names, and a
+  // product called "A4 Wedding & Couple Frame" put a bare "&" straight into
+  // the document — which made the whole sitemap invalid XML and stopped
+  // Google reading a single URL in it. A query string in a URL has the same
+  // problem, and "?" and "&" are common in one.
   const urls = routes
     .map((r) => {
       const images = (r.images || [])
-        .map((img) => `\n    <image:image>\n      <image:loc>${img.loc}</image:loc>\n      <image:title>${img.title}</image:title>\n    </image:image>`)
+        .map((img) => `\n    <image:image>\n      <image:loc>${escapeXml(img.loc)}</image:loc>\n      <image:title>${escapeXml(img.title)}</image:title>\n    </image:image>`)
         .join('');
-      return `  <url>\n    <loc>${abs(r.path)}</loc>\n    <lastmod>${r.lastmod}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority.toFixed(1)}</priority>${images}\n  </url>`;
+      return `  <url>\n    <loc>${escapeXml(abs(r.path))}</loc>\n    <lastmod>${escapeXml(r.lastmod)}</lastmod>\n    <changefreq>${escapeXml(r.changefreq)}</changefreq>\n    <priority>${escapeXml(r.priority.toFixed(1))}</priority>${images}\n  </url>`;
     })
     .join('\n');
-  fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>\n`);
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>\n`;
+
+  // The sitemap is parsed before it is written. If a product name ever puts a
+  // character into this document that XML does not allow, the build stops here
+  // with the line and column — rather than shipping a sitemap that Google
+  // cannot read a single URL from.
+  let sitemapLocs = [];
+  try {
+    const parsed = parseXml(sitemap, { source: 'sitemap.xml' });
+    sitemapLocs = textOf(parsed, 'loc');
+  } catch (err) {
+    problems.push(err.message);
+  }
+
+  // Duplicate URLs waste crawl budget and look like an error to a search
+  // engine. They should never happen; if they do, they are a bug worth
+  // failing the build over.
+  const seenLocs = new Set();
+  const duplicateLocs = [];
+  for (const loc of sitemapLocs) {
+    if (seenLocs.has(loc)) duplicateLocs.push(loc);
+    seenLocs.add(loc);
+  }
+  if (duplicateLocs.length) {
+    problems.push(`sitemap.xml contains ${duplicateLocs.length} duplicate URL(s): ${[...new Set(duplicateLocs)].join(', ')}`);
+  }
+
+  fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap);
 
   // ── 4. robots.txt — explicit allow for every search + AI crawler ──
   const privateDisallows = ['/admin', '/checkout', '/order-success', '/track-order', '/wishlist', '/feedback', '/api/'];

@@ -10,6 +10,7 @@
     "check:imports": "node scripts/check-imports.mjs",
     "check:feedback": "node scripts/feedback-check.mjs",
     "check:seo": "node scripts/seo-check.mjs",
+    "check:sitemap": "node scripts/check-sitemap.mjs",
     "check:seo:live": "node scripts/seo-check.mjs --live https://subwikha.campuscreatives.in",
     "check:redirect": "node scripts/seo-check.mjs --live https://subwikha.campuscreatives.in --check-redirect",
     "lint": "eslint .",

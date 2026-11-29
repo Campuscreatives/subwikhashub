@@ -267,3 +267,71 @@
   flex-shrink: 0;
 }
 .sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Long messages ─────────────────────────────────────────────────────────
+   A customer pasting a long address, a URL or a whole paragraph must not
+   stretch the bubble past the edge of the panel. */
+.bubbleText {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ── Try again ────────────────────────────────────────────────────────────
+   Offered on a failed answer, so a customer whose question did not get
+   through can simply ask it again. */
+.retryBtn {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 6px 14px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.retryBtn:hover:not(:disabled) {
+  background: var(--gold);
+  color: #000;
+  border-color: var(--gold);
+}
+.retryBtn:disabled { opacity: 0.45; cursor: default; }
+
+/* ── Scroll to the latest message ──────────────────────────────────────────
+   Appears only when the reader has scrolled up to read an older message, so
+   a new answer never drags them away from what they were reading. */
+.scrollDown {
+  position: absolute;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 15px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0b0b0b;
+  background: var(--gold);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  animation: scrollDownIn 0.25s ease both;
+}
+
+@keyframes scrollDownIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (max-width: 480px) {
+  .scrollDown { bottom: 112px; }
+}

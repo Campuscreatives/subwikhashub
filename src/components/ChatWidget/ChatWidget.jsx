@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { loadDb, loadFirestore } from '../../lib/firestoreClient';
 import { trackEvent } from '../../lib/analytics';
 import { SITE } from '../../data/site';
@@ -19,6 +20,10 @@ const SUGGESTIONS = [
 ];
 
 const SESSION_KEY = 'subwikha_chat_session';
+
+// How long the assistant is given to answer before the request is abandoned
+// and the reader is offered a retry.
+const REQUEST_TIMEOUT_MS = 25000;
 
 /**
  * A random, private id for this browser's conversation.
@@ -52,15 +57,54 @@ export default function ChatWidget() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState('');         // 'human' | 'unavailable' | ''
   const [showSuggestions, setShowSuggestions] = useState(true);
+  // True when the conversation is scrolled to the bottom. When it is false the
+  // reader has deliberately scrolled up to read an older message, and the
+  // widget must NOT yank them back down — a scroll-to-bottom button appears
+  // instead.
+  const [atBottom, setAtBottom] = useState(true);
   const panelRef = useRef(null);
+  const messagesRef = useRef(null);
   const messagesEndRef = useRef(null);
+  const pinnedRef = useRef(true);
   const lastFocusedRef = useRef(null);
   const openedOnceRef = useRef(false);
   const sessionIdRef = useRef(null);
 
+  /** Scrolls the conversation to the newest message. */
+  const scrollToBottom = useCallback((smooth = true) => {
+    const el = messagesRef.current;
+    if (!el) return;
+    pinnedRef.current = true;
+    setAtBottom(true);
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+  }, []);
+
+  // Keep the newest message in view — unless the reader has scrolled up.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!pinnedRef.current) return;
+    const el = messagesRef.current;
+    if (!el) return;
+    // The DOM has to be updated before the height is measured.
+    const id = requestAnimationFrame(() => {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    });
+    return () => cancelAnimationFrame(id);
   }, [messages, loading]);
+
+  // Opening the chat shows the welcome message, at the bottom.
+  useEffect(() => {
+    if (open) scrollToBottom(false);
+  }, [open, scrollToBottom]);
+
+  /** Is the reader at the bottom? If not, stop following the conversation. */
+  const onMessagesScroll = useCallback(() => {
+    const el = messagesRef.current;
+    if (!el) return;
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const near = distance < 64;
+    pinnedRef.current = near;
+    setAtBottom(near);
+  }, []);
 
   // Same focus-trap / Escape-to-close pattern already used for the cart drawer
   // (src/components/Cart/Cart.jsx) — kept consistent rather than reinvented here.
@@ -202,22 +246,30 @@ export default function ChatWidget() {
     setLoading(true);
     trackEvent('chat_message_sent', {});
 
+    // A request that never comes back would leave the send button disabled
+    // for ever, so it is given a deadline of its own.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: clean,
           sessionId: sessionIdRef.current,
           clientMessageId,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         setMessages(m => [...m, {
           role: 'ai',
           text: data.error || 'Something went wrong. Please try again, or DM us on Instagram @subwikhahub.',
           error: true,
+          // What to send again if the reader presses Try again.
+          retryText: clean,
           createdAt: new Date().toISOString(),
         }]);
         if (data.unavailable) setStatus('unavailable');
@@ -229,17 +281,34 @@ export default function ChatWidget() {
           createdAt: data.createdAt || new Date().toISOString(),
         }]);
       }
-    } catch {
+    } catch (err) {
+      const timedOut = err?.name === 'AbortError';
       setMessages(m => [...m, {
         role: 'ai',
-        text: 'Could not reach the assistant. Please check your connection, or DM us on Instagram @subwikhahub.',
+        text: timedOut
+          ? `The assistant is taking too long to answer right now. Please try again, or reach us on Instagram ${SITE.instagramHandle}.`
+          : 'Could not reach the assistant. Please check your connection, or DM us on Instagram @subwikhahub.',
         error: true,
+        retryText: clean,
         createdAt: new Date().toISOString(),
       }]);
     } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   }, [loading]);
+
+  /**
+   * Try the last question again.
+   *
+   * The failed attempt and the reader's original question are both removed
+   * first, so a retry never leaves two copies of the same message on screen.
+   */
+  const retryMessage = useCallback((text) => {
+    if (loading || !text) return;
+    setMessages(prev => prev.filter(m => !m.error && !(m.role === 'user' && m.text === text)));
+    sendMessage(text);
+  }, [loading, sendMessage]);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -329,7 +398,12 @@ export default function ChatWidget() {
 
           {!minimised && (
             <>
-              <div className={styles.messages} aria-live="polite">
+              <div
+                className={styles.messages}
+                ref={messagesRef}
+                onScroll={onMessagesScroll}
+                aria-live="polite"
+              >
                 {messages.map((m, i) => (
                   <div
                     key={m.id || m.clientMessageId || i}
@@ -337,6 +411,16 @@ export default function ChatWidget() {
                   >
                     {m.role === 'admin' && <span className={styles.senderTag}>Subwikha's Hub</span>}
                     <span className={styles.bubbleText}>{m.text}</span>
+                    {m.retryText && (
+                      <button
+                        type="button"
+                        className={styles.retryBtn}
+                        onClick={() => retryMessage(m.retryText)}
+                        disabled={loading}
+                      >
+                        ↻ Try again
+                      </button>
+                    )}
                     {m.createdAt && <span className={styles.time}>{formatTime(m.createdAt)}</span>}
                   </div>
                 ))}
@@ -348,6 +432,19 @@ export default function ChatWidget() {
                 <div ref={messagesEndRef} />
               </div>
 
+              {/* Shown when the reader has scrolled up to read an older
+                  message — a new answer must not drag them away from it. */}
+              {!atBottom && (
+                <button
+                  type="button"
+                  className={styles.scrollDown}
+                  onClick={() => scrollToBottom(true)}
+                  aria-label="Scroll to the latest message"
+                >
+                  <span aria-hidden="true">↓</span> Latest message
+                </button>
+              )}
+
               {showSuggestions && !loading && (
                 <div className={styles.suggestions}>
                   {SUGGESTIONS.map(s => (
@@ -358,8 +455,22 @@ export default function ChatWidget() {
 
               {status === 'unavailable' && (
                 <p className={styles.statusNote}>
-                  The assistant is at its daily limit right now. Please try again later, or{' '}
-                  <a href={`https://wa.me/?text=${encodeURIComponent('Hi Subwikha\'s Hub, I have a question about a gift.')}`} target="_blank" rel="noreferrer">message us on WhatsApp</a>.
+                  The assistant is taking a short break right now. Please try again in a few
+                  minutes, or reach us on{' '}
+                  {SITE.whatsapp ? (
+                    <a
+                      href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Hi Subwikha's Hub, I have a question about a gift.")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      WhatsApp
+                    </a>
+                  ) : (
+                    <Link to="/contact">our contact page</Link>
+                  )}
+                  {' '}or on{' '}
+                  <a href={SITE.instagramUrl} target="_blank" rel="noreferrer">Instagram {SITE.instagramHandle}</a>{' '}
+                  — a human will always help.
                 </p>
               )}
               {status === 'human' && (

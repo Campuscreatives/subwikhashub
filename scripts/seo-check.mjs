@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseXml, textOf } from './xml.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -208,7 +209,20 @@ for (const href of builtRoutes) {
 const sitemapPath = path.join(dist, 'sitemap.xml');
 if (fs.existsSync(sitemapPath)) {
   const xml = fs.readFileSync(sitemapPath, 'utf8');
-  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  // Parse it. A sitemap that is not well-formed XML is worth nothing — a
+  // single unescaped "&" in a product name once made Google reject the whole
+  // file with "xmlParseEntityRef: no name", and every URL in it went
+  // unread. The build now stops before this point, but the built file is
+  // checked here too, because this is the file Google actually fetches.
+  let locs = [];
+  try {
+    const parsed = parseXml(xml, { source: 'dist/sitemap.xml' });
+    locs = textOf(parsed, 'loc');
+  } catch (err) {
+    fail(err.message);
+  }
+
   if (!locs.length) fail('sitemap.xml has no <loc> entries');
   const seenLocs = new Set();
   for (const loc of locs) {
