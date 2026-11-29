@@ -41,6 +41,7 @@ const BlogPost = lazy(() => import('./pages/Blog/BlogPost'));
 const Wishlist = lazy(() => import('./pages/Wishlist/Wishlist'));
 const Feedback = lazy(() => import('./pages/Feedback/Feedback'));
 const Reviews = lazy(() => import('./pages/Reviews/Reviews'));
+const LocalLanding = lazy(() => import('./pages/LocalLanding/LocalLanding'));
 const AdminLogin = lazy(() => import('./pages/Admin/AdminLogin'));
 const AdminOrders = lazy(() => import('./pages/Admin/AdminOrders'));
 const AdminOrderDetail = lazy(() => import('./pages/Admin/AdminOrderDetail'));
@@ -128,6 +129,7 @@ function AnimatedRoutes() {
             <Route path="/wishlist" element={<Wishlist />} />
             <Route path="/feedback" element={<Feedback />} />
             <Route path="/reviews" element={<Reviews />} />
+            <Route path="/gift-shops-in-coimbatore" element={<LocalLanding />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

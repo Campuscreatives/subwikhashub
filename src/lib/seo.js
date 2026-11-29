@@ -310,7 +310,7 @@ export const staticHeads = {
     jsonLd: [orgAndStoreSchema(), websiteSchema()],
   }),
   shop: () => head({
-    title: `Shop Handmade Gifts Online in India${suffix}`,
+    title: `Online Gift Shop in Coimbatore${suffix}`,
     description: `Browse handmade gifts: chocolate bouquets, resin keychains, photo frames and night lights from ${rupee(PRICE_MIN)}. Delivery charge worked out from your PIN code.`,
     path: '/shop',
     jsonLd: [breadcrumbSchema([HOME, crumb('Shop', '/shop')])],
@@ -328,13 +328,13 @@ export const staticHeads = {
     jsonLd: [breadcrumbSchema([HOME, crumb('Contact', '/contact')])],
   }),
   reviews: () => head({
-    title: `Customer Reviews of Our Handmade Gifts${suffix}`,
+    title: `Reviews of Our Handmade Gifts in Coimbatore${suffix}`,
     description: `Read what our customers say about the handmade gifts from ${SITE.city}: the product, the packaging and the delivery, rated by the people who received them.`,
     path: '/reviews',
     jsonLd: [reviewsPageSchema(), breadcrumbSchema([HOME, crumb('Customer Reviews', '/reviews')])],
   }),
   faq: (faqs) => head({
-    title: `FAQs: Ordering, Shipping & Custom Gifts${suffix}`,
+    title: `FAQs: Custom Gifts in Coimbatore${suffix}`,
     description: `Answers on ordering custom gifts, resin art timelines, photo customization, delivery across India, payment, returns and gift ideas under ₹1000.`,
     path: '/faq',
     jsonLd: [faqSchema(faqs), breadcrumbSchema([HOME, crumb('FAQ', '/faq')])],
@@ -370,7 +370,7 @@ export const staticHeads = {
     jsonLd: [breadcrumbSchema([HOME, crumb('Build a Hamper', '/hamper')])],
   }),
   giftFinder: () => head({
-    title: `Gift Finder Quiz: Find the Perfect Gift${suffix}`,
+    title: `Gift Finder Quiz: Gifts in Coimbatore${suffix}`,
     description: `Not sure what to gift? Answer 3 quick questions about the occasion and budget and get a handmade gift recommendation from ${SITE.name} in seconds.`,
     path: '/gift-finder',
     jsonLd: [breadcrumbSchema([HOME, crumb('Gift Finder', '/gift-finder')])],
@@ -382,7 +382,7 @@ export const staticHeads = {
     jsonLd: [breadcrumbSchema([HOME, crumb('Play & Win', '/game')])],
   }),
   blog: () => head({
-    title: `Gift Guides & Handmade Gift Ideas${suffix}`,
+    title: `Gift Guides: Handmade Gifts in Coimbatore${suffix}`,
     description: `Gift guides from ${SITE.name}: chocolate vs flower bouquets, anniversary gift ideas in India and how resin art gifts are made by hand in ${SITE.city}.`,
     path: '/blog',
     jsonLd: [breadcrumbSchema([HOME, crumb('Blog', '/blog')])],
@@ -465,6 +465,28 @@ export function giftHead(g, list) {
     jsonLd: [
       itemListSchema(list, g.h1, `/gifts/${g.slug}`),
       breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(g.name, `/gifts/${g.slug}`)]),
+    ],
+  });
+}
+
+/**
+ * The local landing page — /gift-shops-in-coimbatore.
+ *
+ * It carries the same schema the other pages do, plus the shop's local
+ * details, so a search engine can match it to "gift shops in Coimbatore"
+ * without finding a page that only repeats keywords.
+ */
+export function localLandingHead(page) {
+  return head({
+    title: page.metaTitle,
+    description: page.metaDescription,
+    path: `/gift-shops-in-coimbatore`,
+    image: '/images/bouquet-1.webp',
+    jsonLd: [
+      itemListSchema(page.products, page.h1, '/gift-shops-in-coimbatore'),
+      orgAndStoreSchema(),
+      breadcrumbSchema([HOME, crumb('Gift Shops in Coimbatore', '/gift-shops-in-coimbatore')]),
+      faqSchema(page.faqs),
     ],
   });
 }

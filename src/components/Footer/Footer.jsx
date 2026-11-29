@@ -42,6 +42,7 @@ export default function Footer() {
             <li><Link to="/track-order">Track Order</Link></li>
             <li><Link to="/feedback">Share Your Feedback</Link></li>
             <li><Link to="/reviews">Customer Reviews</Link></li>
+            <li><Link to="/gift-shops-in-coimbatore">Gift Shops in Coimbatore</Link></li>
             <li><Link to="/blog">Gift Guides</Link></li>
             <li><Link to="/hamper">Build a Hamper</Link></li>
           </ul>

@@ -6,6 +6,7 @@
 // Plain ES module (no JSX/browser APIs) so scripts/prerender.mjs can import it in Node.
 import { products } from './products.js';
 import { SITE, rupee, priceOf, priceText, daysText, PRICE_RANGE } from './site.js';
+import { localBlogPosts } from './blogLocal.js';
 
 const live = products.filter((p) => p.inStock !== false);
 const bySlug = (slug) => products.find((p) => p.slug === slug);
@@ -32,7 +33,7 @@ export const categoryPages = [
     slug: 'bouquets',
     name: 'Bouquets',
     h1: 'Handmade Chocolate Bouquets & Flower Bouquets in Coimbatore',
-    metaTitle: "Chocolate & Handmade Bouquets Online | Subwikha's Hub",
+    metaTitle: "Chocolate & Handmade Bouquets in Coimbatore | Subwikha's Hub",
     metaDescription:
       'Order a handmade chocolate bouquet or a pipe cleaner flower bouquet online. Made to order in Coimbatore, customizable, delivered across India from ₹179.',
     match: (p) => p.category === 'bouquets',
@@ -61,7 +62,7 @@ export const categoryPages = [
     slug: 'photo-frames',
     name: 'Photo Frames',
     h1: 'Personalized Photo Frames Online — Made to Order in Coimbatore',
-    metaTitle: "Personalized Photo Frames Online in India | Subwikha's Hub",
+    metaTitle: "Personalized Photo Frames in Coimbatore | Subwikha's Hub",
     metaDescription: 'Custom photo frames in 4×4, A5 and A4 sizes with your photos, names and message. Wedding, anniversary and birthday frames made in Coimbatore from ₹179.',
     match: (p) => p.category === 'frames',
     answer: (s) =>
@@ -90,7 +91,7 @@ export const categoryPages = [
     slug: 'resin-art',
     name: 'Resin Art',
     h1: 'Handmade Resin Art Gifts — Keychains, Coasters & Photo Keepsakes',
-    metaTitle: "Resin Art Gifts, Keychains & Photo Coasters | Subwikha's Hub",
+    metaTitle: "Resin Art Gifts & Keychains in Coimbatore | Subwikha's Hub",
     metaDescription:
       'Handmade resin art gifts made in Coimbatore: resin photo keychains, pressed-flower heart and globe keychains, and custom resin photo coasters from ₹99.',
     match: (p) => ['resin', 'photo', 'coasters'].includes(p.category),
@@ -118,7 +119,7 @@ export const categoryPages = [
     slug: 'keychains',
     name: 'Keychains',
     h1: 'Custom & Handmade Keychains Online — From ₹49',
-    metaTitle: "Custom Keychains: Resin, Photo & Metal | Subwikha's Hub",
+    metaTitle: "Handmade Custom Keychains in Coimbatore | Subwikha's Hub",
     metaDescription: 'Shop handmade and custom keychains: resin photo keychains, letter and flower keychains, pipe cleaner roses and bell keychains from ₹49, delivered across India.',
     match: (p) => ['metal', 'resin', 'photo', 'pipe'].includes(p.category),
     answer: (s) =>
@@ -140,7 +141,7 @@ export const categoryPages = [
     slug: 'night-lights',
     name: 'Night Lights',
     h1: 'Cute Night Lights & Colour-Changing Lamps as Gifts',
-    metaTitle: "Night Lights & Colour-Changing Lamps | Subwikha's Hub",
+    metaTitle: "Night Lights & Lamps in Coimbatore | Subwikha's Hub",
     metaDescription:
       'Cute silicone animal night lights and a 7-colour panda lamp, USB rechargeable and gift-ready. Order online from ₹129 with delivery across India.',
     match: (p) => p.category === 'lighting',
@@ -161,7 +162,7 @@ export const categoryPages = [
     slug: 'pipe-cleaner-flowers',
     name: 'Pipe Cleaner Flowers',
     h1: 'Handmade Pipe Cleaner Flowers — Bouquets, Pots & Keychains',
-    metaTitle: "Pipe Cleaner Flower Bouquets & Pots | Subwikha's Hub",
+    metaTitle: "Pipe Cleaner Flower Bouquets in Coimbatore | Subwikha's Hub",
     metaDescription:
       "Handmade pipe cleaner flowers that never wilt: bouquets, a sunflower pot and flower keychains made to order in Coimbatore. From ₹49, delivered across India.",
     match: (p) => p.category === 'pipe' || p.category === 'pots' || p.slug === 'pipe-cleaner-flower-bouquet',
@@ -192,7 +193,7 @@ export const giftPages = [
     slug: 'birthday',
     name: 'Birthday Gifts',
     h1: 'Birthday Gifts — Handmade & Customized in Coimbatore',
-    metaTitle: "Handmade Birthday Gifts Online in India | Subwikha's Hub",
+    metaTitle: "Handmade Birthday Gifts in Coimbatore | Subwikha's Hub",
     metaDescription:
       'Personalized birthday gifts made to order: birthday photo frames, chocolate bouquets, resin keychains and night lights. From ₹49, delivered across India.',
     match: (p) => p.occasion?.includes('Birthday'),
@@ -204,7 +205,7 @@ export const giftPages = [
     slug: 'anniversary',
     name: 'Anniversary Gifts',
     h1: 'Anniversary Gifts — Personalized Keepsakes for Couples',
-    metaTitle: "Handmade Anniversary Gifts for Couples | Subwikha's Hub",
+    metaTitle: "Anniversary Gifts for Couples in Coimbatore | Subwikha's Hub",
     metaDescription:
       'Personalized anniversary gifts: couple photo frames, chocolate bouquets, resin photo keychains and rose keychains, made to order and delivered across India.',
     match: (p) => p.occasion?.includes('Anniversary'),
@@ -216,7 +217,7 @@ export const giftPages = [
     slug: 'for-couples',
     name: 'Gifts for Couples',
     h1: 'Gifts for Couples — Photo Keepsakes, Bouquets & More',
-    metaTitle: "Gifts for Couples: Photo Frames & Keepsakes | Subwikha's Hub",
+    metaTitle: "Gifts for Couples in Coimbatore | Subwikha's Hub",
     metaDescription: "Handmade gifts for couples: photo frames, resin photo keychains, chocolate bouquets and rose keychains for anniversaries, weddings and Valentine's Day.",
     match: (p) => p.occasion?.some((o) => ['Anniversary', "Valentine's Day", 'Wedding'].includes(o)),
     answer: (s) =>
@@ -227,7 +228,7 @@ export const giftPages = [
     slug: 'for-him',
     name: 'Gifts for Him',
     h1: 'Gifts for Him — Handmade & Personalized Picks',
-    metaTitle: "Handmade Gifts for Him: Keychains & Frames | Subwikha's Hub",
+    metaTitle: "Handmade Gifts for Him in Coimbatore | Subwikha's Hub",
     metaDescription: 'Thoughtful handmade gifts for him: evil eye bell keychain, resin photo keychain, photo and birthday frames and photo coasters from ₹99, delivered across India.',
     slugs: FOR_HIM,
     answer: (s) =>
@@ -238,7 +239,7 @@ export const giftPages = [
     slug: 'for-her',
     name: 'Gifts for Her',
     h1: 'Gifts for Her — Bouquets, Keepsakes & Cute Lamps',
-    metaTitle: "Handmade Gifts for Her: Bouquets & More | Subwikha's Hub",
+    metaTitle: "Handmade Gifts for Her in Coimbatore | Subwikha's Hub",
     metaDescription: 'Handmade gifts for her: chocolate and pipe cleaner bouquets, resin heart and rose keychains, a panda lamp and a photo frame from ₹49, delivered across India.',
     slugs: FOR_HER,
     answer: (s) =>
@@ -249,7 +250,7 @@ export const giftPages = [
     slug: 'under-500',
     name: 'Gifts Under ₹500',
     h1: 'Gifts Under ₹500 — Handmade Keepsakes on a Budget',
-    metaTitle: "Handmade Gifts Under ₹500 in India | Subwikha's Hub",
+    metaTitle: "Affordable Gifts Under ₹500 in Coimbatore | Subwikha's Hub",
     metaDescription: 'Handmade gifts under ₹500: keychains from ₹49, resin charms, photo frames, night lights and flower bouquets made in Coimbatore, delivered across India.',
     match: (p) => priceOf(p).high < 500,
     answer: (s) =>
@@ -260,7 +261,7 @@ export const giftPages = [
     slug: 'under-1000',
     name: 'Gifts Under ₹1000',
     h1: 'Gifts Under ₹1000 — Premium Handmade Picks',
-    metaTitle: "Premium Handmade Gifts Under ₹1000 in India | Subwikha's Hub",
+    metaTitle: "Premium Handmade Gifts Under ₹1000 | Subwikha's Hub",
     metaDescription: 'Premium handmade gifts under ₹1000: personalized frames, chocolate bouquets in three sizes and a colour-changing panda lamp, delivered across India.',
     // The upper-mid tier of the catalog. Every item is under ₹1000 (the top price is ₹699);
     // this page focuses on the ₹300+ pieces so it isn't a duplicate of the under-₹500 page.
@@ -393,6 +394,7 @@ export const blogPosts = [
     ],
     related: ['resin-photo-keychain', 'custom-resin-photo-coaster', 'resin-heart-keychain'],
   },
+  ...localBlogPosts,
 ];
 
 export const blogBySlug = (slug) => blogPosts.find((b) => b.slug === slug);

@@ -12,7 +12,10 @@ import {
   categoryPages, giftPages, blogPosts, productsForPage, listStats, buildProductFaqs,
 } from '../data/seoContent.js';
 import {
-  staticHeads, productHead, categoryHead, giftHead, blogHead, productImageAlt,
+  localLanding, localLandingProducts,
+} from '../data/localSeo.js';
+import {
+  staticHeads, productHead, categoryHead, giftHead, blogHead, productImageAlt, localLandingHead,
 } from '../lib/seo.js';
 import {
   Breadcrumbs, AnswerBox, PriceTable, FaqList, DetailBlocks, ProductGridStatic, ExploreLinks,
@@ -28,6 +31,9 @@ import {
 // drives that URL's sitemap <lastmod>.
 
 const HOME_CRUMB = { name: 'Home', path: '/' };
+
+// The product's name for a slug — used in the local landing page's links.
+const bySlugName = (slug) => products.find((p) => p.slug === slug)?.name || slug;
 
 function Shell({ children }) {
   return (
@@ -358,8 +364,74 @@ function BlogPostBody({ post }) {
   );
 }
 
-function ReviewsBody() {
-  // The reviews themselves are loaded from the server when the page opens, so
+function LocalLandingBody() {
+  const picks = localLandingProducts();
+  return (
+    <>
+      <Breadcrumbs items={[HOME_CRUMB, { name: 'Gift Shops in Coimbatore', path: '/gift-shops-in-coimbatore' }]} />
+      <h1>{localLanding.h1}</h1>
+      <AnswerBox>{localLanding.answer}</AnswerBox>
+
+      {localLanding.intro.map((t) => <p key={t.slice(0, 24)}>{t}</p>)}
+
+      <h2>Gift categories we make in {SITE.city}</h2>
+      <ul className="seo-list">
+        {localLanding.families.map((f) => (
+          <li key={f.href}><a href={f.href}>{f.name}</a> — {f.text}</li>
+        ))}
+      </ul>
+
+      <h2>Our most-loved handmade gifts</h2>
+      <ProductGridStatic list={picks} />
+      <ul className="seo-list">
+        {localLanding.featured.map((f) => (
+          <li key={f.slug}><a href={`/product/${f.slug}`}>{bySlugName(f.slug)}</a> — {f.why}</li>
+        ))}
+      </ul>
+
+      <h2>What you can personalize</h2>
+      {localLanding.customization.map((c) => (
+        <section key={c.h}>
+          <h3>{c.h}</h3>
+          <p>{c.text}</p>
+        </section>
+      ))}
+
+      <h2>How ordering works</h2>
+      <ol className="seo-list">
+        {localLanding.ordering.map((s) => (
+          <li key={s.h}><strong>{s.h}:</strong> {s.text}</li>
+        ))}
+      </ol>
+
+      <h2>Delivery charges and collection</h2>
+      <div className="seo-table-wrap">
+        <table className="seo-table">
+          <thead><tr><th scope="col">Where</th><th scope="col">Delivery charge</th></tr></thead>
+          <tbody>
+            {localLanding.delivery.charges.map((c) => (
+              <tr key={c.area}><th scope="row">{c.area}</th><td>{c.charge}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>{localLanding.delivery.pickupAreas}</p>
+      <p>{localLanding.delivery.note}</p>
+
+      <h2>Frequently asked questions about our Coimbatore gift shop</h2>
+      <FaqList faqs={localLanding.faqs} heading="Gift shop questions" />
+
+      <h2>Shop the collection</h2>
+      <p>
+        <a href="/shop">All handmade gifts</a> · <a href="/hamper">Build a hamper</a> ·{' '}
+        <a href="/gift-finder">Gift finder quiz</a> · <a href="/blog">Gift guides</a> ·{' '}
+        <a href="/reviews">Customer reviews</a>
+      </p>
+    </>
+  );
+}
+
+function ReviewsBody() {  // The reviews themselves are loaded from the server when the page opens, so
   // the static copy deliberately contains NO reviews and NO rating numbers.
   // Inventing either would be a lie in the crawler's copy of the page.
   return (
@@ -411,6 +483,7 @@ export function buildRoutes() {
   add('/faq', staticHeads.faq(FAQS), <FaqBody />, ['src/data/faqs.js', 'src/pages/FAQ/FAQ.jsx']);
   add('/contact', staticHeads.contact(), <ContactBody />, ['src/pages/Contact/Contact.jsx', 'src/data/site.js']);
   add('/reviews', staticHeads.reviews(), <ReviewsBody />, ['src/pages/Reviews/Reviews.jsx'], { priority: 0.7 });
+  add('/gift-shops-in-coimbatore', localLandingHead({ ...localLanding, products: localLandingProducts() }), <LocalLandingBody />, ['src/data/localSeo.js', 'src/data/products.js'], { priority: 0.9, changefreq: 'weekly' });
   add('/hamper', staticHeads.hamper(), <HamperBody />, ['src/pages/Hamper/HamperBuilder.jsx']);
   add('/gift-finder', staticHeads.giftFinder(), <GiftFinderBody />, ['src/pages/GiftFinder/GiftFinder.jsx']);
   add('/game', staticHeads.game(), <GameBody />, ['src/pages/Game/Game.jsx'], { priority: 0.4 });

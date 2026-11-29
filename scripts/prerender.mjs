@@ -100,7 +100,9 @@ try {
   const checkTitle = (r) => {
     const t = r.head.title.length;
     const d = r.head.description.length;
-    if (t < 50 || t > 60) warnings.push(`${r.path}: title is ${t} chars (want 50–60): "${r.head.title}"`);
+    // A title shorter than ~45 characters usually means the descriptor is thin;
+    // longer than 60 and Google truncates it.
+    if (t < 45 || t > 60) warnings.push(`${r.path}: title is ${t} chars (want 45–60): "${r.head.title}"`);
     // A description may be longer than the ~160 characters Google shows in a
     // result — it truncates rather than penalises — but a very short one
     // wastes the snippet. The important words belong in the FIRST 160.

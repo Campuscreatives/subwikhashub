@@ -107,6 +107,7 @@ export function ExploreLinks({ LinkComp, heading = 'Explore more gifts' }) {
         {categoryPages.map((c) => <li key={c.slug}><A href={`/category/${c.slug}`} LinkComp={LinkComp}>{c.name}</A></li>)}
         {giftPages.map((g) => <li key={g.slug}><A href={`/gifts/${g.slug}`} LinkComp={LinkComp}>{g.name}</A></li>)}
         <li><A href="/blog" LinkComp={LinkComp}>Gift guides</A></li>
+        <li><A href="/gift-shops-in-coimbatore" LinkComp={LinkComp}>Gift shops in Coimbatore</A></li>
       </ul>
     </nav>
   );
