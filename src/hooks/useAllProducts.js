@@ -1,14 +1,21 @@
 import { useState, useEffect } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '../firebase';
+import { loadDb, loadFirestore } from '../lib/firestoreClient';
 import { products as staticProducts } from '../data/products';
 
 export function useAllProducts() {
   const [fsProducts, setFsProducts] = useState([]);
 
   useEffect(() => {
-    getDocs(collection(db, 'products'))
-      .then(snap => {
+    let cancelled = false;
+    (async () => {
+      try {
+        // The Firestore SDK is fetched here, not up front — the static
+        // catalogue below renders immediately, and this only adds the products
+        // an admin has created since the last deploy.
+        const { collection, getDocs } = await loadFirestore();
+        const db = await loadDb();
+        const snap = await getDocs(collection(db, 'products'));
+        if (cancelled) return;
         // Admin-created products (AdminProducts.jsx) never write a numeric `id` field —
         // only `firestoreId`, and only once already fetched back like this. Without a
         // fallback, every admin product's `.id` is `undefined`, and every place that
@@ -18,8 +25,11 @@ export function useAllProducts() {
         // consumer at the source, instead of patching each one individually.
         const data = snap.docs.map(d => ({ firestoreId: d.id, ...d.data(), id: d.data().id ?? d.id }));
         setFsProducts(data);
-      })
-      .catch(() => {});
+      } catch {
+        // The static catalogue is still there — nothing is lost.
+      }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   // Firestore products take priority; static products fill the rest. A Firestore doc

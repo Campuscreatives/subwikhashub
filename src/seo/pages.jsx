@@ -1,3 +1,4 @@
+import { smallSrcFor } from '../lib/imageSrcset';
 /* eslint-disable react-refresh/only-export-components -- build-time (Node/SSR) module, not a Fast Refresh boundary; page-body components live beside the route table they feed. */
 import { products, testimonials } from '../data/products.js';
 import { FAQS } from '../data/faqs.js';
@@ -185,7 +186,7 @@ function ProductBody({ p }) {
       <AnswerBox>{`${p.name}: ${priceText(p)}. Handmade to order in ${SITE.city}, ready in ${daysText(p)}, then delivered across ${SITE.countryName} in about ${SITE.transitTime}. ${p.inStock === false ? 'Currently out of stock.' : 'Delivery charges are worked out from your PIN code at checkout.'}`}</AnswerBox>
       <ul className="seo-grid">
         {goodImages(p).map((src, i) => (
-          <li key={src} className="seo-card"><img src={src} alt={productImageAlt(p, i)} width="600" height="600" loading={i ? 'lazy' : 'eager'} /></li>
+          <li key={src} className="seo-card"><img src={smallSrcFor(src)} alt={productImageAlt(p, i)} width="600" height="600" loading={i ? 'lazy' : 'eager'} /></li>
         ))}
       </ul>
       <h2>About this gift</h2>
@@ -357,7 +358,7 @@ function BlogPostBody({ post }) {
       <Breadcrumbs items={[HOME_CRUMB, { name: 'Blog', path: '/blog' }, { name: post.title, path: `/blog/${post.slug}` }]} />
       <h1>{post.title}</h1>
       <p className="seo-post-meta">By {SITE.name} · Published <time dateTime={post.date}>{post.date}</time></p>
-      <img className="seo-hero-img" src={post.image} alt={post.imageAlt} width="1000" height="380" />
+      <img className="seo-hero-img" src={smallSrcFor(post.image)} alt={post.imageAlt} width="1000" height="380" />
       <BlogArticleBody post={post} />
       <ExploreLinks />
     </>

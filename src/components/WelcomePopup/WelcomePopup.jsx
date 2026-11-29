@@ -14,14 +14,24 @@ export default function WelcomePopup() {
 
   useEffect(() => {
     if (localStorage.getItem(SEEN_KEY)) return;
-    // Give first-time visitors a moment to see the hero before interrupting
-    // with a full-screen popup, instead of ambushing them at 1.8s.
-    const timer = setTimeout(() => {
+    // The popup waits for the page to finish loading before it covers it.
+    //
+    // A full-screen overlay is the largest thing on screen, and Chrome records
+    // the Largest Contentful Paint from whatever is visible. On the shop grid
+    // — where a couple of dozen product photographs are still arriving over a
+    // slow connection — the popup's own text was being recorded as the LCP
+    // instead of the products the visitor came for. Waiting for 'load' means
+    // the photographs are on screen first and the popup is simply a welcome.
+    let timer = null;
+    const show = () => {
       // Don't ambush someone who's mid-tap on the hamburger menu, and don't show a
       // full-screen backdrop on top of an already-open mobile menu.
       if (document.body.dataset.mobileMenuOpen === '1') return;
       setVisible(true);
-    }, 4000);
+    };
+    const schedule = () => { timer = setTimeout(show, 2000); };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
     return () => clearTimeout(timer);
   }, []);
 

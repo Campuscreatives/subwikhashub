@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { collection, doc, getDoc, limit, orderBy, query, setDoc, getDocs } from 'firebase/firestore';
 import toast from 'react-hot-toast';
-import { db, auth } from '../../firebase';
+import { db } from '../../firebase';
+import { auth } from '../../firebaseAuth';
 import { useAdminAuth } from '../../hooks/useAdminAuth';
 import {
   DEFAULT_EMAIL_SETTINGS,

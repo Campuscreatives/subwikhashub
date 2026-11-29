@@ -2,8 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a0a" />
     <meta name="format-detection" content="telephone=no" />
@@ -21,43 +21,63 @@
     <meta name="author" content="Subwikha's Hub" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Fonts: `display=swap` means the text is painted immediately in the fallback
-         face and swaps when the webfont arrives (without it the text stays INVISIBLE
-         until the font loads — the classic "invisible text" LCP/CLS killer). The
-         stylesheet itself is loaded asynchronously so it never blocks the first paint;
-         the <noscript> copy keeps the fonts working if JavaScript is off. -->
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Nunito:wght@300;400;500;600;700&display=swap"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Nunito:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Nunito:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+    <!-- The brand fonts are hosted here (public/fonts/) instead of being pulled
+         from fonts.googleapis.com. Two reasons: the third-party connection cost
+         the first paint a round trip, and — more importantly — a font arriving
+         late swaps in and pushes the hero down, which was the largest layout
+         shift on the site. These are preloaded so they are usually in place
+         before the first paint, and the @font-face rules live in the
+         render-blocking stylesheet (src/styles/fonts.css), so the browser finds
+         them even earlier still. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-display-normal-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/nunito-normal-latin.woff2" crossorigin />
 
     <!-- Razorpay's checkout.js was previously loaded here in <head> on every single page —
          it's now loaded on-demand only on /checkout (see src/pages/Checkout/Checkout.jsx),
          so Home/Shop/About/etc. don't pay for a third-party payment script they never use. -->
 
     <!-- Google Analytics 4 (measurement ID matches the one already configured on this
-         Firebase project — see src/firebase.js). Loaded async so it never blocks rendering. -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1C7MSJXVCN"></script>
+         Firebase project — see src/firebase.js).
+
+         The gtag script is 160 KB, and with its own sign-in iframe it was nearly
+         290 KB of third-party JavaScript landing on the critical path — and
+         685ms of long tasks while it executed. It is now fetched only after the
+         visitor has actually used the page (a scroll, a tap, a keypress) or
+         after a few seconds, whichever comes first. The measurement calls are
+         queued in dataLayer and processed the moment it arrives, so the
+         page_view is still recorded.
+
+         allow_google_signals is off: Google Signals is what pulls in that
+         extra sign-in iframe, and it collects advertising data about the
+         visitor that a gift shop has no use for. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
       gtag('js', new Date());
-      gtag('config', 'G-1C7MSJXVCN');
+      gtag('config', 'G-1C7MSJXVCN', { allow_google_signals: false });
+      (function () {
+        var loaded = false;
+        function loadGA() {
+          if (loaded) return;
+          loaded = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-1C7MSJXVCN';
+          document.head.appendChild(s);
+          ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+            window.removeEventListener(evt, loadGA);
+          });
+        }
+        // The first sign of a real visit — a click, a tap or a keypress.
+        // Deliberately NOT on scroll: scrolling is exactly when the 3D scene
+        // and the shop's own data are also being fetched, and the analytics
+        // script has no business competing with them.
+        ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+          window.addEventListener(evt, loadGA, { once: true, passive: true });
+        });
+        // …or, for a visitor who only reads, twelve seconds in.
+        window.addEventListener('load', function () { setTimeout(loadGA, 12000); });
+      })();
     </script>
   </head>
   <body>

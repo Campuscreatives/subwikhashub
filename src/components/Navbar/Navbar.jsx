@@ -75,7 +75,7 @@ export default function Navbar() {
       <div className={styles.inner}>
         {/* Logo */}
         <Link to="/" className={styles.logo}>
-          <img src="/logo.png" alt="Subwikha's Hub" className={styles.logoImg} />
+          <img src="/logo-sm.webp" alt="Subwikha's Hub" className={styles.logoImg} />
         </Link>
 
         {/* Desktop Links */}

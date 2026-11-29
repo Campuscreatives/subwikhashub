@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
+import { srcFor, srcsetFor } from '../../lib/imageSrcset';
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../../components/Seo/Seo';
@@ -33,11 +34,12 @@ function RevealSection({ children, className = '', delay = 0 }) {
 
 export default function Home() {
   const heroBgRef = useRef(null);
-  const mouseRef = useRef({ x: 0, y: 0 });
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [lightboxImg, setLightboxImg] = useState(null);
+  // Thirty twinkling sparkles is a lot of tiny animating layers to keep alive
+  // on a phone. Small screens get a lighter sky; it reads the same.
   const [sparkles] = useState(() =>
-    Array.from({ length: 30 }, (_, i) => ({
+    Array.from({ length: typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches ? 12 : 30 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
@@ -51,13 +53,6 @@ export default function Home() {
     const onScroll = () => {
       if (heroBgRef.current) {
         heroBgRef.current.style.transform = `translateY(${window.scrollY * 0.35}px)`;
-      }
-    };
-
-    const onMouseMove = (e) => {
-      mouseRef.current = { x: e.clientX / window.innerWidth - 0.5, y: e.clientY / window.innerHeight - 0.5 };
-      if (heroBgRef.current) {
-        heroBgRef.current.style.transform += ` translate(${mouseRef.current.x * -20}px, ${mouseRef.current.y * -20}px)`;
       }
     };
 
@@ -180,11 +175,14 @@ export default function Home() {
             <RevealSection key={label} delay={i * 80}>
               <Link to={to} className={styles.catCard}>
                 <img
-                  src={img}
+                  src={srcFor(img)}
+                  srcSet={srcsetFor(img)}
+                  sizes="(max-width: 768px) 90vw, 300px"
                   alt={`${label} — handmade gifts from ${SITE.city}`}
                   width="600"
                   height="600"
                   loading="lazy"
+                  fetchPriority="low"
                   decoding="async"
                   className={styles.catImg}
                 />
@@ -216,7 +214,7 @@ export default function Home() {
         <div className={styles.productGrid}>
           {featured.map((p, i) => (
             <RevealSection key={p.slug} delay={i * 100}>
-              <ProductCard product={p} />
+              <ProductCard product={p} eager={i < 2} />
             </RevealSection>
           ))}
         </div>
@@ -347,7 +345,7 @@ export default function Home() {
         <div className={styles.ctaOrb2} />
         <RevealSection>
           <div className={styles.ctaContent}>
-            <img src="/logo.png" alt="Subwikha's Hub" className={styles.ctaLogo} />
+            <img src="/logo-sm.webp" alt="Subwikha's Hub" className={styles.ctaLogo} />
             <h2 className={styles.ctaTitle}>Ready to Create a Memory?</h2>
             <p className={styles.ctaText}>Every gift tells a story. Let us help you tell yours: beautifully.</p>
             <Link to="/shop" className="btn-gold">Shop Now</Link>

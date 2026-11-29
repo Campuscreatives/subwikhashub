@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../firebase';
+import { loadDb, loadFirestore } from '../lib/firestoreClient';
 
 const STORAGE_KEY = 'subwikha_wishlist';
 const CHANGE_EVENT = 'subwikha-wishlist-changed';
@@ -33,12 +32,23 @@ export function useWishlist() {
     setIds(next);
     window.dispatchEvent(new Event(CHANGE_EVENT));
     if (!already) {
-      addDoc(collection(db, 'wishlistEvents'), {
-        productId: product.id,
-        slug: product.slug,
-        name: product.name,
-        createdAt: serverTimestamp(),
-      }).catch(() => {});
+      // The analytics write is fire-and-forget, and the Firestore SDK is
+      // fetched here so it never sits in the initial bundle.
+      (async () => {
+        try {
+          const { collection, addDoc, serverTimestamp } = await loadFirestore();
+          const db = await loadDb();
+          await addDoc(collection(db, 'wishlistEvents'), {
+            productId: product.id,
+            slug: product.slug,
+            name: product.name,
+            createdAt: serverTimestamp(),
+          });
+        } catch {
+          // The wishlist itself is already saved locally — this is only an
+          // analytics event.
+        }
+      })();
     }
     return !already;
   }, []);

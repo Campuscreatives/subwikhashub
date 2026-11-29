@@ -1,17 +1,13 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import Lenis from 'lenis';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
 import { CartProvider } from './context/CartContext';
 import Navbar from './components/Navbar/Navbar';
 import AnnouncementBar from './components/AnnouncementBar/AnnouncementBar';
 import Cart from './components/Cart/Cart';
-import Cursor from './components/Cursor/Cursor';
 import Footer from './components/Footer/Footer';
 import Loader from './components/Loader/Loader';
 import FloatingInstagram from './components/FloatingInstagram/FloatingInstagram';
-import WelcomePopup from './components/WelcomePopup/WelcomePopup';
 import ChatWidget from './components/ChatWidget/ChatWidget';
 import Seo from './components/Seo/Seo';
 import { staticHeads } from './lib/seo';
@@ -42,6 +38,10 @@ const Wishlist = lazy(() => import('./pages/Wishlist/Wishlist'));
 const Feedback = lazy(() => import('./pages/Feedback/Feedback'));
 const Reviews = lazy(() => import('./pages/Reviews/Reviews'));
 const LocalLanding = lazy(() => import('./pages/LocalLanding/LocalLanding'));
+// The custom cursor and the welcome popup are decoration, not content: they are
+// loaded after the page has painted, so neither is in the critical path.
+const Cursor = lazy(() => import('./components/Cursor/Cursor'));
+const WelcomePopup = lazy(() => import('./components/WelcomePopup/WelcomePopup'));
 const AdminLogin = lazy(() => import('./pages/Admin/AdminLogin'));
 const AdminOrders = lazy(() => import('./pages/Admin/AdminOrders'));
 const AdminOrderDetail = lazy(() => import('./pages/Admin/AdminOrderDetail'));
@@ -56,17 +56,24 @@ const AdminEmailSettings = lazy(() => import('./pages/Admin/AdminEmailSettings')
 
 function PageFallback() {
   return (
-    <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    // A full-height placeholder, not a short one: the footer sits below the
+    // route, so a short fallback leaves the footer on screen while the page is
+    // still arriving — and the footer then jumps down the page as the real
+    // content lands in. A full-height fallback keeps it below the fold.
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ width: 36, height: 36, border: '2px solid rgba(201,168,76,0.25)', borderTopColor: 'var(--gold)', borderRadius: '50%', animation: 'rotate 0.8s linear infinite' }} />
     </div>
   );
 }
 
-const pageVariants = {
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.4, 0, 0.2, 1] } },
-  exit:    { opacity: 0, y: -12, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } },
-};
+// The route change animation is plain CSS (`.page-enter` in index.css).
+//
+// It used to be framer-motion's AnimatePresence, and that cost more than it
+// was worth: the framer-motion chunk was 43 KB and its first animation frame
+// produced two long tasks of 366ms and 357ms — more blocking time than the
+// whole rest of the page put together. A CSS animation costs nothing, is not
+// on the main thread at all, and has no exit-wait: the next page appears
+// immediately instead of after the old one fades out.
 
 // Lenis takes over scroll with its own internal position, so a plain
 // window.scrollTo(0,0) on route change gets overridden on the next Lenis
@@ -103,10 +110,9 @@ function ReferralCapture() {
 function AnimatedRoutes() {
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
-      <motion.main id="main" key={location.pathname} variants={pageVariants} initial="initial" animate="animate" exit="exit">
-        <Suspense fallback={<PageFallback />}>
-          <Routes location={location}>
+    <main id="main" key={location.pathname} className="page-enter">
+      <Suspense fallback={<PageFallback />}>
+        <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/hamper" element={<HamperBuilder />} />
@@ -133,9 +139,8 @@ function AnimatedRoutes() {
             <Route path="/gift-shops-in-coimbatore" element={<LocalLanding />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </Suspense>
-      </motion.main>
-    </AnimatePresence>
+      </Suspense>
+    </main>
   );
 }
 
@@ -170,7 +175,7 @@ function AppContent() {
     <>
       <ScrollToTop />
       <ReferralCapture />
-      <Cursor />
+      <Suspense fallback={null}><Cursor /></Suspense>
       <AnnouncementBar />
       <Navbar />
       <Cart />
@@ -178,7 +183,7 @@ function AppContent() {
       <Footer />
       <FloatingInstagram />
       <ChatWidget />
-      <WelcomePopup />
+      <Suspense fallback={null}><WelcomePopup /></Suspense>
     </>
   );
 }
@@ -191,25 +196,41 @@ export default function App() {
     // Lenis/ScrollToTop on SPA navigation.
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.9,
-    });
-    lenisInstance = lenis;
+    // Lenis (the smooth-scroll library) is about 10 KB and used to sit in
+    // the initial bundle, so it was downloaded and parsed before React could
+    // paint anything. It is loaded a moment later instead: the page scrolls
+    // natively until it arrives and the difference is invisible.
+    let cancelled = false;
+    let lenis = null;
 
-    function raf(time) {
-      lenis.raf(time);
+    const start = async () => {
+      const { default: Lenis } = await import('lenis');
+      if (cancelled) return;
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        wheelMultiplier: 0.9,
+      });
+      lenisInstance = lenis;
+
+      const raf = (time) => {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      };
       requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
+    };
+
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback
+      : (fn) => setTimeout(fn, 400);
+    idle(start);
 
     return () => {
+      cancelled = true;
       lenisInstance = null;
-      lenis.destroy();
-    };
-  }, []);
+      lenis?.destroy();
+    };  }, []);
 
   return (
     <>

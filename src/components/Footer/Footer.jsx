@@ -10,7 +10,7 @@ export default function Footer() {
       <div className={styles.glow} />
       <div className={styles.inner}>
         <div className={styles.brand}>
-          <img src="/logo.png" alt="Subwikha's Hub" className={styles.logo} />
+          <img src="/logo-sm.webp" alt="Subwikha's Hub" className={styles.logo} />
           <p className={styles.tagline}>Where Memories Become Gifts</p>
           <p className={styles.desc}>
             Crafting extraordinary gift experiences that transform precious moments into timeless keepsakes.

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
-import { db } from '../firebase';
+import { loadDb, loadFirestore } from '../lib/firestoreClient';
 import {
   DEFAULT_DELIVERY_ZONES,
   DEFAULT_DELIVERY_SETTINGS,
@@ -33,6 +32,10 @@ export function useDeliveryZones() {
     let cancelled = false;
 
     const load = async () => {
+      // The Firestore SDK is fetched here rather than up front, so it never
+      // sits in the initial bundle.
+      const { collection, doc, getDoc, getDocs } = await loadFirestore();
+      const db = await loadDb();
       const [zonesSnap, settingsSnap] = await Promise.allSettled([
         getDocs(collection(db, DELIVERY_ZONES_COLLECTION)),
         getDoc(doc(db, DELIVERY_SETTINGS_COLLECTION, DELIVERY_SETTINGS_DOC)),

@@ -6,6 +6,34 @@ import styles from './Loader.module.css';
 const MIN_VISIBLE_MS = 700;   // the shortest it is ever shown
 const MAX_WAIT_MS = 2500;     // the longest it can ever block the site
 
+/**
+ * Calls `done` once the page has stopped changing size.
+ *
+ * The page height is sampled every 100 ms; when it has held still for a
+ * quarter of a second the page has settled and the splash can lift. The wait
+ * is capped, so a page that keeps growing (a live feed, an endless list) can
+ * never hold the splash up forever.
+ */
+function waitForStablePage(done, { maxWaitMs = 1500, quietMs = 250 } = {}) {
+  const started = Date.now();
+  let lastHeight = -1;
+  let lastChange = Date.now();
+  const tick = () => {
+    const height = document.documentElement.scrollHeight;
+    const now = Date.now();
+    if (height !== lastHeight) {
+      lastHeight = height;
+      lastChange = now;
+    }
+    if (now - lastChange >= quietMs || now - started >= maxWaitMs) {
+      done();
+      return;
+    }
+    setTimeout(tick, 100);
+  };
+  tick();
+}
+
 export default function Loader({ onDone }) {
   const [phase, setPhase] = useState('in'); // in → hold → out
   // The callback is usually an inline arrow, which changes identity on every
@@ -26,9 +54,18 @@ export default function Loader({ onDone }) {
       // The bar fills as soon as the page is actually ready.
       setPhase('hold');
       // Never flash — but never make anyone wait for a page that is ready.
-      const wait = Math.max(0, MIN_VISIBLE_MS - (Date.now() - startedAt));
-      holdTimer = setTimeout(() => setPhase('out'), wait);
-      doneTimer = setTimeout(() => onDoneRef.current?.(), wait + 600);
+      //
+      // The splash only lifts once the page behind it has stopped changing
+      // size. The homepage arrives in pieces (the hero, then the sections
+      // below it, then the reviews), and if the splash fades while that is
+      // still happening the visitor watches the page assemble itself through
+      // the fading overlay — which is both ugly and the largest layout shift
+      // on the site.
+      waitForStablePage(() => {
+        const wait = Math.max(0, startedAt + MIN_VISIBLE_MS - Date.now());
+        holdTimer = setTimeout(() => setPhase('out'), wait);
+        doneTimer = setTimeout(() => onDoneRef.current?.(), wait + 600);
+      });
     };
 
     if (document.readyState === 'complete') {
@@ -55,7 +92,7 @@ export default function Loader({ onDone }) {
       <div className={styles.bg} />
       <div className={`${styles.content} ${phase !== 'in' ? styles.contentVisible : ''}`}>
         <div className={styles.logoWrap}>
-          <img src="/logo.png" alt="Subwikha's Hub" className={styles.logo} />
+          <img src="/logo-sm.webp" alt="Subwikha's Hub" className={styles.logo} />
           <div className={styles.shimmer} />
         </div>
         <div className={styles.bar}>

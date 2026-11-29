@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { srcFor, srcsetFor } from '../../lib/imageSrcset';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../hooks/useWishlist';
@@ -9,8 +10,11 @@ import { productImageAlt } from '../../lib/seo';
 import toast from 'react-hot-toast';
 import styles from './ProductCard.module.css';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, eager = false }) {
   const [hovered, setHovered] = useState(false);
+  // Once a card has been hovered its extra photographs stay in the page, so
+  // the next hover does not start from an empty card again.
+  const [extraImages, setExtraImages] = useState(false);
   const [imgIdx, setImgIdx] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [shine, setShine] = useState({ x: 50, y: 50 });
@@ -105,21 +109,22 @@ export default function ProductCard({ product }) {
           ? 'transform 0.08s ease, box-shadow 0.3s ease'
           : 'transform 0.5s ease, box-shadow 0.3s ease',
       }}
-      onMouseEnter={() => { setHovered(true); if (product.images.length > 1) setImgIdx(1); }}
+      onMouseEnter={() => { setHovered(true); setExtraImages(true); if (product.images.length > 1) setImgIdx(1); }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
       {/* Image */}
       <div className={styles.imgWrap}>
         {product.images.map((src, i) => (
+          i === 0 || extraImages || imgIdx === i ? (
           <img
-            key={i} src={src} alt={productImageAlt(product, i)}
-            width="600"
-            height="600"
-            loading="lazy"
+            key={i} src={srcFor(src)} srcSet={srcsetFor(src)} sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 320px" alt={productImageAlt(product, i)}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={eager ? 'high' : 'low'}
             decoding="async"
             className={`${styles.img} ${imgIdx === i ? styles.imgVisible : ''}`}
           />
+          ) : null
         ))}
 
         {/* Shine */}

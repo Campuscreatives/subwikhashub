@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../../firebase';
+import { auth } from '../../firebaseAuth';
 import styles from './AdminLogin.module.css';
 
 // Real auth: this account must already exist in Firebase Console → Authentication →

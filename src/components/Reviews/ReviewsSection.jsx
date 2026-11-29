@@ -53,12 +53,24 @@ export default function ReviewsSection({
   const reviews = result.key === key ? result.reviews : [];
 
   if (loading) {
+    // The skeleton deliberately mirrors the loaded section — same heading, same
+    // grid, same number of cards. A small loader that is replaced by a full
+    // section pushes everything below it (including the footer) down, and
+    // that is a layout shift the visitor can see.
     return (
-      <section className={styles.section} aria-busy="true">
-        <div className={styles.loadingRow}>
-          <span className={styles.loadingDot} />
-          <span className={styles.loadingDot} />
-          <span className={styles.loadingDot} />
+      <section className={styles.section} aria-busy="true" aria-label={`${heading} — loading`}>
+        <div className={styles.head}>
+          <span className="section-label">Customer Reviews</span>
+          <h2 className={styles.heading}>{heading} ❤️</h2>
+        </div>
+        <div className={styles.grid}>
+          {Array.from({ length: limit }).map((_, i) => (
+            <div key={i} className={`${styles.card} ${styles.skeleton}`} aria-hidden="true">
+              <span className={styles.skeletonLine} />
+              <span className={styles.skeletonLine} />
+              <span className={styles.skeletonLine} />
+            </div>
+          ))}
         </div>
       </section>
     );

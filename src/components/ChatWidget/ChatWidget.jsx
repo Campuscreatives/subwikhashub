@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { loadDb, loadFirestore } from '../../lib/firestoreClient';
 import { trackEvent } from '../../lib/analytics';
 import { SITE } from '../../data/site';
 import styles from './ChatWidget.module.css';
@@ -92,7 +91,12 @@ export default function ChatWidget() {
     const sessionId = getSessionId();
     sessionIdRef.current = sessionId;
     let cancelled = false;
-    (async () => {
+    // The chat button is on every page, but the old conversation is only
+    // interesting to somebody who actually opens the chat. The request waits
+    // until the page has painted, so it never competes with the page's own
+    // first render.
+    let timer = null;
+    const start = async () => {
       try {
         const res = await fetch(`/api/chat?action=history&sessionId=${encodeURIComponent(sessionId)}`);
         const data = await res.json();
@@ -107,8 +111,10 @@ export default function ChatWidget() {
       } catch {
         // The chat still works; it just starts fresh.
       }
-    })();
-    return () => { cancelled = true; };
+    };
+    if (document.readyState === 'complete') timer = setTimeout(start, 2500);
+    else window.addEventListener('load', () => { timer = setTimeout(start, 2500); }, { once: true });
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, []);
 
   // ── Live updates: an admin's reply arrives without a refresh ──────────
@@ -117,43 +123,57 @@ export default function ChatWidget() {
     const sessionId = sessionIdRef.current;
     if (!sessionId) return;
 
-    const messagesQuery = query(
-      collection(db, 'chatMessages'),
-      where('sessionId', '==', sessionId),
-    );
-
     let cancelled = false;
-    const unsubscribe = onSnapshot(
-      messagesQuery,
-      (snapshot) => {
-        if (cancelled) return;
-        const incoming = snapshot.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0));
+    let unsubscribe = () => {};
 
-        setMessages((prev) => {
-          // Keep whatever is on screen, and add anything new. Messages the
-          // browser already has (matched by id or by client id) are not
-          // repeated.
-          const known = new Set(prev.map(m => m.id || `${m.role}:${m.text}:${m.createdAt}`));
-          const additions = incoming
-            .filter(m => !known.has(m.id))
-            .map(m => ({
-              id: m.id,
-              role: m.sender === 'customer' ? 'user' : (m.sender === 'admin' ? 'admin' : 'ai'),
-              text: m.message,
-              createdAt: m.createdAt?.toDate?.().toISOString() || null,
-            }));
-          if (!additions.length) return prev;
-          return [...prev, ...additions];
-        });
-        setShowSuggestions(false);
-      },
-      () => {
-        // The rules may not be published yet — the chat still works, it just
-        // will not deliver an admin's reply live until they are.
-      },
-    );
+    (async () => {
+      try {
+        // The Firestore SDK is fetched here — the chat button is on every page,
+        // and the SDK must not sit in the initial bundle.
+        const { collection, query, where, onSnapshot } = await loadFirestore();
+        const db = await loadDb();
+        if (cancelled) return;
+
+        const messagesQuery = query(
+          collection(db, 'chatMessages'),
+          where('sessionId', '==', sessionId),
+        );
+
+        unsubscribe = onSnapshot(
+          messagesQuery,
+          (snapshot) => {
+            if (cancelled) return;
+            const incoming = snapshot.docs
+              .map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0));
+
+            setMessages((prev) => {
+              // Keep whatever is on screen, and add anything new. Messages the
+              // browser already has (matched by id or by client id) are not
+              // repeated.
+              const known = new Set(prev.map(m => m.id || `${m.role}:${m.text}:${m.createdAt}`));
+              const additions = incoming
+                .filter(m => !known.has(m.id))
+                .map(m => ({
+                  id: m.id,
+                  role: m.sender === 'customer' ? 'user' : (m.sender === 'admin' ? 'admin' : 'ai'),
+                  text: m.message,
+                  createdAt: m.createdAt?.toDate?.()?.toISOString() || null,
+                }));
+              if (!additions.length) return prev;
+              return [...prev, ...additions];
+            });
+            setShowSuggestions(false);
+          },
+          () => {
+            // The rules may not be published yet — the chat still works, it just
+            // will not deliver an admin's reply live until they are.
+          },
+        );
+      } catch {
+        // Firestore unavailable — the chat still answers over the API.
+      }
+    })();
 
     return () => { cancelled = true; unsubscribe(); };
   }, [open]);

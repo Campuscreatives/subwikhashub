@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { loadDb, loadFirestore } from '../../lib/firestoreClient';
 import { isValidEmail } from '../../lib/validators';
 import toast from 'react-hot-toast';
 import styles from './GiftReminder.module.css';
@@ -36,6 +35,9 @@ export default function GiftReminder() {
     }
     setSaving(true);
     try {
+      // The Firestore SDK is fetched here, not up front.
+      const { collection, addDoc, serverTimestamp } = await loadFirestore();
+      const db = await loadDb();
       await addDoc(collection(db, 'reminders'), {
         name: form.name.trim(),
         email: form.email.trim(),

@@ -1,3 +1,4 @@
+import { smallSrcFor } from '../lib/imageSrcset';
 import { products } from '../data/products.js';
 import { priceText, daysText, goodImages } from '../data/site.js';
 import { categoryPages, giftPages, blogPosts } from '../data/seoContent.js';
@@ -84,7 +85,7 @@ export function ProductGridStatic({ list }) {
       {list.map((p) => (
         <li key={p.slug} className="seo-card">
           <a href={`/product/${p.slug}`}>
-            {goodImages(p)[0] && <img src={goodImages(p)[0]} alt={productImageAlt(p, 0)} width="400" height="400" loading="lazy" />}
+            {goodImages(p)[0] && <img src={smallSrcFor(goodImages(p)[0])} alt={productImageAlt(p, 0)} width="400" height="400" loading="lazy" />}
             <span className="seo-card-body">
               <span className="seo-card-name">{p.name}</span>
               <span className="seo-card-price">{priceText(p)}</span>
@@ -169,7 +170,7 @@ export function BlogIndexList({ LinkComp }) {
       {blogPosts.map((b) => (
         <li key={b.slug} className="seo-card">
           <A href={`/blog/${b.slug}`} LinkComp={LinkComp}>
-            <img src={b.image} alt={b.imageAlt} width="400" height="400" loading="lazy" />
+            <img src={smallSrcFor(b.image)} alt={b.imageAlt} width="400" height="400" loading="lazy" />
             <span className="seo-card-body">
               <span className="seo-card-name">{b.title}</span>
               <span className="seo-card-tag">{b.metaDescription}</span>

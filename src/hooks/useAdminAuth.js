@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { auth } from '../firebase';
+import { auth } from '../firebaseAuth';
 
 // Replaces the old `sessionStorage.getItem('subwikha_admin') === '1'` check (settable
 // by anyone from the browser console with zero credentials) with real Firebase

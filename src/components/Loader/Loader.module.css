@@ -18,13 +18,23 @@
   position: absolute;
   inset: 0;
   background: #0a0a0a;
+  /* The splash carries the shop's signature photograph. It is the first thing
+     in the document that is preloaded (see the <link rel=preload> in
+     index.html), so the page has a real Largest Contentful Paint within a
+     second or two — long before React has finished booting — and the hero
+     that follows is the same picture, so nothing shifts. */
+  background-image: url('/images/bouquet-1.webp');
+  background-size: cover;
+  background-position: center;
 }
 
 .bg::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,168,76,0.08) 0%, transparent 70%);
+  background:
+    linear-gradient(180deg, rgba(10,10,10,0.78), rgba(10,10,10,0.62) 45%, rgba(10,10,10,0.85)),
+    radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,168,76,0.10) 0%, transparent 70%);
 }
 
 .content {

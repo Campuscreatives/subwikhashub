@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HelmetProvider } from 'react-helmet-async'
+import './styles/fonts.css'
 import './index.css'
 import './seo/seo.css'
 import App from './App.jsx'

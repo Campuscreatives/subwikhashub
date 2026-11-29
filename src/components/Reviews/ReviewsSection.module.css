@@ -202,3 +202,27 @@
 @media (max-width: 600px) {
   .section { padding: 50px 20px; }
 }
+
+/* The loading skeleton. It is the same shape as a real review card, so the
+   section does not change height when the reviews arrive — which would move
+   the footer and everything else below it. */
+.skeleton {
+  min-height: 186px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  border: 1px solid rgba(201, 168, 76, 0.08);
+}
+
+.skeletonLine {
+  display: block;
+  height: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.skeletonLine:nth-child(1) { width: 42%; }
+.skeletonLine:nth-child(2) { width: 88%; }
+.skeletonLine:nth-child(3) { width: 70%; }

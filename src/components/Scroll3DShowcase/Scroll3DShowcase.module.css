@@ -2,6 +2,11 @@
    the user scrolls through this height, giving the scroll-driven open/rotate/dolly
    room to play out. 260vh ≈ a comfortable few seconds of scroll on most devices. */
 .wrap {
+  /* The 3D scene is a big block well below the fold. Skipping its layout until
+     it is nearly on screen keeps the first paint (and the LCP) fast. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+
   position: relative;
   height: 260vh;
 }
@@ -115,4 +120,74 @@
 @media (prefers-reduced-motion: reduce) {
   .wrap { height: 100vh; }
   .pin { position: relative; }
+}
+
+/* ── The static gift ──────────────────────────────────────────────────────
+   Shown when the device has no WebGL, or the visitor asked for reduced
+   motion. Pure CSS — no canvas, no JavaScript, no download — so the section
+   still looks like a gift rather than an empty black band. */
+.staticGift {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.staticBox,
+.staticGem {
+  position: relative;
+  width: 190px;
+  height: 130px;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #f19cb1 0%, #ee87a2 45%, #d96d8c 100%);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), inset 0 -18px 30px rgba(0, 0, 0, 0.18);
+  opacity: 0.92;
+}
+
+.staticGem {
+  width: 150px;
+  height: 150px;
+  border-radius: 30% 70% 55% 45% / 45% 35% 65% 55%;
+  background: linear-gradient(150deg, #f6a9bc 0%, #ee87a2 40%, #c9a84c 100%);
+  transform: rotate(-8deg);
+}
+
+.staticRibbonV {
+  position: absolute;
+  top: -14px;
+  bottom: -14px;
+  left: 50%;
+  width: 26px;
+  margin-left: -13px;
+  background: linear-gradient(180deg, #e0c56a, #c9a84c 55%, #a8823a);
+  box-shadow: 0 0 18px rgba(201, 168, 76, 0.35);
+}
+
+.staticRibbonH {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: 50%;
+  height: 26px;
+  margin-top: -13px;
+  background: linear-gradient(90deg, #e0c56a, #c9a84c 55%, #a8823a);
+  box-shadow: 0 0 18px rgba(201, 168, 76, 0.35);
+}
+
+.staticBow {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f0dc9a, #c9a84c 60%, #8f6f2f);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .staticGem { transform: none; }
 }

@@ -4,7 +4,8 @@ import {
   collection, deleteDoc, doc, getDocs, setDoc, updateDoc,
 } from 'firebase/firestore';
 import toast from 'react-hot-toast';
-import { auth, db } from '../../firebase';
+import { db } from '../../firebase';
+import { auth } from '../../firebaseAuth';
 import { useAdminAuth } from '../../hooks/useAdminAuth';
 import {
   DEFAULT_FEEDBACK_SETTINGS,

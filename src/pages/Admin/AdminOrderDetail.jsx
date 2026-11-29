@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { doc, getDoc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
-import { db, auth } from '../../firebase';
+import { db } from '../../firebase';
+import { auth } from '../../firebaseAuth';
 import toast from 'react-hot-toast';
 import OrderTimeline, { STATUSES, STATUS_LABELS, STATUS_COLORS } from '../../components/OrderTimeline/OrderTimeline';
 import { useAdminAuth } from '../../hooks/useAdminAuth';

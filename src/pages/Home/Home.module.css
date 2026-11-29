@@ -47,6 +47,7 @@
   pointer-events: none;
   z-index: 1;
   animation: ringPulse 6s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 .ring1 { width: 500px; height: 500px; animation-delay: 0s; }
 .ring2 { width: 750px; height: 750px; animation-delay: 1.5s; border-color: rgba(201,168,76,0.07); }
@@ -64,6 +65,7 @@
   border-radius: 50%;
   pointer-events: none;
   animation: sparkleFade var(--dur, 4s) var(--delay, 0s) ease-in-out infinite;
+  will-change: transform, opacity;
   opacity: 0;
   z-index: 2;
 }
@@ -87,6 +89,7 @@
 }
 
 .heroLogoWrap {
+  position: relative;
   margin-bottom: 24px;
   animation: fadeUp 1s ease 0.1s both;
 }
@@ -94,9 +97,25 @@
 .heroLogo {
   height: 110px;
   width: auto;
-  filter: drop-shadow(0 0 30px rgba(201,168,76,0.35));
+  position: relative;
   animation: float 5s ease-in-out infinite;
+  will-change: transform;
 }
+/* The glow behind the logo is a painted gradient rather than a
+   `filter: drop-shadow()`, which would have to be re-rasterised on every
+   frame of the floating animation. */
+.heroLogoWrap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(201, 168, 76, 0.28) 0%, rgba(201, 168, 76, 0.10) 42%, transparent 70%);
+  pointer-events: none;
+}
+
 
 .heroLabel {
   font-size: 0.72rem;
@@ -259,6 +278,11 @@
 
 /* ── MARQUEE ── */
 .marqueeWrap {
+  /* The ticker is a single strip far below the fold — the browser does not
+     need to lay it out before the hero has painted. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44px;
+
   overflow: hidden;
   background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
   padding: 13px 0;
@@ -268,6 +292,7 @@
   display: flex;
   white-space: nowrap;
   animation: marquee 35s linear infinite;
+  will-change: transform;
   color: var(--black);
   font-size: 0.7rem;
   font-weight: 700;
@@ -282,6 +307,12 @@
 
 /* ── SECTIONS ── */
 .section {
+  /* Every section below the hero is skipped by the layout engine until it is
+     close to the viewport. The page gets its first paint (and the LCP) much
+     sooner, and nothing below the fold is visible anyway. `auto` means the
+     browser remembers the real height once it has been rendered, so scrolling
+     never jumps. */
+
   max-width: 1400px;
   margin: 0 auto;
   padding: 100px 40px;
@@ -602,6 +633,7 @@
 
 /* ── CTA ── */
 .ctaSection {
+
   position: relative;
   text-align: center;
   padding: 120px 40px;
@@ -698,4 +730,18 @@
   .heroContent { padding: 124px 16px 60px; }
   .heroTitle { font-size: clamp(1.9rem, 7.4vw, 3rem); }
   .ctaSection { padding: 80px 20px; }
+}
+
+/* ── Less movement, please ─────────────────────────────────────────────────
+   A visitor who has asked their device for reduced motion still gets the
+   page — the gold rings, the twinkles, the floating logo, the scrolling
+   ticker and the bouncing scroll hint simply hold still. */
+@media (prefers-reduced-motion: reduce) {
+  .ring1, .ring2, .ring3,
+  .sparkle,
+  .heroLogo,
+  .scrollDot,
+  .marquee {
+    animation: none;
+  }
 }

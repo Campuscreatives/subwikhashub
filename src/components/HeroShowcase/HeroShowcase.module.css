@@ -12,12 +12,27 @@
   opacity: 0;
   transform: scale(1.08);
   transition: opacity 1.6s ease;
-  filter: saturate(0.85) brightness(0.8);
+  /* The old `filter: saturate() brightness()` on this element was the single
+     most expensive thing on the page: the element also scales (Ken Burns), and
+     a filter on an animating element has to be re-rasterised on every frame —
+     over a full-screen photograph. The darkening is now a plain overlay
+     (see .showcase::after) and the move is a pure compositor transform. */
+  will-change: transform;
 }
 
 .slideActive {
   opacity: 1;
   animation: kenburns 5.6s ease-out forwards;
+}
+
+/* Static darkening layer — painted once, instead of a filter that was
+   re-applied to the photograph on every animation frame. */
+.showcase::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 6, 6, 0.22);
+  pointer-events: none;
 }
 
 @keyframes kenburns {

@@ -278,7 +278,7 @@ export default function Shop() {
           </div>
         ) : (
           <div className={styles.grid} style={{ '--cols': gridCols }}>
-            {filtered.map(p => <ProductCard key={p.slug} product={p} />)}
+            {filtered.map((p, i) => <ProductCard key={p.slug} product={p} eager={i < 4} />)}
           </div>
         )}
       </div>

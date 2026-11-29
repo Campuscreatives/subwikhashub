@@ -3,8 +3,20 @@ import styles from './Scroll3DShowcase.module.css';
 
 // A real WebGL (Three.js) scroll-pinned scene: an abstract gift box — not a photo-real
 // product render (the catalog has no 3D assets) — that opens and spins as the section
-// scrolls past. Three.js itself is only dynamically imported once this section is about
-// to enter the viewport, so it never adds weight to the initial Home bundle.
+// scrolls past.
+//
+// PERFORMANCE — Three.js is 180 KB gzipped and a 60fps WebGL scene is the single
+// most expensive thing on the page, so three things are deliberate:
+//
+//   1. It is not fetched until the browser is IDLE. The section sits directly
+//      below the hero, so before this change Three.js started downloading
+//      while the LCP image was still painting — it was 180 KB of the 311 KB
+//      of "unused JavaScript" Lighthouse found on the homepage.
+//   2. The scene is scaled to the device. A low-end phone gets no antialiasing,
+//      no transmission material, no clearcoat, a third of the particles and a
+//      30fps cap instead of 60.
+//   3. If WebGL is unavailable the section still renders — a static CSS gift
+//      box takes its place, with the same words over it.
 
 const MOBILE_BREAKPOINT = 640;
 
@@ -26,6 +38,58 @@ function pickReveal(products, taglines) {
   return { type: 'tagline', text: taglines[Math.floor(Math.random() * taglines.length)] };
 }
 
+/**
+ * How capable is this device?
+ *
+ * `deviceMemory` and `hardwareConcurrency` are the only hints a browser gives
+ * us without asking permission, and they are good enough: a phone with 4 cores
+ * or less cannot afford a 60fps physically-based material.
+ */
+function deviceTier() {
+  const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
+  const cores = navigator.hardwareConcurrency || 4;
+  const memory = navigator.deviceMemory || 4;
+  const lowEnd = isMobile || cores <= 4 || memory <= 4;
+  return {
+    isMobile,
+    lowEnd,
+    cores,
+    memory,
+    // A low-end device renders at 30fps — half the frames, half the heat.
+    maxFps: lowEnd ? 30 : 60,
+    // Antialiasing is a real cost on a phone GPU, and pointless at DPR 1.
+    antialias: !lowEnd,
+    pixelRatio: lowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 2),
+    particleCount: lowEnd ? 45 : 180,
+    // A transmissive material makes Three.js render the whole scene a second
+    // time into a texture every frame. It looks wonderful and it is the most
+    // expensive thing in the scene by a wide margin.
+    transmission: !lowEnd,
+    clearcoat: !lowEnd,
+  };
+}
+
+/** Is WebGL actually available? Some devices and privacy settings say no. */
+function webglAvailable() {
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext
+      && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+  } catch {
+    return false;
+  }
+}
+
+/** Run a callback when the browser is not busy. Falls back to a timeout. */
+function whenIdle(callback, timeout = 2000) {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(callback, { timeout });
+    return () => window.cancelIdleCallback?.(id);
+  }
+  const id = setTimeout(callback, 300);
+  return () => clearTimeout(id);
+}
+
 export default function Scroll3DShowcase({
   products = [],
   taglines = DEFAULT_TAGLINES,
@@ -37,31 +101,61 @@ export default function Scroll3DShowcase({
   const wrapRef = useRef(null);
   const mountRef = useRef(null);
   const [active, setActive] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   const [reveal] = useState(() => pickReveal(products, taglines));
 
-  // Only start loading Three.js once the section is close to view.
+  // Only start loading Three.js once the visitor has actually scrolled INTO
+  // the section.
+  //
+  // The threshold matters: this section sits directly under the hero, so ANY
+  // margin — even 300px — made the observer fire on page load, and Three.js
+  // (180 KB gzipped) started downloading while the hero image was still
+  // painting. It is now 12% of a 200vh section, which takes a deliberate
+  // scroll to reach.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) { setActive(true); io.disconnect(); } },
-      { rootMargin: '600px 0px' }
+      { threshold: 0.12 }
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  // …and then only once the browser is idle, so the hero's image is never
+  // competing with a 180 KB download for the main thread.
   useEffect(() => {
-    if (!active || !mountRef.current || !wrapRef.current) return;
+    if (!active) return;
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !webglAvailable()) {
+      return; // The static gift stays. No WebGL, no download, no problem.
+    }
+
     let disposed = false;
     let cleanup = () => {};
+    let cancelIdle = null;
 
-    import('three').then((THREE) => {
+    cancelIdle = whenIdle(() => {
       if (disposed) return;
-      cleanup = mountScene(THREE, wrapRef.current, mountRef.current, theme);
+      import('three')
+        .then((THREE) => {
+          if (disposed) return;
+          cleanup = mountScene(THREE, wrapRef.current, mountRef.current, theme);
+          // The real scene is up — swap the static gift out.
+          setSceneReady(true);
+        })
+        .catch((err) => {
+          console.error('the 3D scene could not be loaded:', err);
+        });
     });
 
-    return () => { disposed = true; cleanup(); };
+    return () => {
+      disposed = true;
+      if (cancelIdle) cancelIdle();
+      cleanup();
+    };
     // theme is fixed per page/mount, not expected to change on a live instance
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
@@ -70,6 +164,7 @@ export default function Scroll3DShowcase({
     <section className={styles.wrap} ref={wrapRef}>
       <div className={styles.pin}>
         <div className={styles.canvasHost} ref={mountRef} />
+        {!sceneReady && <StaticGift theme={theme} />}
         <div className={styles.overlay}>
           <span className={styles.label}>{label}</span>
           <h2 className={styles.title}>{title}</h2>
@@ -92,9 +187,28 @@ export default function Scroll3DShowcase({
   );
 }
 
+/**
+ * The static gift, for a device with no WebGL (or a reduced-motion visitor).
+ *
+ * It is CSS only — no canvas, no JavaScript, no download — and it carries the
+ * same words, so the section still says something useful instead of being a
+ * blank black band.
+ */
+function StaticGift({ theme }) {
+  return (
+    <div className={styles.staticGift} aria-hidden="true">
+      <div className={theme === 'gem' ? styles.staticGem : styles.staticBox}>
+        <span className={styles.staticRibbonV} />
+        <span className={styles.staticRibbonH} />
+        <span className={styles.staticBow} />
+      </div>
+    </div>
+  );
+}
+
 function mountScene(THREE, wrapEl, mountEl, theme) {
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
+  const tier = deviceTier();
   const pinEl = mountEl.parentElement;
   const overlayEl = pinEl.querySelector(`.${styles.overlay}`);
   const revealEl = pinEl.querySelector('[data-blast-reveal]');
@@ -106,8 +220,8 @@ function mountScene(THREE, wrapEl, mountEl, theme) {
   const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
   camera.position.set(0, 0.8, 10.5);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: tier.antialias, alpha: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(tier.pixelRatio);
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   mountEl.appendChild(renderer.domElement);
@@ -132,11 +246,13 @@ function mountScene(THREE, wrapEl, mountEl, theme) {
   gift.scale.setScalar(0.8);
   scene.add(gift);
 
-  const hero = theme === 'gem' ? buildGemHero(THREE, gift) : buildBoxHero(THREE, gift);
+  const hero = theme === 'gem'
+    ? buildGemHero(THREE, gift, tier)
+    : buildBoxHero(THREE, gift, tier);
 
   // ── Confetti particles orbiting the gift — vertex-colored (pink/gold/cream/white)
   // rather than a flat tint, so the blast scatter reads as actual confetti. ──
-  const particleCount = isMobile ? 70 : 180;
+  const particleCount = tier.particleCount;
   const positions = new Float32Array(particleCount * 3);
   const particleColors = new Float32Array(particleCount * 3);
   const CONFETTI_PALETTE = [
@@ -165,7 +281,7 @@ function mountScene(THREE, wrapEl, mountEl, theme) {
   // ── Fragments that burst outward radially from the hero object at the finale —
   // mini gift boxes (box), glassy shards (gem) — each starts at zero scale/centered
   // and flies out along its own fixed direction. ──
-  const FRAGMENT_COUNT = 7;
+  const FRAGMENT_COUNT = tier.lowEnd ? 5 : 7;
   const FRAGMENT_COLORS = theme === 'gem'
     ? [0xee87a2, 0xc9a84c, 0xffffff, 0xf6a9bc, 0xe0c56a]
     : [0xee87a2, 0xc9a84c, 0xfff6e6, 0xf6a9bc, 0xe0c56a, 0xffffff, 0xf3899f];
@@ -174,7 +290,9 @@ function mountScene(THREE, wrapEl, mountEl, theme) {
     : new THREE.BoxGeometry(0.42, 0.42, 0.42);
   const fragments = [];
   for (let i = 0; i < FRAGMENT_COUNT; i++) {
-    const mat = new THREE.MeshPhysicalMaterial({ color: FRAGMENT_COLORS[i % FRAGMENT_COLORS.length], roughness: 0.35, metalness: 0.15, clearcoat: 0.6 });
+    const mat = tier.lowEnd
+      ? new THREE.MeshStandardMaterial({ color: FRAGMENT_COLORS[i % FRAGMENT_COLORS.length], roughness: 0.35, metalness: 0.15 })
+      : new THREE.MeshPhysicalMaterial({ color: FRAGMENT_COLORS[i % FRAGMENT_COLORS.length], roughness: 0.35, metalness: 0.15, clearcoat: 0.6 });
     const mesh = new THREE.Mesh(fragmentGeo, mat);
     const theta = (i / FRAGMENT_COUNT) * Math.PI * 2 + Math.random() * 0.5;
     const phi = Math.PI / 2 + (Math.random() - 0.5) * 1.6;
@@ -195,14 +313,14 @@ function mountScene(THREE, wrapEl, mountEl, theme) {
   // ── Blast flash — a soft glow sprite plus a rotating sunburst-ray sprite behind it.
   // MeshPhysicalMaterial surfaces don't "glow" on their own without post-processing
   // bloom, so these are what actually sell the blast regardless of camera framing. ──
-  const flashTex = makeGlowTexture(THREE);
+  const flashTex = makeGlowTexture(THREE, tier);
   const flashMat = new THREE.SpriteMaterial({ map: flashTex, color: 0xfff3d6, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   const flash = new THREE.Sprite(flashMat);
   flash.position.set(0, 0.3, 0);
   flash.scale.setScalar(0.001);
   scene.add(flash);
 
-  const burstTex = makeBurstTexture(THREE);
+  const burstTex = makeBurstTexture(THREE, tier);
   const burstMat = new THREE.SpriteMaterial({ map: burstTex, color: 0xfff3d6, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   const burst = new THREE.Sprite(burstMat);
   burst.position.set(0, 0.3, -0.2);
@@ -281,13 +399,20 @@ function mountScene(THREE, wrapEl, mountEl, theme) {
 
   let rafId = null;
   let running = false;
+  let lastFrame = 0;
+  const frameInterval = 1000 / tier.maxFps;
 
-  function tick() {
-    if (!reduceMotion) {
-      gift.rotation.y += 0.0009; // slow idle drift on top of scroll rotation
-      particles.rotation.y += clock.getDelta() * 0.02;
+  function tick(now) {
+    // The frame cap. On a low-end device half the frames are simply not drawn,
+    // which halves the heat and the battery without changing the scroll feel.
+    if (now - lastFrame >= frameInterval) {
+      lastFrame = now;
+      if (!reduceMotion) {
+        gift.rotation.y += 0.0009; // slow idle drift on top of scroll rotation
+        particles.rotation.y += clock.getDelta() * 0.02;
+      }
+      render();
     }
-    render();
     rafId = requestAnimationFrame(tick);
   }
 
@@ -298,6 +423,7 @@ function mountScene(THREE, wrapEl, mountEl, theme) {
   function startLoop() {
     if (running || reduceMotion || document.hidden) return;
     running = true;
+    lastFrame = 0;
     rafId = requestAnimationFrame(tick);
   }
 
@@ -364,8 +490,10 @@ function mountScene(THREE, wrapEl, mountEl, theme) {
 // ── Box hero (Home/About) — a wrapped gift that opens, then blows itself apart:
 // base/ribbon/lid all shrink and fly outward together at the blast's peak so
 // nothing solid is left standing once it fully lands. ──
-function buildBoxHero(THREE, gift) {
-  const baseMat = new THREE.MeshPhysicalMaterial({ color: 0xee87a2, roughness: 0.4, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+function buildBoxHero(THREE, gift, tier) {
+  const baseMat = tier.lowEnd
+    ? new THREE.MeshStandardMaterial({ color: 0xee87a2, roughness: 0.4, metalness: 0.05 })
+    : new THREE.MeshPhysicalMaterial({ color: 0xee87a2, roughness: 0.4, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.3 });
   const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 2.2), baseMat);
   base.position.y = -0.4;
   gift.add(base);
@@ -373,12 +501,16 @@ function buildBoxHero(THREE, gift) {
   const lidGroup = new THREE.Group();
   lidGroup.position.set(0, 0.35, -1.1); // hinge at back edge
   gift.add(lidGroup);
-  const lidMat = new THREE.MeshPhysicalMaterial({ color: 0xf6a9bc, roughness: 0.3, metalness: 0.05, clearcoat: 0.7 });
+  const lidMat = tier.lowEnd
+    ? new THREE.MeshStandardMaterial({ color: 0xf6a9bc, roughness: 0.3, metalness: 0.05 })
+    : new THREE.MeshPhysicalMaterial({ color: 0xf6a9bc, roughness: 0.3, metalness: 0.05, clearcoat: 0.7 });
   const lid = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.32, 2.32), lidMat);
   lid.position.set(0, 0, 1.1);
   lidGroup.add(lid);
 
-  const ribbonMat = new THREE.MeshPhysicalMaterial({ color: 0xc9a84c, roughness: 0.2, metalness: 0.6, clearcoat: 0.8 });
+  const ribbonMat = tier.lowEnd
+    ? new THREE.MeshStandardMaterial({ color: 0xc9a84c, roughness: 0.2, metalness: 0.6 })
+    : new THREE.MeshPhysicalMaterial({ color: 0xc9a84c, roughness: 0.2, metalness: 0.6, clearcoat: 0.8 });
   const ribbonV = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.7, 2.3), ribbonMat);
   ribbonV.position.y = -0.4;
   gift.add(ribbonV);
@@ -386,10 +518,10 @@ function buildBoxHero(THREE, gift) {
   ribbonH.position.y = -0.4;
   gift.add(ribbonH);
 
-  const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), ribbonMat);
+  const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.22, tier.lowEnd ? 12 : 24, tier.lowEnd ? 12 : 24), ribbonMat);
   bowKnot.position.set(0, 0.55, 0);
   lidGroup.add(bowKnot);
-  const loopGeo = new THREE.TorusGeometry(0.32, 0.1, 16, 32);
+  const loopGeo = new THREE.TorusGeometry(0.32, 0.1, tier.lowEnd ? 8 : 16, tier.lowEnd ? 16 : 32);
   const loopL = new THREE.Mesh(loopGeo, ribbonMat);
   loopL.position.set(-0.32, 0.6, 0);
   loopL.rotation.set(Math.PI / 2, 0.5, 0);
@@ -437,16 +569,23 @@ function buildBoxHero(THREE, gift) {
 // ── Gem hero (Shop) — a faceted resin-like crystal that grows/forms as you scroll
 // with two orbiting satellite shards, then shatters (shrinks to nothing) at the
 // blast's peak, same as the box's base/lid do, so the finale reads the same way. ──
-function buildGemHero(THREE, gift) {
-  const gemMat = new THREE.MeshPhysicalMaterial({
-    color: 0xee87a2, roughness: 0.15, metalness: 0.1,
-    transmission: 0.5, thickness: 1.1, clearcoat: 1, clearcoatRoughness: 0.1, ior: 1.4,
-  });
+function buildGemHero(THREE, gift, tier) {
+  // A transmissive material makes Three.js render the scene a second time into a
+  // texture every frame. On a low-end device that is the single most expensive
+  // thing in the whole scene, so it is dropped there for a plain shiny material.
+  const gemMat = tier.transmission
+    ? new THREE.MeshPhysicalMaterial({
+      color: 0xee87a2, roughness: 0.15, metalness: 0.1,
+      transmission: 0.5, thickness: 1.1, clearcoat: 1, clearcoatRoughness: 0.1, ior: 1.4,
+    })
+    : new THREE.MeshStandardMaterial({ color: 0xee87a2, roughness: 0.12, metalness: 0.15 });
   const gemGeo = new THREE.IcosahedronGeometry(1.15, 0);
   const gem = new THREE.Mesh(gemGeo, gemMat);
   gift.add(gem);
 
-  const satMat = new THREE.MeshPhysicalMaterial({ color: 0xc9a84c, roughness: 0.2, metalness: 0.5, clearcoat: 0.8 });
+  const satMat = tier.lowEnd
+    ? new THREE.MeshStandardMaterial({ color: 0xc9a84c, roughness: 0.2, metalness: 0.5 })
+    : new THREE.MeshPhysicalMaterial({ color: 0xc9a84c, roughness: 0.2, metalness: 0.5, clearcoat: 0.8 });
   const satGeo = new THREE.OctahedronGeometry(0.24, 0);
   const satellites = [0, 1, 2].map(i => {
     const mesh = new THREE.Mesh(satGeo, satMat);
@@ -492,8 +631,8 @@ function buildGemHero(THREE, gift) {
 }
 
 // A soft white→gold radial gradient, used as the blast flash sprite's texture.
-function makeGlowTexture(THREE) {
-  const size = 128;
+function makeGlowTexture(THREE, tier) {
+  const size = tier.lowEnd ? 64 : 128;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
@@ -508,13 +647,13 @@ function makeGlowTexture(THREE) {
 
 // A rotating sunburst of soft rays, layered behind the glow flash for a punchier,
 // more "explosion" read than a plain circular glow gives on its own.
-function makeBurstTexture(THREE) {
-  const size = 256;
+function makeBurstTexture(THREE, tier) {
+  const size = tier.lowEnd ? 128 : 256;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
   const cx = size / 2, cy = size / 2, R = size / 2;
-  const rays = 14;
+  const rays = tier.lowEnd ? 8 : 14;
   for (let i = 0; i < rays; i++) {
     const a0 = (i / rays) * Math.PI * 2;
     const width = ((Math.PI * 2) / rays) * 0.32;

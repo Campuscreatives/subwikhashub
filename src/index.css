@@ -206,3 +206,23 @@ img { max-width: 100%; display: block; }
   0%, 100% { border-color: var(--gold-dark); }
   50% { border-color: var(--gold-light); }
 }
+
+/* ── The route change animation ────────────────────────────────────────────
+   A CSS fade-and-rise when the page changes. It replaces framer-motion's
+   AnimatePresence, whose 43 KB chunk was producing more blocking time than
+   the rest of the page put together. This costs nothing and is not on the
+   main thread. The key on the <main> element replays it on every route. */
+.page-enter {
+  animation: pageEnter 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* A visitor who has asked for less movement gets the page, without the
+   movement. */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}
