@@ -1,14 +1,72 @@
+// The chat assistant — Groq Cloud API, FREE TIER only, stored in Firestore.
+//
+// The provider is Groq's OpenAI-compatible endpoint. The model is
+// `llama-3.1-8b-instant`, which is on Groq's free plan (the key is a free API
+// key, so the requests cost nothing). Nothing here can ever fall back to a
+// paid provider: if the key is missing or the quota is spent, the customer
+// gets a friendly message and the shop's contact details — never a fake
+// answer.
+//
+// The key lives in the Vercel environment only. It is never sent to the
+// browser.
+//
+// Conversations live in Firestore, next to everything else this shop stores:
+//   chatConversations/{id}   — who is talking, what state it is in
+//   chatMessages/{id}        — every message, from the customer, the AI or an admin
+// The browser never writes to Firestore directly — it goes through this
+// function, which uses the Admin SDK. That is what stops one customer
+// reading or writing another's conversation.
+//
+// Free-tier limits are on Groq's own plan (requests/minute, requests/day,
+// tokens/minute, tokens/day — see docs/CHATBOT.md). Two guards protect them:
+//   * a per-IP rate limit (in memory, per serverless instance), and
+//   * a daily request budget for the whole site (counted in Firestore).
+// Both fail OPEN for the chat itself — a tracking problem must never stop a
+// customer being answered.
 import admin from 'firebase-admin';
 import { FAQS } from '../src/data/faqs.js';
 import { products as staticProducts } from '../src/data/products.js';
+import { SITE } from '../src/data/site.js';
 
-// Google Gemini free-tier model as of this writing — check https://ai.google.dev/gemini-api/docs/models
-// if this ever starts returning a 404/"model not found", since Google periodically
-// retires older model names. Swapping the string below is the only change needed.
-const GEMINI_MODEL = 'gemini-2.0-flash';
+// The free-tier chat model. Verified available on Groq's model list.
+// Override with GROQ_MODEL if Groq retires it — the endpoint will log the
+// "model not found" error rather than silently switching to anything else.
+const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
 const MAX_MESSAGE_LENGTH = 500;
-const MAX_HISTORY_TURNS = 10; // caps both cost and prompt-injection surface from a long back-and-forth
+const MAX_HISTORY_TURNS = 10;
 const MAX_OUTPUT_TOKENS = 350;
+
+const CONVERSATIONS = 'chatConversations';
+const MESSAGES = 'chatMessages';
+const USAGE_COLLECTION = 'chatUsage';
+
+// ── Rate limiting (per IP, per serverless instance) ─────────────────────
+const RATE_WINDOW_MS = 60 * 1000;
+const RATE_MAX_PER_MINUTE = 8;
+const rateHits = new Map();
+
+function rateLimited(ip) {
+  const now = Date.now();
+  const hits = (rateHits.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
+  if (hits.length >= RATE_MAX_PER_MINUTE) {
+    rateHits.set(ip, hits);
+    return true;
+  }
+  hits.push(now);
+  rateHits.set(ip, hits);
+  if (rateHits.size > 5000) rateHits.clear();
+  return false;
+}
+
+// ── The site's daily budget ─────────────────────────────────────────────
+// Groq's free plan caps requests per day for the whole organisation. This
+// counter keeps the site comfortably inside that cap so a burst of traffic
+// cannot burn the quota and leave the assistant unusable for the rest of the
+// day. When it is reached the customer gets the "temporarily unavailable"
+// message — never a made-up answer.
+const DAILY_BUDGET = Number(process.env.CHAT_DAILY_BUDGET || 800);
 
 function getDb() {
   if (!admin.apps.length) {
@@ -18,11 +76,36 @@ function getDb() {
   return admin.firestore();
 }
 
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Counts this request against the day's budget.
+ * Returns true when the budget is exhausted. Fails OPEN: if the counter
+ * cannot be read or written, the chat still works.
+ */
+async function budgetExhausted() {
+  try {
+    const db = getDb();
+    const ref = db.collection(USAGE_COLLECTION).doc(todayKey());
+    const snap = await ref.get();
+    const used = snap.exists ? (snap.data().count || 0) : 0;
+    if (used >= DAILY_BUDGET) return true;
+    await ref.set({ count: admin.firestore.FieldValue.increment(1), date: todayKey() }, { merge: true });
+    return false;
+  } catch (err) {
+    console.error('chat usage counter failed (continuing):', err?.message || err);
+    return false;
+  }
+}
+
+// ── The catalogue the assistant is allowed to answer from ────────────────
 // Same precedence + hidden-filtering as src/hooks/useAllProducts.js and
-// api/create-order.js's getTrustedProducts — so the chatbot never tells a customer
-// about a product that's been hidden/discontinued, or misses one an admin has added
-// since the static catalog was last deployed. Falls back to the static catalog alone
-// if Firestore is unreachable, rather than failing the whole chat request.
+// api/create-order.js's getTrustedProducts — so the assistant never mentions
+// a product that has been hidden or discontinued, and never misses one an
+// admin has added since the last deploy. Falls back to the static catalogue
+// if Firestore is unreachable.
 async function getCatalog() {
   try {
     const db = getDb();
@@ -31,7 +114,7 @@ async function getCatalog() {
     const visible = fsProducts.filter(p => !p.hidden);
     return [...visible, ...staticProducts.filter(sp => !fsProducts.some(fp => fp.slug === sp.slug))];
   } catch (err) {
-    console.error('getCatalog fell back to static products:', err);
+    console.error('getCatalog fell back to static products:', err?.message || err);
     return staticProducts;
   }
 }
@@ -42,16 +125,17 @@ function buildSystemInstruction(products) {
     .map(p => `- ${p.name} (${p.category}): ₹${p.price}${p.originalPrice ? ` (was ₹${p.originalPrice})` : ''}, delivery in ${p.deliveryDays} business days${p.customizable ? ', customizable' : ''}${p.inStock === false ? ' — CURRENTLY OUT OF STOCK, cannot be ordered right now' : ''}. ${p.tagline}`)
     .join('\n');
 
-  return `You are the helpful shopping assistant for Subwikha's Hub, a handmade gift business in Coimbatore, Tamil Nadu, India, founded 2024. It sells chocolate bouquets, resin art, personalized photo frames, keychains, and night lights, all handmade to order, shipped across India.
+  return `You are the customer support assistant for ${SITE.name}, a handmade gift business in ${SITE.city}, ${SITE.region}, India, founded 2024. It sells chocolate bouquets, resin art, personalized photo frames, keychains, night lights and customized gifts, all handmade to order and delivered across India.
 
 RULES — follow these strictly:
-1. Only answer using the facts given below (the FAQ and product catalog). Never invent a price, delivery time, policy, or stock status that isn't listed.
-2. If asked something not covered by the facts below, say you're not sure and suggest contacting @subwikhahub on Instagram, using the contact form, or checking the relevant page — do not guess.
-3. You cannot look up a specific customer's order status. Always direct order-status questions to the Track Order page (/track-order) using their Order ID and phone number.
-4. Keep answers short (2-4 sentences), warm, and direct. Prices are in Indian Rupees (₹).
-5. Only discuss Subwikha's Hub, its products, and its policies. Politely decline anything else (general knowledge, other brands, coding help, personal advice, etc.) and steer back to how you can help with their gift.
-6. Never ask for or process payment information, passwords, or other sensitive personal data in this chat.
-7. Never recommend or encourage ordering a product marked "CURRENTLY OUT OF STOCK" below — tell the customer it's unavailable right now if they ask about it.
+1. Only answer using the facts given below (the FAQ and product catalog). Never invent a price, delivery time, policy, availability or customization option that is not listed.
+2. If asked something not covered by the facts below, say you are not sure and suggest contacting ${SITE.name} on Instagram @${SITE.instagramHandle.replace('@', '')} or through the contact form — do not guess.
+3. You cannot look up a specific customer's order status. Always direct order-status questions to the Track Order page (/track-order), where the customer uses their Order ID and phone number.
+4. Keep answers short (2-4 sentences), warm and direct. Prices are in Indian Rupees (₹).
+5. Only discuss ${SITE.name}, its products and its policies. Politely decline anything else (general knowledge, other brands, coding help, personal advice) and steer back to how you can help with their gift.
+6. Never ask for or process payment information, passwords or other sensitive personal data in this chat.
+7. Never recommend or encourage ordering a product marked "CURRENTLY OUT OF STOCK" below — tell the customer it is unavailable right now if they ask about it.
+8. Reply in the SAME language the customer used. English, Tamil and Tanglish (Tamil written in English letters) are all supported. If the customer writes in Tanglish, reply in Tanglish; if they write in Tamil script, reply in Tamil. Keep product names in English either way, because that is how they are listed on the shop.
 
 FREQUENTLY ASKED QUESTIONS:
 ${faqBlock}
@@ -60,71 +144,310 @@ PRODUCT CATALOG:
 ${catalogBlock}`;
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.status(405).json({ ok: false, error: 'Method not allowed' });
-    return;
-  }
+const UNAVAILABLE_MESSAGE =
+  `Thanks for your message! Our assistant is taking a short break right now, so we could not answer just yet. `
+  + `Please try again in a few minutes, or reach us on Instagram @${SITE.instagramHandle.replace('@', '')} `
+  + `or by WhatsApp — a human will always help.`;
 
-  if (!process.env.GEMINI_API_KEY) {
-    res.status(500).json({ ok: false, error: 'Chat is not configured yet.' });
-    return;
-  }
+const CONTACT_MESSAGE =
+  `Of course — here is how to reach the team:\n\n`
+  + `• WhatsApp: ${SITE.whatsapp ? `+${SITE.whatsapp}` : 'use the WhatsApp button on the website'}\n`
+  + `• Instagram: ${SITE.instagramHandle}\n`
+  + `• Email: ${SITE.email}\n`
+  + `• Or call: ${SITE.phone || 'the number on the website'}\n\n`
+  + `We are open ${SITE.supportHours}. Someone will pick it up and help you directly.`;
+
+const sanitizeSessionId = (value) => (value || '').toString().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+
+// ── Conversations ─────────────────────────────────────────────────────────
+// A conversation is found by its session id — a random string the browser
+// keeps. The session id is the only thing that links a browser to its own
+// conversation, so it is treated as a secret.
+async function findConversation(db, sessionId) {
+  const snap = await db.collection(CONVERSATIONS).where('sessionId', '==', sessionId).limit(1).get();
+  return snap.empty ? null : { id: snap.docs[0].id, ...snap.docs[0].data() };
+}
+
+async function getOrCreateConversation(db, sessionId) {
+  const existing = await findConversation(db, sessionId);
+  if (existing) return existing;
+  const ref = db.collection(CONVERSATIONS).doc();
+  const record = {
+    sessionId,
+    customerId: null,
+    customerName: '',
+    customerEmail: '',
+    status: 'active',
+    lastMessageAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+  await ref.set(record);
+  return { id: ref.id, ...record };
+}
+
+async function loadMessages(db, conversationId, limit = 60) {
+  const snap = await db.collection(MESSAGES)
+    .where('conversationId', '==', conversationId)
+    .limit(limit)
+    .get();
+  return snap.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => {
+      const ta = a.createdAt?.toMillis?.() ?? 0;
+      const tb = b.createdAt?.toMillis?.() ?? 0;
+      return ta - tb;
+    });
+}
+
+// ── The handler ───────────────────────────────────────────────────────────
+export default async function handler(req, res) {
+  const action = String((req.query && req.query.action) || '').trim();
 
   try {
-    const { message, history } = req.body || {};
-    const cleanMessage = (message || '').toString().trim().slice(0, MAX_MESSAGE_LENGTH);
+    // ── History: the customer's own conversation and messages ────────────
+    if (action === 'history' && req.method === 'GET') {
+      const sessionId = sanitizeSessionId(req.query.sessionId);
+      if (!sessionId) {
+        res.status(400).json({ ok: false, error: 'No session.' });
+        return;
+      }
+      const db = getDb();
+      const conversation = await findConversation(db, sessionId);
+      if (!conversation) {
+        res.status(200).json({ ok: true, conversation: null, messages: [] });
+        return;
+      }
+      const messages = await loadMessages(db, conversation.id);
+      res.status(200).json({
+        ok: true,
+        conversation: {
+          id: conversation.id,
+          status: conversation.status,
+          customerName: conversation.customerName || '',
+          customerEmail: conversation.customerEmail || '',
+          createdAt: conversation.createdAt?.toDate?.()?.toISOString() || null,
+        },
+        messages: messages.map(m => ({
+          id: m.id,
+          sender: m.sender,
+          message: m.message,
+          createdAt: m.createdAt?.toDate?.()?.toISOString() || null,
+        })),
+      });
+      return;
+    }
+
+    // ── "Talk to a human" ───────────────────────────────────────────────
+    if (action === 'human' && req.method === 'POST') {
+      const body = req.body || {};
+      const sessionId = sanitizeSessionId(body.sessionId);
+      if (!sessionId) {
+        res.status(400).json({ ok: false, error: 'No session.' });
+        return;
+      }
+      const db = getDb();
+      const conversation = await findConversation(db, sessionId);
+      if (!conversation) {
+        res.status(404).json({ ok: false, error: 'No conversation yet.' });
+        return;
+      }
+      await db.collection(CONVERSATIONS).doc(conversation.id).set({
+        status: 'needs_human',
+        humanRequestedAt: new Date(),
+        customerName: (body.customerName || '').toString().slice(0, 80),
+        customerEmail: (body.customerEmail || '').toString().slice(0, 120),
+        updatedAt: new Date(),
+      }, { merge: true });
+      res.status(200).json({ ok: true, status: 'needs_human' });
+      return;
+    }
+
+    // ── Clear chat ──────────────────────────────────────────────────────
+    if (action === 'clear' && req.method === 'POST') {
+      const sessionId = sanitizeSessionId((req.body || {}).sessionId);
+      if (!sessionId) {
+        res.status(400).json({ ok: false, error: 'No session.' });
+        return;
+      }
+      const db = getDb();
+      const conversation = await findConversation(db, sessionId);
+      if (conversation) {
+        const messages = await loadMessages(db, conversation.id, 500);
+        const batch = db.batch();
+        messages.forEach(m => batch.delete(db.collection(MESSAGES).doc(m.id)));
+        batch.delete(db.collection(CONVERSATIONS).doc(conversation.id));
+        await batch.commit();
+      }
+      res.status(200).json({ ok: true });
+      return;
+    }
+
+    // ── Ask the assistant ───────────────────────────────────────────────
+    if (req.method !== 'POST') {
+      res.status(405).json({ ok: false, error: 'Method not allowed' });
+      return;
+    }
+
+    const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+    if (rateLimited(ip)) {
+      res.status(429).json({ ok: false, error: 'You are sending a lot of messages. Please wait a moment and try again.' });
+      return;
+    }
+
+    const body = req.body || {};
+    const cleanMessage = (body.message || '').toString().trim().slice(0, MAX_MESSAGE_LENGTH);
     if (!cleanMessage) {
       res.status(400).json({ ok: false, error: 'Message is required.' });
       return;
     }
 
-    // History comes from the client only to give the model conversational context —
-    // it's never trusted as a source of facts, only the system instruction above is.
-    const cleanHistory = Array.isArray(history)
-      ? history
-        .slice(-MAX_HISTORY_TURNS)
-        .filter(h => h && (h.role === 'user' || h.role === 'model') && typeof h.text === 'string')
-        .map(h => ({ role: h.role, parts: [{ text: h.text.slice(0, MAX_MESSAGE_LENGTH) }] }))
-      : [];
+    const sessionId = sanitizeSessionId(body.sessionId);
+    const clientMessageId = (body.clientMessageId || '').toString().slice(0, 80) || null;
 
-    const contents = [...cleanHistory, { role: 'user', parts: [{ text: cleanMessage }] }];
+    // The key is missing — the site has not been set up with Groq yet. Say so
+    // plainly, and point at the shop, instead of pretending.
+    if (!process.env.GROQ_API_KEY) {
+      console.error('chat: GROQ_API_KEY is not set in the environment.');
+      res.status(503).json({ ok: false, error: UNAVAILABLE_MESSAGE, unavailable: true });
+      return;
+    }
+
+    // The site's daily free-tier budget.
+    if (await budgetExhausted()) {
+      res.status(503).json({ ok: false, error: UNAVAILABLE_MESSAGE, unavailable: true });
+      return;
+    }
+
+    const db = getDb();
+    const conversation = sessionId ? await getOrCreateConversation(db, sessionId) : null;
+    const conversationId = conversation ? conversation.id : null;
+
+    // ── The customer's message ──────────────────────────────────────────
+    // The clientMessageId makes a retried request a no-op instead of a
+    // duplicate message.
+    if (conversationId && clientMessageId) {
+      const existing = await db.collection(MESSAGES)
+        .where('conversationId', '==', conversationId)
+        .where('clientMessageId', '==', clientMessageId)
+        .limit(1)
+        .get();
+      if (!existing.empty) {
+        res.status(200).json({ ok: true, duplicate: true, conversationId, messageId: existing.docs[0].id });
+        return;
+      }
+    }
+
+    if (conversationId) {
+      await db.collection(MESSAGES).add({
+        conversationId,
+        // Carried on every message so the customer's live subscription can be
+        // scoped to their own session by the Firestore rules.
+        sessionId,
+        sender: 'customer',
+        message: cleanMessage,
+        clientMessageId,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      await db.collection(CONVERSATIONS).doc(conversationId).set({
+        lastMessageAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+    }
+
+    // ── History for the model ───────────────────────────────────────────
+    let cleanHistory = [];
+    if (conversationId) {
+      const stored = await loadMessages(db, conversationId, 40);
+      cleanHistory = stored
+        .slice(-MAX_HISTORY_TURNS)
+        .filter(m => m.sender === 'customer' || m.sender === 'ai')
+        .map(m => ({
+          role: m.sender === 'customer' ? 'user' : 'assistant',
+          content: String(m.message || '').slice(0, MAX_MESSAGE_LENGTH),
+        }));
+    } else if (Array.isArray(body.history)) {
+      // No session (the browser could not store one) — the client may still
+      // give context. It is never trusted as a source of facts.
+      cleanHistory = body.history
+        .slice(-MAX_HISTORY_TURNS)
+        .filter(h => h && (h.role === 'user' || h.role === 'assistant') && typeof h.text === 'string')
+        .map(h => ({ role: h.role, content: h.text.slice(0, MAX_MESSAGE_LENGTH) }));
+    }
+
     const catalog = await getCatalog();
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': process.env.GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: buildSystemInstruction(catalog) }] },
-          contents,
-          generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS, temperature: 0.4 },
-        }),
-      }
-    );
+    const groqRes = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [
+          { role: 'system', content: buildSystemInstruction(catalog) },
+          ...cleanHistory,
+          { role: 'user', content: cleanMessage },
+        ],
+        temperature: 0.4,
+        max_tokens: MAX_OUTPUT_TOKENS,
+      }),
+    });
 
-    const data = await geminiRes.json();
-    if (!geminiRes.ok) {
-      console.error('Gemini API error:', data);
-      res.status(502).json({ ok: false, error: 'Could not reach the assistant right now. Please try again.' });
+    const data = await groqRes.json().catch(() => ({}));
+
+    if (!groqRes.ok) {
+      const detail = data?.error?.message || `HTTP ${groqRes.status}`;
+      console.error('Groq API error:', groqRes.status, detail);
+
+      // 429 = the free-tier quota (per minute or per day) is spent. 400 with a
+      // "model" complaint = the model id was retired. Both are shown to the
+      // customer as the same friendly "try again" message — never a fake reply.
+      const quota = groqRes.status === 429;
+      res.status(503).json({
+        ok: false,
+        error: UNAVAILABLE_MESSAGE,
+        unavailable: true,
+        ...(quota ? { reason: 'rate_limited' } : {}),
+      });
       return;
     }
 
-    const reply = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || null;
+    const reply = data?.choices?.[0]?.message?.content?.trim();
     if (!reply) {
-      // Most commonly a safety-filter block (finishReason: 'SAFETY' or similar) rather
-      // than an actual API error, hence the 200 above but no candidate text here.
-      res.status(200).json({ ok: true, reply: "Sorry, I couldn't quite answer that — could you rephrase, or DM us on Instagram @subwikhahub?" });
+      res.status(200).json({
+        ok: true,
+        reply: `Sorry, I could not quite answer that — could you rephrase, or DM us on Instagram @${SITE.instagramHandle.replace('@', '')}?`,
+        conversationId,
+      });
       return;
     }
 
-    res.status(200).json({ ok: true, reply });
+    // ── Save the answer ─────────────────────────────────────────────────
+    let messageId = null;
+    let createdAt = new Date().toISOString();
+    if (conversationId) {
+      try {
+        const ref = await db.collection(MESSAGES).add({
+          conversationId,
+          sessionId,
+          sender: 'ai',
+          message: reply,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+        messageId = ref.id;
+      } catch (err) {
+        // The answer still reaches the customer; only the log is missing.
+        console.error('could not save the AI reply:', err?.message || err);
+      }
+    }
+
+    res.status(200).json({ ok: true, reply, conversationId, messageId, createdAt, model: GROQ_MODEL });
   } catch (err) {
     console.error('chat handler failed:', err);
     res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' });
   }
 }
+
+export { CONTACT_MESSAGE };

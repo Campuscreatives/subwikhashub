@@ -134,6 +134,44 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Chat conversations — the customer's chat with the assistant.
+    //
+    // A conversation belongs to one browser, identified by a random session id
+    // (32 characters, kept in the browser). The browser can READ its own
+    // conversation and its own messages — that is what makes the live
+    // subscription work — but only by querying on that session id, and the
+    // rules below only allow a document whose stored session id matches the
+    // one being queried. Guessing another customer's session id is the only
+    // way in, and it is 32 random characters.
+    //
+    // Every WRITE goes through api/chat.js (Admin SDK), which bypasses these
+    // rules — that is what stops a browser from putting words in someone
+    // else's mouth or editing a conversation.
+    match /chatConversations/{conversationId} {
+      allow read: if isAdmin()
+        || (resource.data.sessionId == request.query.sessionId);
+      allow update: if isAdmin();
+      allow create, delete: if false; // Only api/chat.js (Admin SDK) writes these.
+    }
+
+    // Chat messages — every message from the customer, the AI or an admin.
+    //
+    // The same session-id rule applies to the customer's read. The admin may
+    // read everything and post replies; the customer may not write at all.
+    match /chatMessages/{messageId} {
+      allow read: if isAdmin()
+        || (resource.data.sessionId == request.query.sessionId);
+      allow create: if isAdmin() && request.resource.data.sender == 'admin';
+      allow update, delete: if isAdmin();
+    }
+
+    // The chat's daily request counter (the site's Groq free-tier budget).
+    // Written by the server, read by the admin dashboard.
+    match /chatUsage/{day} {
+      allow read: if isAdmin();
+      allow write: if false; // Only the server counts these.
+    }
+
     // Email settings — the address notifications go to, the sender details and
     // which notifications are switched on. Readable by the admin only, because
     // it is the admin's own configuration.

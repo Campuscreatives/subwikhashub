@@ -607,6 +607,46 @@ order from being created.
 
 Both check the Firebase ID token server-side and only accept the admin account.
 
+## The AI chat assistant — Groq free tier
+
+The floating gold button on every page. It answers questions about the shop
+using the site's **real** product data, keeps the conversation, and hands over
+to a human when the customer asks.
+
+**The provider is Groq's free tier** — `llama-3.1-8b-instant`, reached through
+Groq's OpenAI-compatible endpoint. There is no paid provider anywhere in this
+code, no card, and no automatic upgrade. The key lives in the Vercel
+environment and never reaches the browser.
+
+**What you must set yourself:**
+
+| What | Where | Why |
+|---|---|---|
+| `GROQ_API_KEY` | Vercel → Settings → Environment Variables → Production | The free Groq key from <https://console.groq.com/keys>. **This is the only new credential.** |
+| The Firestore rules | `firebase deploy --only firestore:rules` | The chat saves conversations in `chatConversations` / `chatMessages`, and the admin panel reads them. Until the rules are published the chat still answers, but nothing is saved. |
+
+Two guards protect the free quota: **8 messages per IP per minute**, and a
+**daily budget of 800 answers for the whole site** (`CHAT_DAILY_BUDGET`). When
+either is reached the customer gets a friendly "our assistant is taking a
+short break" message with the shop's contact details — never a made-up answer.
+
+**The data** — `chatConversations` and `chatMessages`, in Firestore next to
+everything else. The customer can read their own conversation and their own
+messages, and only by querying on their own random session id; they cannot
+write to Firestore at all (every write goes through `api/chat.js`). The admin
+can read everything and reply.
+
+**The assistant's knowledge** is built from the site's own data — the FAQ
+list, the live product catalogue and the delivery charges — so it cannot quote
+a price the shop does not show. It is told to reply in English, Tamil or
+Tanglish, to send order-status questions to /track-order, and never to invent
+a price, a delivery date or an availability.
+
+**`/admin/chat`** — the conversations, filtered by status and searchable, with
+a reply box. A reply reaches the customer's open chat straight away.
+
+Full setup, the free-tier limits and the testing steps: **[docs/CHATBOT.md](docs/CHATBOT.md)**.
+
 ## The personalization studio — "make it yours"
 
 The photo frames can be personalized on the product page: the customer uploads their photos, sees

@@ -1,26 +1,70 @@
-import { useState, useRef, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { db } from '../../firebase';
 import { trackEvent } from '../../lib/analytics';
+import { SITE } from '../../data/site';
 import styles from './ChatWidget.module.css';
 
 const FOCUSABLE_SELECTOR = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-const WELCOME_MESSAGE = "Hi! I'm the Subwikha's Hub assistant. Ask me about our products, shipping, payment, returns, or anything else — I'm happy to help. 🎁";
+
+const WELCOME_MESSAGE =
+  "Hi! Welcome to Subwikha's Hub! 💗\n\nLooking for something special? I can help you find beautiful customized gifts for your loved ones.";
+
+const SUGGESTIONS = [
+  'Show me birthday gifts.',
+  'I need an anniversary gift.',
+  'What customized gifts do you offer?',
+  'What are your delivery charges?',
+  'How can I place an order?',
+  'I want to check my order.',
+];
+
+const SESSION_KEY = 'subwikha_chat_session';
+
+/**
+ * A random, private id for this browser's conversation.
+ *
+ * It is the only thing that links a browser to its own chat. It is never sent
+ * to another customer and grants nothing on its own — the server and the
+ * Firestore rules both check it before returning anything.
+ */
+function getSessionId() {
+  try {
+    let id = localStorage.getItem(SESSION_KEY);
+    if (!id) {
+      const bytes = new Uint8Array(24);
+      (window.crypto || window.msCrypto).getRandomValues(bytes);
+      id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem(SESSION_KEY, id);
+    }
+    return id;
+  } catch {
+    // Private browsing with storage blocked — the chat still works, it just
+    // will not remember the conversation.
+    return `sess_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+  }
+}
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState([{ role: 'model', text: WELCOME_MESSAGE }]);
+  const [minimised, setMinimised] = useState(false);
+  const [messages, setMessages] = useState([{ role: 'ai', text: WELCOME_MESSAGE, createdAt: new Date().toISOString() }]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState('');         // 'human' | 'unavailable' | ''
+  const [showSuggestions, setShowSuggestions] = useState(true);
   const panelRef = useRef(null);
   const messagesEndRef = useRef(null);
   const lastFocusedRef = useRef(null);
   const openedOnceRef = useRef(false);
+  const sessionIdRef = useRef(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
   // Same focus-trap / Escape-to-close pattern already used for the cart drawer
-  // (src/components/Cart/Cart.jsx) — kept consistent rather than reinventing it here.
+  // (src/components/Cart/Cart.jsx) — kept consistent rather than reinvented here.
   useEffect(() => {
     if (!open) return;
     lastFocusedRef.current = document.activeElement;
@@ -43,6 +87,77 @@ export default function ChatWidget() {
     };
   }, [open]);
 
+  // ── Load the conversation this browser had before ─────────────────────
+  useEffect(() => {
+    const sessionId = getSessionId();
+    sessionIdRef.current = sessionId;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/chat?action=history&sessionId=${encodeURIComponent(sessionId)}`);
+        const data = await res.json();
+        if (cancelled || !data.ok || !data.messages?.length) return;
+        setMessages(data.messages.map(m => ({
+          role: m.sender === 'customer' ? 'user' : (m.sender === 'admin' ? 'admin' : 'ai'),
+          text: m.message,
+          createdAt: m.createdAt,
+        })));
+        setShowSuggestions(false);
+        if (data.conversation?.status === 'needs_human') setStatus('human');
+      } catch {
+        // The chat still works; it just starts fresh.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // ── Live updates: an admin's reply arrives without a refresh ──────────
+  useEffect(() => {
+    if (!open) return;
+    const sessionId = sessionIdRef.current;
+    if (!sessionId) return;
+
+    const messagesQuery = query(
+      collection(db, 'chatMessages'),
+      where('sessionId', '==', sessionId),
+    );
+
+    let cancelled = false;
+    const unsubscribe = onSnapshot(
+      messagesQuery,
+      (snapshot) => {
+        if (cancelled) return;
+        const incoming = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0));
+
+        setMessages((prev) => {
+          // Keep whatever is on screen, and add anything new. Messages the
+          // browser already has (matched by id or by client id) are not
+          // repeated.
+          const known = new Set(prev.map(m => m.id || `${m.role}:${m.text}:${m.createdAt}`));
+          const additions = incoming
+            .filter(m => !known.has(m.id))
+            .map(m => ({
+              id: m.id,
+              role: m.sender === 'customer' ? 'user' : (m.sender === 'admin' ? 'admin' : 'ai'),
+              text: m.message,
+              createdAt: m.createdAt?.toDate?.().toISOString() || null,
+            }));
+          if (!additions.length) return prev;
+          return [...prev, ...additions];
+        });
+        setShowSuggestions(false);
+      },
+      () => {
+        // The rules may not be published yet — the chat still works, it just
+        // will not deliver an admin's reply live until they are.
+      },
+    );
+
+    return () => { cancelled = true; unsubscribe(); };
+  }, [open]);
+
   function toggleOpen() {
     setOpen(v => {
       const next = !v;
@@ -54,14 +169,16 @@ export default function ChatWidget() {
     });
   }
 
-  async function sendMessage(e) {
-    e.preventDefault();
-    const text = input.trim();
-    if (!text || loading) return;
+  const sendMessage = useCallback(async (text) => {
+    const clean = (text || '').trim();
+    if (!clean || loading) return;
 
-    const nextMessages = [...messages, { role: 'user', text }];
-    setMessages(nextMessages);
+    const clientMessageId = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    const optimistic = { role: 'user', text: clean, createdAt: new Date().toISOString(), clientMessageId };
+    setMessages(prev => [...prev, optimistic]);
     setInput('');
+    setShowSuggestions(false);
+    setStatus('');
     setLoading(true);
     trackEvent('chat_message_sent', {});
 
@@ -70,24 +187,86 @@ export default function ChatWidget() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: text,
-          // Only the last few turns, and only role+text — matches what api/chat.js
-          // itself re-clamps server-side, this just avoids sending more than needed.
-          history: nextMessages.slice(-10).map(m => ({ role: m.role, text: m.text })),
+          message: clean,
+          sessionId: sessionIdRef.current,
+          clientMessageId,
         }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        setMessages(m => [...m, { role: 'model', text: data.error || 'Something went wrong. Please try again, or DM us on Instagram @subwikhahub.', error: true }]);
+        setMessages(m => [...m, {
+          role: 'ai',
+          text: data.error || 'Something went wrong. Please try again, or DM us on Instagram @subwikhahub.',
+          error: true,
+          createdAt: new Date().toISOString(),
+        }]);
+        if (data.unavailable) setStatus('unavailable');
       } else {
-        setMessages(m => [...m, { role: 'model', text: data.reply }]);
+        setMessages(m => [...m, {
+          id: data.messageId,
+          role: 'ai',
+          text: data.reply,
+          createdAt: data.createdAt || new Date().toISOString(),
+        }]);
       }
     } catch {
-      setMessages(m => [...m, { role: 'model', text: 'Could not reach the assistant. Please check your connection, or DM us on Instagram @subwikhahub.', error: true }]);
+      setMessages(m => [...m, {
+        role: 'ai',
+        text: 'Could not reach the assistant. Please check your connection, or DM us on Instagram @subwikhahub.',
+        error: true,
+        createdAt: new Date().toISOString(),
+      }]);
     } finally {
       setLoading(false);
     }
+  }, [loading]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    sendMessage(input);
   }
+
+  // ── "Talk to a human" ─────────────────────────────────────────────────
+  const talkToHuman = async () => {
+    setStatus('human');
+    setMessages(m => [...m, {
+      role: 'ai',
+      text: `Of course — here is how to reach the team:\n\n`
+        + `• WhatsApp: ${SITE.whatsapp ? `+${SITE.whatsapp}` : 'use the WhatsApp button on this page'}\n`
+        + `• Instagram: ${SITE.instagramHandle}\n`
+        + `• Email: ${SITE.email}\n\n`
+        + `We are open ${SITE.supportHours}. Someone will pick it up and help you directly. `
+        + `If you would rather we replied here, leave your email below and we will come back to you.`,
+      createdAt: new Date().toISOString(),
+    }]);
+    try {
+      await fetch('/api/chat?action=human', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: sessionIdRef.current }),
+      });
+      trackEvent('chat_human_requested', {});
+    } catch {
+      // The message with the contact details is already on screen.
+    }
+  };
+
+  // ── Clear the conversation ────────────────────────────────────────────
+  const clearChat = async () => {
+    try {
+      await fetch('/api/chat?action=clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: sessionIdRef.current }),
+      });
+    } catch {
+      // Even if the server cannot clear it, the screen is reset below.
+    }
+    setMessages([{ role: 'ai', text: WELCOME_MESSAGE, createdAt: new Date().toISOString() }]);
+    setShowSuggestions(true);
+    setStatus('');
+    trackEvent('chat_cleared', {});
+  };
 
   return (
     <>
@@ -103,7 +282,7 @@ export default function ChatWidget() {
       {open && (
         <div
           ref={panelRef}
-          className={styles.panel}
+          className={`${styles.panel} ${minimised ? styles.panelMinimised : ''}`}
           role="dialog"
           aria-modal="true"
           aria-label="Chat with Subwikha's Hub assistant"
@@ -111,49 +290,94 @@ export default function ChatWidget() {
           <div className={styles.header}>
             <div className={styles.headerTitle}>
               <span className={styles.headerName}>Subwikha's Hub Assistant</span>
-              <span className={styles.headerSub}>Ask about products, shipping & more</span>
+              <span className={styles.headerSub}>Ask about products, shipping &amp; more</span>
             </div>
-            <button className={styles.closeBtn} onClick={() => setOpen(false)} aria-label="Close chat">
-              <CloseIcon small />
-            </button>
-          </div>
-
-          <div className={styles.messages}>
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`${styles.bubble} ${m.role === 'user' ? styles.bubbleUser : m.error ? styles.bubbleError : styles.bubbleBot}`}
+            <div className={styles.headerActions}>
+              <button
+                className={styles.minBtn}
+                onClick={() => setMinimised(v => !v)}
+                aria-label={minimised ? 'Expand the chat' : 'Minimise the chat'}
+                title={minimised ? 'Expand' : 'Minimise'}
               >
-                {m.text}
-              </div>
-            ))}
-            {loading && (
-              <div className={`${styles.bubble} ${styles.bubbleBot}`}>
-                <span className={styles.typing}><span /><span /><span /></span>
-              </div>
-            )}
-            <div ref={messagesEndRef} />
+                {minimised ? '▢' : '—'}
+              </button>
+              <button className={styles.closeBtn} onClick={() => setOpen(false)} aria-label="Close chat">
+                <CloseIcon small />
+              </button>
+            </div>
           </div>
 
-          <form className={styles.form} onSubmit={sendMessage}>
-            <input
-              type="text"
-              className={styles.input}
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              placeholder="Type your question..."
-              aria-label="Type your question"
-              maxLength={500}
-              disabled={loading}
-            />
-            <button type="submit" className={styles.sendBtn} disabled={loading || !input.trim()} aria-label="Send message">
-              <SendIcon />
-            </button>
-          </form>
+          {!minimised && (
+            <>
+              <div className={styles.messages} aria-live="polite">
+                {messages.map((m, i) => (
+                  <div
+                    key={m.id || m.clientMessageId || i}
+                    className={`${styles.bubble} ${m.role === 'user' ? styles.bubbleUser : (m.role === 'admin' ? styles.bubbleAdmin : (m.error ? styles.bubbleError : styles.bubbleBot))}`}
+                  >
+                    {m.role === 'admin' && <span className={styles.senderTag}>Subwikha's Hub</span>}
+                    <span className={styles.bubbleText}>{m.text}</span>
+                    {m.createdAt && <span className={styles.time}>{formatTime(m.createdAt)}</span>}
+                  </div>
+                ))}
+                {loading && (
+                  <div className={`${styles.bubble} ${styles.bubbleBot}`}>
+                    <span className={styles.typing}><span /><span /><span /></span>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+
+              {showSuggestions && !loading && (
+                <div className={styles.suggestions}>
+                  {SUGGESTIONS.map(s => (
+                    <button key={s} className={styles.suggestion} onClick={() => sendMessage(s)}>{s}</button>
+                  ))}
+                </div>
+              )}
+
+              {status === 'unavailable' && (
+                <p className={styles.statusNote}>
+                  The assistant is at its daily limit right now. Please try again later, or{' '}
+                  <a href={`https://wa.me/?text=${encodeURIComponent('Hi Subwikha\'s Hub, I have a question about a gift.')}`} target="_blank" rel="noreferrer">message us on WhatsApp</a>.
+                </p>
+              )}
+              {status === 'human' && (
+                <p className={styles.statusNote}>A human has been notified. We reply {SITE.supportHours}.</p>
+              )}
+
+              <div className={styles.quickRow}>
+                <button className={styles.quickBtn} onClick={talkToHuman}>💬 Talk to a human</button>
+                <button className={styles.quickBtn} onClick={clearChat}>🗑 Clear chat</button>
+              </div>
+
+              <form className={styles.form} onSubmit={handleSubmit}>
+                <input
+                  type="text"
+                  className={styles.input}
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  placeholder="Type your question..."
+                  aria-label="Type your question"
+                  maxLength={500}
+                  disabled={loading}
+                />
+                <button type="submit" className={styles.sendBtn} disabled={loading || !input.trim()} aria-label="Send message">
+                  <SendIcon />
+                </button>
+              </form>
+            </>
+          )}
         </div>
       )}
     </>
   );
+}
+
+function formatTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 }
 
 function ChatIcon() {

@@ -58,6 +58,28 @@
 .headerName { font-family: var(--font-serif); font-size: 0.95rem; color: var(--white); }
 .headerSub { font-size: 0.7rem; color: var(--text-secondary); }
 
+.headerActions { display: flex; align-items: center; gap: 6px; }
+
+.minBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--black-border);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.minBtn:hover { color: var(--white); }
+
+/* Minimised: just the header, tucked away. */
+.panelMinimised { height: auto; width: 300px; }
+.panelMinimised .header { border-bottom: none; }
+
 .closeBtn {
   width: 32px;
   height: 32px;
@@ -88,7 +110,24 @@
   border-radius: 12px;
   font-size: 0.85rem;
   line-height: 1.55;
-  white-space: pre-wrap;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bubbleText { white-space: pre-wrap; }
+
+.senderTag {
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.time {
+  font-size: 0.6rem;
+  opacity: 0.5;
+  align-self: flex-end;
 }
 
 .bubbleUser {
@@ -106,12 +145,80 @@
   border-bottom-left-radius: 2px;
 }
 
+/* A reply written by a person, not the assistant. */
+.bubbleAdmin {
+  align-self: flex-start;
+  background: rgba(201, 168, 76, 0.09);
+  color: var(--white);
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  border-bottom-left-radius: 2px;
+}
+
 .bubbleError {
   align-self: flex-start;
   background: rgba(248, 113, 113, 0.1);
   border: 1px solid rgba(248, 113, 113, 0.3);
   color: #f87171;
 }
+
+/* ── Suggested questions ── */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+  flex-shrink: 0;
+}
+
+.suggestion {
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid rgba(201, 168, 76, 0.3);
+  border-radius: 999px;
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.suggestion:hover { background: rgba(201, 168, 76, 0.1); }
+
+/* ── Status note ── */
+.statusNote {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  border-top: 1px solid var(--black-border);
+  flex-shrink: 0;
+}
+
+.statusNote a { color: var(--gold); }
+
+/* ── The quick actions ── */
+.quickRow {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 8px;
+  flex-shrink: 0;
+}
+
+.quickBtn {
+  flex: 1;
+  padding: 7px 10px;
+  background: transparent;
+  border: 1px solid var(--black-border);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.quickBtn:hover { border-color: var(--gold-dark); color: var(--gold); }
 
 .typing { display: flex; gap: 4px; padding: 4px 0; }
 .typing span {

@@ -51,6 +51,7 @@ const AdminGallery = lazy(() => import('./pages/Admin/AdminGallery'));
 const AdminLeads = lazy(() => import('./pages/Admin/AdminLeads'));
 const AdminDelivery = lazy(() => import('./pages/Admin/AdminDelivery'));
 const AdminFeedback = lazy(() => import('./pages/Admin/AdminFeedback'));
+const AdminChat = lazy(() => import('./pages/Admin/AdminChat'));
 const AdminEmailSettings = lazy(() => import('./pages/Admin/AdminEmailSettings'));
 
 function PageFallback() {
@@ -152,6 +153,7 @@ function AdminRoutes() {
         <Route path="/admin/leads"     element={<AdminLeads />} />
         <Route path="/admin/delivery"  element={<AdminDelivery />} />
         <Route path="/admin/feedback"  element={<AdminFeedback />} />
+            <Route path="/admin/chat"      element={<AdminChat />} />
         <Route path="/admin/settings"  element={<AdminEmailSettings />} />
       </Routes>
     </Suspense>
