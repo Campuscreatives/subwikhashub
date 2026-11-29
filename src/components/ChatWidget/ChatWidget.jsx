@@ -8,7 +8,7 @@ import styles from './ChatWidget.module.css';
 const FOCUSABLE_SELECTOR = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 const WELCOME_MESSAGE =
-  "Hi! Welcome to Subwikha's Hub! 💗\n\nLooking for something special? I can help you find beautiful customized gifts for your loved ones.";
+  "Hi! Welcome to Subwikha's Hub! 💗\n\nLooking for a gift? I can tell you what is in stock, what it costs and how long it takes to make — and what you can personalize.";
 
 const SUGGESTIONS = [
   'Show me birthday gifts.',
@@ -455,8 +455,9 @@ export default function ChatWidget() {
 
               {status === 'unavailable' && (
                 <p className={styles.statusNote}>
-                  The assistant is taking a short break right now. Please try again in a few
-                  minutes, or reach us on{' '}
+                  The assistant is busy right now — it may be on a short break, or it may
+                  have had a limit on how many messages it can answer at once. Please try
+                  again in a moment, or reach us on{' '}
                   {SITE.whatsapp ? (
                     <a
                       href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Hi Subwikha's Hub, I have a question about a gift.")}`}

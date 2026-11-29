@@ -24,6 +24,7 @@
 // Both fail OPEN for the chat itself — a tracking problem must never stop a
 // customer being answered.
 import admin from 'firebase-admin';
+import { getDb } from '../src/lib/server/firebaseAdmin.js';
 import { FAQS } from '../src/data/faqs.js';
 import { products as staticProducts } from '../src/data/products.js';
 import { SITE } from '../src/data/site.js';
@@ -33,6 +34,11 @@ import { SITE } from '../src/data/site.js';
 // "model not found" error rather than silently switching to anything else.
 const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+// How long Groq gets to answer before we give up on it. The client's own
+// timeout is longer than this, so the server is always the one to decide —
+// the customer never waits to be told "timed out" by a stale request.
+const GROQ_TIMEOUT_MS = Number(process.env.GROQ_TIMEOUT_MS || 20000);
 
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_HISTORY_TURNS = 10;
@@ -67,14 +73,6 @@ function rateLimited(ip) {
 // day. When it is reached the customer gets the "temporarily unavailable"
 // message — never a made-up answer.
 const DAILY_BUDGET = Number(process.env.CHAT_DAILY_BUDGET || 800);
-
-function getDb() {
-  if (!admin.apps.length) {
-    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  }
-  return admin.firestore();
-}
 
 function todayKey() {
   return new Date().toISOString().slice(0, 10);
@@ -291,7 +289,15 @@ export default async function handler(req, res) {
 
     const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
     if (rateLimited(ip)) {
-      res.status(429).json({ ok: false, error: 'You are sending a lot of messages. Please wait a moment and try again.' });
+      // Too many messages from one address. The customer is told to wait, and
+      // given the shop's other doors in case they cannot wait.
+      res.status(429).json({
+        ok: false,
+        error: `You are sending messages faster than we can answer them. Please wait a moment and try again, `
+          + `or reach us on Instagram @${SITE.instagramHandle.replace('@', '')} or by WhatsApp.`,
+        unavailable: true,
+        reason: 'rate_limited',
+      });
       return;
     }
 
@@ -377,23 +383,35 @@ export default async function handler(req, res) {
 
     const catalog = await getCatalog();
 
-    const groqRes = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: GROQ_MODEL,
-        messages: [
-          { role: 'system', content: buildSystemInstruction(catalog) },
-          ...cleanHistory,
-          { role: 'user', content: cleanMessage },
-        ],
-        temperature: 0.4,
-        max_tokens: MAX_OUTPUT_TOKENS,
-      }),
-    });
+    // Groq is given a deadline of its own. Without one, an upstream that
+    // accepts the connection and then stalls holds the whole function open
+    // until Vercel's own limit — and the customer watches a spinner for ten
+    // seconds before being told nothing.
+    const groqController = new AbortController();
+    const groqTimer = setTimeout(() => groqController.abort(), GROQ_TIMEOUT_MS);
+    let groqRes;
+    try {
+      groqRes = await fetch(GROQ_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        },
+        signal: groqController.signal,
+        body: JSON.stringify({
+          model: GROQ_MODEL,
+          messages: [
+            { role: 'system', content: buildSystemInstruction(catalog) },
+            ...cleanHistory,
+            { role: 'user', content: cleanMessage },
+          ],
+          temperature: 0.4,
+          max_tokens: MAX_OUTPUT_TOKENS,
+        }),
+      });
+    } finally {
+      clearTimeout(groqTimer);
+    }
 
     const data = await groqRes.json().catch(() => ({}));
 
@@ -446,7 +464,17 @@ export default async function handler(req, res) {
     res.status(200).json({ ok: true, reply, conversationId, messageId, createdAt, model: GROQ_MODEL });
   } catch (err) {
     console.error('chat handler failed:', err);
-    res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' });
+    // An aborted request is an upstream that stopped answering, not a crash.
+    // It is reported the same way as any other failure: a friendly message,
+    // and a hint that a human is reachable.
+    const timedOut = err?.name === 'AbortError';
+    res.status(503).json({
+      ok: false,
+      error: timedOut
+        ? 'The assistant is taking too long to answer right now. Please try again in a few minutes, or reach us on Instagram or WhatsApp — a human will always help.'
+        : 'Something went wrong. Please try again, or reach us on Instagram or WhatsApp.',
+      unavailable: true,
+    });
   }
 }
 
