@@ -27,31 +27,31 @@ const ReviewsSection = lazy(() => import('../../components/Reviews/ReviewsSectio
 const CATEGORY_CARDS = [
   { to: '/gifts/birthday', label: 'Birthday Gifts', img: '/images/bouquet-1.webp', note: 'Bouquets, frames and keepsakes' },
   { to: '/gifts/anniversary', label: 'Anniversary Gifts', img: '/images/frame-1.webp', note: 'For the two of you' },
-  { to: '/gifts/for-her', label: 'Gifts for Her', img: '/images/cute-panda-7-1.webp', note: 'Pretty things, made by hand' },
-  { to: '/gifts/for-him', label: 'Gifts for Him', img: '/images/evil-eye-1.webp', note: 'Useful, and personal' },
+  { to: '/gifts/for-her', label: 'Gifts for Her', img: '/images/cute-panda-7-1.webp', note: 'Bouquets, charms and lamps' },
+  { to: '/gifts/for-him', label: 'Gifts for Him', img: '/images/evil-eye-1.webp', note: 'Keychains, frames and coasters' },
   { to: '/category/photo-frames', label: 'Photo Gifts', img: '/images/frame-3.webp', note: 'Your photographs, framed' },
   { to: '/category/personalized', label: 'Personalized Gifts', img: '/images/4x4frame.webp', note: 'With a name, photo or message' },
-  { to: '/shop', label: 'Handmade Gifts', img: '/images/resin-1.webp', note: 'Everything we make is handmade' },
-  { to: '/hamper', label: 'Surprise Gifts', img: '/images/pipe-bouquet-1.webp', note: 'A hamper they will not expect' },
+  { to: '/shop', label: 'Handmade Gifts', img: '/images/resin-1.webp', note: 'Every gift, made to order' },
+  { to: '/hamper', label: 'Build a Hamper', img: '/images/pipe-bouquet-1.webp', note: 'Pick 2–4 gifts, save 10%' },
 ];
 
 /** The four promises the shop actually keeps. */
 const TRUST_POINTS = [
   {
-    title: 'Made with Love',
-    body: 'Every gift is made by hand in our Coimbatore studio — poured, pressed, printed or wrapped by us, never bought in and repackaged.',
+    title: 'Made by Hand, To Order',
+    body: 'Every gift is made in our Coimbatore studio — poured, pressed, printed or wrapped by us, never bought in and repackaged.',
   },
   {
-    title: 'Personalized for You',
-    body: 'Your photo, your name, your message. We send you a draft of the design first, and we only start once you have said yes.',
+    title: 'Your Photo, Your Words',
+    body: 'Send us a photo, a name or a message and we will send you a draft of the design first. We only start once you have said yes.',
   },
   {
     title: 'Delivery Across India',
-    body: 'Made to order, then couriered to every corner of India. Delivery charges are worked out from your PIN code before you pay.',
+    body: 'Made to order, then couriered anywhere in India. The delivery charge is worked out from your PIN code before you pay.',
   },
   {
-    title: 'Thoughtful Packaging',
-    body: 'Wrapped in premium paper with a ribbon and a handwritten card, so the moment they open the box is part of the gift.',
+    title: 'Wrapped and Ribboned',
+    body: 'Wrapped in paper with a ribbon and a handwritten card, so the moment they open the box is part of the gift.',
   },
 ];
 
@@ -70,7 +70,7 @@ const HOW_IT_WORKS = [
   {
     n: '03',
     title: 'Receive Your Special Gift',
-    body: `We make it by hand, wrap it beautifully and courier it to you. Across India, delivery takes about ${SITE.transitTime} after dispatch.`,
+    body: `We make it by hand, wrap it and courier it to you. Across India, delivery takes about ${SITE.transitTime} after dispatch.`,
   },
 ];
 
@@ -119,14 +119,17 @@ export default function Home() {
 
         <div className={styles.heroContent}>
           <span className={styles.heroLabel}>✦ {SITE.tagline} ✦</span>
-          <h1 className={styles.heroTitle}>Make Every Moment Unforgettable</h1>
-          <p className={styles.heroSub}>Thoughtfully personalized gifts, made with love.</p>
+          <h1 className={styles.heroTitle}>Personalized gifts, made by hand in Coimbatore</h1>
+          <p className={styles.heroSub}>
+            Chocolate bouquets, custom photo frames and resin keepsakes — made to order for
+            the person you have in mind, and delivered anywhere in India.
+          </p>
           <div className={styles.heroBtns}>
-            <Link to="/shop" className="btn-gold">Explore Gifts</Link>
-            <Link to="/gift-finder" className="btn-outline">Customize Your Gift</Link>
+            <Link to="/shop" className="btn-gold">Browse the Shop</Link>
+            <Link to="/gift-finder" className="btn-outline">Find a Gift</Link>
           </div>
           <p className={styles.heroNote}>
-            From {rupee(PRICE_MIN)} · Free shipping above ₹500 · Delivered across India
+            From {rupee(PRICE_MIN)} · Delivery charged by PIN code · Free collection from our studio
           </p>
         </div>
       </section>
@@ -136,8 +139,8 @@ export default function Home() {
         <div className={styles.marquee}>
           {Array.from({ length: 6 }).map((_, i) => (
             <span key={i}>
-              Handmade in Coimbatore &nbsp;✦&nbsp; Personalized for you &nbsp;✦&nbsp;
-              Wrapped with care &nbsp;✦&nbsp; Delivered across India &nbsp;✦&nbsp;
+              Made to order in Coimbatore &nbsp;✦&nbsp; Your photos, your words &nbsp;✦&nbsp;
+              Wrapped and ribboned &nbsp;✦&nbsp; Delivered across India &nbsp;✦&nbsp;
             </span>
           ))}
         </div>
@@ -309,9 +312,10 @@ export default function Home() {
             <span className={styles.sectionLabelLight}>One more thing</span>
             <h2 className={styles.finalTitle}>Have Someone Special in Mind?</h2>
             <p className={styles.finalText}>
-              Answer four quick questions and we will point you at the gift they will actually love.
+              Answer three quick questions — occasion, budget, style — and we will point you at
+              the gift they will actually like.
             </p>
-            <Link to="/gift-finder" className="btn-gold">Find the Perfect Gift</Link>
+            <Link to="/gift-finder" className="btn-gold">Find a Gift</Link>
           </div>
         </RevealSection>
       </section>

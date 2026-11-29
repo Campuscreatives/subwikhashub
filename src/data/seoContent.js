@@ -38,7 +38,7 @@ export const categoryPages = [
       'Order a handmade chocolate bouquet or a pipe cleaner flower bouquet online. Made to order in Coimbatore, customizable, delivered across India from ₹179.',
     match: (p) => p.category === 'bouquets',
     answer: (s) =>
-      `A bouquet from ${SITE.name} costs ${s.range}: chocolate bouquets start at ${rupee(299)} (small) and go up to ${rupee(699)} (large), while a pipe cleaner flower bouquet is ${rupee(179)}. Each is made to order in ${SITE.city} in ${s.days} business days and delivered across ${SITE.countryName}, with delivery charges worked out from your PIN code at checkout.`,
+      `A bouquet from ${SITE.name} costs ${s.range}: a pipe cleaner flower bouquet is ${rupee(179)}, and a chocolate bouquet runs from ${rupee(299)} (small) to ${rupee(699)} (large) with the chocolates you choose inside. Both take 3–5 business days to make in ${SITE.city}.`,
     details: [
       { h: 'Sizes and customization', items: [
         'Chocolate bouquet: Small (from ₹299), Medium (₹499) or Large (₹699) — you choose the chocolates and add a personalized message card.',
@@ -66,7 +66,7 @@ export const categoryPages = [
     metaDescription: 'Custom photo frames in 4×4, A5 and A4 sizes with your photos, names and message. Wedding, anniversary and birthday frames made in Coimbatore from ₹179.',
     match: (p) => p.category === 'frames',
     answer: (s) =>
-      `A personalized photo frame from ${SITE.name} costs ${s.range}: a 4×4 frame is ${rupee(179)}, the A5 Custom Photo Frame is ${rupee(399)}, and A4 birthday or wedding frames are ${rupee(499)}. Each is designed with your photos and text, made in ${s.days} business days, and delivered across ${SITE.countryName}.`,
+      `A personalized photo frame from ${SITE.name} costs ${s.range}: a 4×4 frame is ${rupee(179)}, the A5 Custom Photo Frame is ${rupee(399)}, and the A4 birthday and wedding frames are ${rupee(499)}. Every frame is designed around the photos you send, which is why they take 5–7 business days to make before they are couriered anywhere in ${SITE.countryName}.`,
     details: [
       { h: 'Sizes and options', items: [
         'Custom 4×4 Frame (₹179): compact white frame with a custom printed design, quote or photo.',
@@ -96,7 +96,7 @@ export const categoryPages = [
       'Handmade resin art gifts made in Coimbatore: resin photo keychains, pressed-flower heart and globe keychains, and custom resin photo coasters from ₹99.',
     match: (p) => ['resin', 'photo', 'coasters'].includes(p.category),
     answer: (s) =>
-      `Resin art gifts from ${SITE.name} cost ${s.range}: resin letter, heart and globe keychains are ${rupee(99)}, the resin photo keychain is ${rupee(149)} and the custom resin photo coaster is ${rupee(259)}. Each piece is cast by hand in ${SITE.city} in ${s.days} business days and delivered across ${SITE.countryName}.`,
+      `Resin art gifts from ${SITE.name} cost ${s.range}: the letter, heart and globe keychains are ${rupee(99)}, the resin photo keychain is ${rupee(149)} and the custom resin photo coaster is ${rupee(259)}. Pieces without a photo take 3–5 business days; pieces carrying your own photo take 5–7, because the print has to be made and the resin has to cure.`,
     details: [
       { h: 'What we make in resin', items: [
         'Resin Letter Keychain (₹99): a personalised resin charm with your initial.',
@@ -106,7 +106,7 @@ export const categoryPages = [
         'Custom Resin Photo Coaster (₹259): circular coaster (about 10–12cm) with your photo, gold and silver foil flakes and engraved name or date, on a mini wooden easel.',
       ] },
       { h: 'Making time', items: [
-        'Non-photo resin keychains take 3–5 business days. Photo pieces take 5–7 business days because the photo is printed and the resin needs time to cure. Every piece is one of a kind.',
+        'Non-photo resin keychains take 3–5 business days. Photo pieces take 5–7 business days because the photo is printed and the resin needs time to cure. Small differences between pieces are normal in hand-cast resin.',
       ] },
     ],
     faqs: [
@@ -123,7 +123,7 @@ export const categoryPages = [
     metaDescription: 'Shop handmade and custom keychains: resin photo keychains, letter and flower keychains, pipe cleaner roses and bell keychains from ₹49, delivered across India.',
     match: (p) => ['metal', 'resin', 'photo', 'pipe'].includes(p.category),
     answer: (s) =>
-      `Keychains at ${SITE.name} cost ${s.range}. Pipe cleaner flower keychains are ${rupee(49)}, resin letter, heart and globe keychains and the evil eye bell keychain are ${rupee(99)}, and the resin photo keychain is ${rupee(149)}. They are handmade in ${SITE.city}, ready in ${s.days} business days, and delivered across ${SITE.countryName}.`,
+      `Keychains at ${SITE.name} cost ${s.range}. The pipe cleaner flower, pink daisy and red rose keychains are ${rupee(49)}, the resin letter, heart and globe keychains and the evil eye bell keychain are ${rupee(99)}, and the resin photo keychain — the one that carries your own picture — is ${rupee(149)}. Ready in ${s.days} business days, depending on the piece.`,
     details: [
       { h: 'Keychain types', items: [
         'Pipe cleaner keychains (₹49): flower, pink daisy and red rose designs in fabric pots.',
@@ -146,7 +146,7 @@ export const categoryPages = [
       'Cute silicone animal night lights and a 7-colour panda lamp, USB rechargeable and gift-ready. Order online from ₹129 with delivery across India.',
     match: (p) => p.category === 'lighting',
     answer: (s) =>
-      `Night lights from ${SITE.name} cost ${s.range}: the Cute Animal Night Light in panda, bear or unicorn is ${rupee(129)}, and the large Panda Colour-Changing Lamp with 7 light colours is ${rupee(399)}. Both are USB rechargeable, gift-ready, ready in ${s.days} business days and delivered across ${SITE.countryName}.`,
+      `Night lights from ${SITE.name} cost ${s.range}: the Cute Animal Night Light in panda, bear or unicorn is ${rupee(129)}, and the large Panda Colour-Changing Lamp, which glows in seven colours, is ${rupee(399)}. Both are USB rechargeable, ready in ${s.days} business days, and they travel better than a bouquet of flowers simply because they cannot wilt.`,
     details: [
       { h: 'Options', items: [
         'Cute Animal Night Light (₹129): soft silicone light with a warm white glow, in Panda, Bear or Unicorn designs.',
@@ -167,7 +167,7 @@ export const categoryPages = [
       "Handmade pipe cleaner flowers that never wilt: bouquets, a sunflower pot and flower keychains made to order in Coimbatore. From ₹49, delivered across India.",
     match: (p) => p.category === 'pipe' || p.category === 'pots' || p.slug === 'pipe-cleaner-flower-bouquet',
     answer: (s) =>
-      `Pipe cleaner flowers from ${SITE.name} cost ${s.range}: keychains are ${rupee(49)}, the Sunflower Pot is ${rupee(129)} and the Flower Bouquet is ${rupee(179)}. They are handmade in ${SITE.city}, never wilt or need watering, take ${s.days} business days to make, and are delivered across ${SITE.countryName}.`,
+      `Pipe cleaner flowers from ${SITE.name} cost ${s.range}: the flower, pink daisy and red rose keychains are ${rupee(49)}, the sunflower pot is ${rupee(129)} and the full bouquet is ${rupee(179)}. They are made from pipe cleaners, so they never wilt and never need watering — which is usually the reason people choose them over cut flowers. Ready in ${s.days} business days.`,
     details: [
       { h: 'What is available', items: [
         'Pipe Cleaner Flower Bouquet (₹179): full-bloom flower with layered petals, wrapped in paper with a satin ribbon; choose colour and size.',
@@ -191,7 +191,7 @@ export const categoryPages = [
       'Personalized gifts made to order in Coimbatore: photo frames, resin keepsakes and chocolate bouquets with your name, photo or message. Delivered across India.',
     match: (p) => p.customizable,
     answer: (s) =>
-      `Every gift at ${SITE.name} can be personalized with a name, a photo, a message or a date. Personalized gifts start at ${rupee(s.min)} and go up to ${rupee(s.max)}, are made to order in ${SITE.city} in ${s.days} business days, and are delivered across ${SITE.countryName}. Send us your photo and your words on Instagram after you order, and we will confirm the design before we begin.`,
+      `Every gift at ${SITE.name} can carry a name, a photo, a message or a date. Personalized gifts start at ${rupee(s.min)} and go up to ${rupee(s.max)}, and take ${s.days} business days to make. After you order, send us your photo and your words on Instagram — we confirm the design with you before we start.`,
     details: [
       { h: 'What can be personalized', items: [
         'Photo frames (₹179–₹499): your photograph printed and designed — a Polaroid collage, a couple cutout, a birthday calendar, a quote and a Spotify code.',
@@ -231,8 +231,8 @@ export const giftPages = [
       'Personalized birthday gifts made to order: birthday photo frames, chocolate bouquets, resin keychains and night lights. From ₹49, delivered across India.',
     match: (p) => p.occasion?.includes('Birthday'),
     answer: (s) =>
-      `${s.n} handmade birthday gifts are available at ${SITE.name}, priced ${s.range}. Top picks are the Custom A4 Birthday Frame (${rupee(499)}), a Chocolate Bouquet (from ${rupee(299)}) and resin keychains (from ${rupee(99)}). Every gift is made to order in ${SITE.city} and delivered across ${SITE.countryName}.`,
-    intro: 'Pick a birthday gift that carries a personal touch — a framed photo collage, a bouquet with their favourite chocolates, or a keychain made just for them.',
+      `${s.n} handmade birthday gifts are available at ${SITE.name}, priced ${s.range}. The Custom A4 Birthday Frame (${rupee(499)}) is the one built around a date, a Chocolate Bouquet (from ${rupee(299)}) arrives with roses and something to eat, and the resin keychains (from ${rupee(99)}) are ready fastest. Every one is made to order in ${SITE.city} and delivered across ${SITE.countryName}.`,
+    intro: 'A birthday gift works best when it is about the day itself: a frame with the date marked, a bouquet with their favourite chocolates in it, or a small keychain that turns up with something else they already love.',
   },
   {
     slug: 'anniversary',
@@ -243,8 +243,8 @@ export const giftPages = [
       'Personalized anniversary gifts: couple photo frames, chocolate bouquets, resin photo keychains and rose keychains, made to order and delivered across India.',
     match: (p) => p.occasion?.includes('Anniversary'),
     answer: (s) =>
-      `${SITE.name} has ${s.n} handmade anniversary gifts priced ${s.range}. Popular choices are the A4 Wedding & Couple Frame (${rupee(499)}), the Custom Photo Frame (${rupee(399)}) and a Chocolate Bouquet (from ${rupee(299)}). Each gift is made to order in ${SITE.city}, ready in ${s.days} business days, and delivered across ${SITE.countryName}.`,
-    intro: 'Anniversary gifts work best when they hold your own memories — photos, names and dates — so most of these are personalized for the two of you.',
+      `${SITE.name} has ${s.n} handmade anniversary gifts priced ${s.range}. The A4 Wedding & Couple Frame (${rupee(499)}) and the Custom Photo Frame (${rupee(399)}) are built around photographs of the two of you; a Chocolate Bouquet (from ${rupee(299)}) is the one to send when you want it to arrive on the day. The photo pieces take 5–7 business days to make.`,
+    intro: 'Anniversary gifts tend to be remembered for what is inside them — a photo, a date, a song — rather than for the object itself. Most of the pieces here are personalized for the two of you, which is why they need a few extra days.',
   },
   {
     slug: 'for-couples',
@@ -254,8 +254,8 @@ export const giftPages = [
     metaDescription: "Handmade gifts for couples: photo frames, resin photo keychains, chocolate bouquets and rose keychains for anniversaries, weddings and Valentine's Day.",
     match: (p) => p.occasion?.some((o) => ['Anniversary', "Valentine's Day", 'Wedding'].includes(o)),
     answer: (s) =>
-      `${s.n} handmade gifts for couples are available at ${SITE.name}, priced ${s.range}. They cover anniversaries, weddings and Valentine's Day, from resin photo keychains (${rupee(149)}) and rose keychains (${rupee(49)}) to couple photo frames (${rupee(399)}–${rupee(499)}). All are made to order in ${SITE.city} and delivered across ${SITE.countryName}.`,
-    intro: 'For two people, the best gifts are shared ones: a framed photo, matching keychains, or a bouquet you open together.',
+      `${s.n} handmade gifts for couples are available at ${SITE.name}, priced ${s.range}. They cover anniversaries, weddings and Valentine's Day, and they range from the ${rupee(49)} red rose keychain to the ${rupee(499)} couple frame. What they have in common is that each one holds something only the two of you recognise — a photograph, a date, a song.`,
+    intro: 'For two people, the best gifts are shared ones: a framed photo, a pair of keychains, or a bouquet you open together. Buying two of the same small gift often lands better than buying one large one.',
   },
   {
     slug: 'for-him',
@@ -265,8 +265,8 @@ export const giftPages = [
     metaDescription: 'Thoughtful handmade gifts for him: evil eye bell keychain, resin photo keychain, photo and birthday frames and photo coasters from ₹99, delivered across India.',
     slugs: FOR_HIM,
     answer: (s) =>
-      `${s.n} handmade gift picks for him are available at ${SITE.name}, priced ${s.range}. Favourites include the Evil Eye Bell Keychain (${rupee(99)}), the Resin Photo Keychain (${rupee(149)}) and personalized photo frames (${rupee(399)}–${rupee(499)}). Each is made to order in ${SITE.city} and delivered across ${SITE.countryName}.`,
-    intro: 'Useful or sentimental beats generic: a keychain he carries daily, or a frame that puts a shared memory on his desk.',
+      `${s.n} handmade gift picks for him are available at ${SITE.name}, priced ${s.range}. The Evil Eye Bell Keychain (${rupee(99)}) is the practical end of the list, the Resin Photo Keychain (${rupee(149)}) is the one that travels with him every day, and the personalized photo frames (${rupee(399)}–${rupee(499)}) are the ones that end up on a wall.`,
+    intro: 'Useful or sentimental beats generic: a keychain he carries daily, or a frame that puts a shared memory on his desk rather than in a cupboard.',
   },
   {
     slug: 'for-her',
@@ -276,8 +276,8 @@ export const giftPages = [
     metaDescription: 'Handmade gifts for her: chocolate and pipe cleaner bouquets, resin heart and rose keychains, a panda lamp and a photo frame from ₹49, delivered across India.',
     slugs: FOR_HER,
     answer: (s) =>
-      `${s.n} handmade gift picks for her are available at ${SITE.name}, priced ${s.range}. Popular choices are the Chocolate Bouquet (from ${rupee(299)}), the Pipe Cleaner Flower Bouquet (${rupee(179)}), the Resin Heart Keychain (${rupee(99)}) and the Panda Colour-Changing Lamp (${rupee(399)}). Made to order in ${SITE.city}, delivered across ${SITE.countryName}.`,
-    intro: 'Flowers that never wilt, a bouquet with chocolates, or a small resin heart with real pressed flowers — gifts made to feel personal.',
+      `${s.n} handmade gift picks for her are available at ${SITE.name}, priced ${s.range}. A Chocolate Bouquet (from ${rupee(299)}) if she likes flowers, the Pipe Cleaner Flower Bouquet (${rupee(179)}) if she would rather it did not wilt, the Resin Heart Keychain (${rupee(99)}) if she likes small things, and the Panda Colour-Changing Lamp (${rupee(399)}).`,
+    intro: 'Flowers that never wilt, a bouquet with chocolates inside, or a small resin heart with real pressed flowers in it — gifts that are personal without being expensive.',
   },
   {
     slug: 'under-500',
@@ -287,8 +287,8 @@ export const giftPages = [
     metaDescription: 'Handmade gifts under ₹500: keychains from ₹49, resin charms, photo frames, night lights and flower bouquets made in Coimbatore, delivered across India.',
     match: (p) => priceOf(p).high < 500,
     answer: (s) =>
-      `${s.n} handmade gifts at ${SITE.name} cost under ${rupee(500)} in every size option, ranging ${s.range}. Pipe cleaner keychains start at ${rupee(49)}, resin keychains at ${rupee(99)}, and photo frames, lamps and bouquets stay below ${rupee(500)}. All are made to order in ${SITE.city} and delivered across ${SITE.countryName}.`,
-    intro: 'A small budget doesn’t mean a generic gift — everything here is handmade, and many pieces can carry a photo, name or message.',
+      `${s.n} handmade gifts at ${SITE.name} cost under ${rupee(500)} in every size option, ranging ${s.range}. Pipe cleaner keychains start at ${rupee(49)}, resin keychains are ${rupee(99)}, and photo frames, night lights and bouquets all stay below ${rupee(500)}. Most of them can carry a photo, a name or a message.`,
+    intro: 'A small budget does not mean a generic gift. Everything under ₹500 here is still handmade, and several pieces carry a photograph — which is more personal than most of what costs more.',
   },
   {
     slug: 'under-1000',
@@ -300,8 +300,8 @@ export const giftPages = [
     // this page focuses on the ₹300+ pieces so it isn't a duplicate of the under-₹500 page.
     match: (p) => priceOf(p).high >= 300,
     answer: (s) =>
-      `${s.n} premium handmade gifts at ${SITE.name} cost under ${rupee(1000)}, priced ${s.range}. They include personalized photo, birthday and wedding frames (${rupee(399)}–${rupee(499)}), the Panda Colour-Changing Lamp (${rupee(399)}) and chocolate bouquets in small, medium and large sizes (${rupee(299)}–${rupee(699)}). Made to order in ${SITE.city}.`,
-    intro: 'When the occasion calls for something bigger, these are the statement pieces — still well under ₹1000, and made just for the receiver.',
+      `${s.n} premium handmade gifts at ${SITE.name} cost under ${rupee(1000)}, priced ${s.range}. They are the personalized photo, birthday and wedding frames (${rupee(399)}–${rupee(499)}), the Panda Colour-Changing Lamp (${rupee(399)}) and chocolate bouquets in small, medium and large sizes (${rupee(299)}–${rupee(699)}). Made to order in ${SITE.city} and delivered across ${SITE.countryName}.`,
+    intro: 'When the occasion calls for something bigger, these are the pieces worth opening in front of someone. Still well under ₹1,000, and still made for one particular person.',
   },
 ];
 
@@ -356,8 +356,8 @@ export const blogPosts = [
   },
   {
     slug: 'anniversary-gift-ideas-india',
-    title: '10 Unique Anniversary Gift Ideas in India (Handmade, Under ₹700)',
-    metaTitle: "10 Unique Anniversary Gift Ideas in India | Subwikha's Hub",
+    title: 'Anniversary Gifts in India: 10 Handmade Ideas Under ₹700',
+    metaTitle: "Anniversary Gift Ideas in India Under ₹700 | Subwikha's Hub",
     metaDescription:
       'Ten handmade anniversary gift ideas in India under ₹700: photo frames, resin photo keychains, chocolate bouquets, rose keychains and more, all made to order.',
     date: BLOG_DATE,

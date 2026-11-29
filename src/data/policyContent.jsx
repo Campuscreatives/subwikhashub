@@ -74,7 +74,22 @@ export const policies = {
         <p>We do not sell, rent, or share your personal information with third parties for marketing purposes.</p>
       </>) },
       { title: 'Payment Security', body: <p>All payments are processed securely through <strong>Razorpay</strong>. We do not store your card or payment details on our servers. Razorpay is PCI-DSS compliant and uses industry-standard encryption.</p> },
-      { title: 'Cookies', body: <p>Our website uses minimal cookies only to remember your cart and improve your browsing experience. No tracking or advertising cookies are used.</p> },
+      { title: 'Cookies and analytics', body: (<>
+        <p>We keep our own use of cookies to a minimum. The website uses a cookie to remember
+        what is in your cart and your wishlist, and a referral code if one has been shared with
+        you. There are no advertising cookies and nothing is sold to advertisers.</p>
+        <p>We also use two analytics services to understand how the shop is used, so we can fix
+        the pages that get in people's way:</p>
+        <ul>
+          <li><strong>Google Analytics</strong> tells us which pages are visited and which are
+          not. It is loaded only after a visitor interacts with the page.</li>
+          <li><strong>Microsoft Clarity</strong> records how a session moves around the site, so
+          we can see where people get stuck. Recordings are used to improve the site; they are
+          not published and are not used for advertising.</li>
+        </ul>
+        <p>Both are loaded only after the visitor has interacted with the page or after a short
+        delay, so they never slow down the first thing a customer sees.</p>
+      </>) },
       { title: 'Contact', body: <p>For any privacy-related questions, reach us on Instagram at {ig} or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p> },
     ],
   },

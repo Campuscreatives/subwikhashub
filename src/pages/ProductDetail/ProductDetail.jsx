@@ -487,7 +487,7 @@ export default function ProductDetail() {
             </div>
             <div className={styles.trustItem}>
               <span>✦</span>
-              <span>Luxury Gift Packaging</span>
+              <span>Wrapped with a card</span>
             </div>
             <div className={styles.trustItem}>
               <span>✦</span>

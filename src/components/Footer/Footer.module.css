@@ -27,20 +27,16 @@
 
 .brand {}
 
+/* The whole brand artwork, at a size where the name under the monogram can
+   still be read. object-fit: contain keeps its proportions whatever the
+   box ends up being. */
 .logo {
-  height: 54px;
+  height: 118px;
   width: auto;
-  margin-bottom: 18px;
-  border-radius: 12px;
-  box-shadow: 0 6px 22px rgba(212, 175, 55, 0.22);
-}
-
-.tagline {
-  font-family: var(--font-serif);
-  font-size: 1.16rem;
-  font-style: italic;
-  color: var(--brand-gold);
-  margin-bottom: 12px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  margin-bottom: 22px;
 }
 
 .desc {

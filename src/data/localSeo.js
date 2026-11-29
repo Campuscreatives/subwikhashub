@@ -160,7 +160,7 @@ export const localFaqs = [
 
 export const localLanding = {
   slug: 'gift-shops-in-coimbatore',
-  h1: 'Discover Beautiful Handmade & Customized Gifts in Coimbatore',
+  h1: 'Handmade and Customized Gifts in Coimbatore',
   metaTitle: 'Gift Shops in Coimbatore | Handmade Gifts | Subwikha\'s Hub',
   metaDescription:
     'Looking for a gift shop in Coimbatore? Subwikha\'s Hub makes handmade, personalized gifts to order — chocolate bouquets, resin art, photo frames and keychains. Delivered across India.',

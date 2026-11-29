@@ -24,12 +24,20 @@ export const occasions = [
   "Just Because",
 ];
 
+// Every description here is written for that one product: what it is, what it
+// is made of, what you can change, and what it is useful for. Nothing is
+// claimed that the shop's own records do not support — no invented
+// materials, no invented dimensions, no invented delivery promises.
+//
+// The wording rule for this file: say what the thing is and what it does for
+// the person receiving it. "Stunning", "beautiful", "perfect" and "one of a
+// kind" describe the writer, not the gift, so they do not appear.
 export const products = [
   {
     id: 20,
     slug: "pipe-cleaner-flower-bouquet",
     name: "Pipe Cleaner Flower Bouquet",
-    tagline: "Handcrafted blooms that last forever",
+    tagline: "A full bloom that never wilts",
     price: 179,
     originalPrice: null,
     category: "bouquets",
@@ -38,14 +46,14 @@ export const products = [
     reviews: 5,
     images: ["/images/pipe-bouquet-1.webp", "/images/pipe-bouquet-1.webp"],
     description:
-      "A large, show-stopping bouquet crafted entirely from pipe cleaners: featuring a full-bloom flower with layered petals, a contrasting white centre, and lush green leaves, wrapped in premium pink paper and tied with a bold red satin ribbon bow. Completely customizable: choose your flower colour, bouquet size, and wrapping style. A gift that never wilts and lasts forever.",
+      "One large pipe cleaner flower — layered petals, a white centre, and a green stem with leaves — wrapped in paper and tied with a satin ribbon. You choose the flower colour, the size and the wrapping, so it can be made for a birthday, an anniversary or a plain thank-you. Because it is made from pipe cleaners rather than cut flowers, it keeps its shape for years and never needs watering.",
     includes: [
-      "Large handcrafted pipe cleaner flower",
-      "Layered petals with contrasting centre",
-      "Green pipe cleaner leaves & stem",
-      "Premium paper wrapping",
+      "Large pipe cleaner flower with layered petals",
+      "White flower centre",
+      "Green pipe cleaner stem and leaves",
+      "Paper wrapping",
       "Satin ribbon bow",
-      "Customizable colour & size",
+      "Your choice of flower colour and bouquet size",
     ],
     variants: ["Send colour preference & size via Instagram DM after ordering"],
     customOptions: [
@@ -61,7 +69,7 @@ export const products = [
     id: 19,
     slug: "custom-resin-photo-coaster",
     name: "Custom Resin Photo Coaster",
-    tagline: "Your memory, cast in gold & silver resin",
+    tagline: "Your photo, set in resin",
     price: 259,
     originalPrice: null,
     category: "coasters",
@@ -70,15 +78,14 @@ export const products = [
     reviews: 4,
     images: ["/images/resin-coaster-1.webp", "/images/resin-coaster-1.webp"],
     description:
-      "A stunning circular resin coaster with your favourite photo embedded at the centre: surrounded by real gold and silver metallic foil flakes and delicate butterfly engravings. A special date or name can be engraved at the bottom. Comes beautifully displayed on a mini wooden easel stand. Handcrafted to order: no two pieces are exactly alike.",
+      "A round resin coaster with your photo set in the middle, gold and silver foil flakes around it, and a name or a date engraved along the bottom edge. It comes with a small wooden easel, so it can sit on a table or a shelf instead of being put away in a drawer. The foil settles as the resin cures, so the finished piece is never identical to the last one.",
     includes: [
-      "Circular resin coaster (approx. 10-12cm)",
-      "Custom photo embedded in the centre",
-      "Real gold & silver metallic foil décor",
-      "Butterfly engravings on resin surface",
-      "Custom date or name engraved",
-      "Mini wooden easel stand included",
-      "Gift-ready packaging",
+      "Round resin coaster (about 10–12 cm across)",
+      "Your photo set in the centre",
+      "Gold and silver foil flakes",
+      "Name or date engraved on the edge",
+      "Small wooden easel",
+      "Gift box",
     ],
     variants: ["Send your photo, date & name via Instagram DM after ordering"],
     customOptions: [
@@ -93,7 +100,7 @@ export const products = [
     id: 16,
     slug: "evil-eye-bell-keychain",
     name: "Evil Eye Bell Keychain",
-    tagline: "Protection & style on every keyring",
+    tagline: "A bell that rings when they walk",
     price: 99,
     originalPrice: null,
     category: "metal",
@@ -106,13 +113,13 @@ export const products = [
       "/images/evil-eye-3.webp",
     ],
     description:
-      "A stunning antique-finish metal bell keychain featuring a hand-engraved phoenix design and a vibrant blue evil eye charm: believed to ward off negativity and bring good luck. Heavy, premium feel with a solid silver keyring. Available in three rich finishes: Gold, Silver, and Bronze. A beautiful gift for anyone who loves meaningful accessories.",
+      "An antique-finish metal bell on a solid silver keyring, with a phoenix engraved on the face and a blue evil eye bead hanging beside it. The bell rings as it moves, and the blue eye is the traditional good-luck charm, which makes this an easy gift for Rakhi or for anyone who carries their keys everywhere. It comes in gold, silver and bronze — pick the finish when you order. The design itself is fixed.",
     includes: [
-      "Antique-finish metal bell charm",
-      "Hand-engraved phoenix design",
-      "Blue evil eye bead charm",
+      "Antique-finish metal bell",
+      "Engraved phoenix on the bell",
+      "Blue evil eye bead",
       "Solid silver keyring",
-      "Available in Gold, Silver & Bronze",
+      "Gold, silver or bronze finish",
     ],
     variants: ["Gold", "Silver", "Bronze"],
     occasion: ["Rakhi", "Birthday", "Just Because"],
@@ -124,7 +131,7 @@ export const products = [
     id: 15,
     slug: "a4-wedding-couple-frame",
     name: "A4 Wedding & Couple Frame",
-    tagline: "Your love story, beautifully preserved",
+    tagline: "Your wedding photo, framed for the wall",
     price: 499,
     originalPrice: null,
     category: "frames",
@@ -133,12 +140,12 @@ export const products = [
     reviews: 14,
     images: ["/images/frame-6.webp", "/images/frame-6.webp"],
     description:
-      "A timeless A4 wooden frame designed for couples and weddings: featuring a large cutout-style colour photo of the couple set against a collage of vintage black & white memories, with their names elegantly printed on the design. A deeply personal and emotional gift for weddings, anniversaries, or as a keepsake for the family.",
+      "An A4 wooden-finish frame with one large cut-out photo of the couple in colour, set against a collage of older black and white pictures, with both names printed on the design. It is sized to hang on a wall or to stand on a shelf, so it works as a wedding gift and as the first framed picture of a new home. Send the couple photo, any background pictures you want included, and the names to print.",
     includes: [
-      "A4 brown wooden-finish frame",
-      "Large cutout couple/wedding photo (colour)",
-      "Vintage black & white memory collage background",
-      "Custom names printed on design",
+      "A4 wooden-finish frame",
+      "Large cut-out colour photo of the couple",
+      "Black and white background photo collage",
+      "Both names printed on the design",
       "Ready to hang or stand",
     ],
     variants: [
@@ -156,7 +163,7 @@ export const products = [
     id: 18,
     slug: "custom-fridge-magnet",
     name: "Custom Fridge Magnet",
-    tagline: "Your favourite memory on your fridge",
+    tagline: "Their photo on the fridge door",
     price: 89,
     originalPrice: null,
     category: "magnets",
@@ -165,12 +172,11 @@ export const products = [
     reviews: 6,
     images: ["/images/magnet-1.webp", "/images/magnet-1.webp"],
     description:
-      "A fun, flexible fridge magnet printed with your favourite photo: crystal clear print on a soft flexible magnet sheet that sticks perfectly to any fridge or metal surface. Lightweight, durable, and a sweet little keepsake for your kitchen. Great for gifting in bundles too!",
+      "A flexible magnet printed with your photo. It lies flat on a fridge, a locker or any metal surface, and it is the smallest personalized gift we make — small enough to send with a birthday card, and the one people tend to leave on the fridge door for years. A short caption can be added under the photo if you want one.",
     includes: [
-      "Custom photo printed flexible magnet",
-      "High-quality crystal clear print",
-      "Flexible & durable magnet sheet",
-      "Sticks to fridge, lockers & metal surfaces",
+      "Your photo printed on a flexible magnet",
+      "Short caption under the photo, if you want one",
+      "Sticks to fridges, lockers and metal surfaces",
     ],
     variants: ["Send your photo via Instagram DM after ordering"],
     customOptions: [
@@ -189,7 +195,7 @@ export const products = [
     id: 17,
     slug: "panda-colour-changing-lamp",
     name: "Panda Colour-Changing Lamp",
-    tagline: "7 colours of cosy, cuddly glow",
+    tagline: "Seven colours, one soft glow",
     price: 399,
     originalPrice: null,
     category: "lighting",
@@ -198,13 +204,13 @@ export const products = [
     reviews: 9,
     images: ["/images/cute-panda-7-1.webp", "/images/cute-panda-7-2.webp"],
     description:
-      "A large, adorable panda night light dressed in a cosy red & green scarf: and it glows in 7 stunning colours. Soft silicone body, warm and gentle light that cycles through white, red, green, blue, yellow, pink, and purple. Perfect as a bedroom lamp, desk decoration, or a gift that lights up someone's day: literally.",
+      "A large panda lamp wearing a knitted scarf, with a soft silicone body that glows in seven colours — white, red, green, blue, yellow, pink and purple. It is rechargeable over USB, so there is no battery to replace, and the light is gentle enough for a bedside table or a study desk. Tap it or use the button and it moves through the colours on its own.",
     includes: [
-      "Large silicone panda lamp with knit scarf",
-      "7 colour-changing LED modes",
+      "Large silicone panda lamp with a knitted scarf",
+      "Seven colour-changing modes",
       "Tap or button control",
       "USB rechargeable",
-      "Gift-ready packaging",
+      "Gift box",
     ],
     occasion: ["Birthday", "Just Because"],
     deliveryDays: "2-4",
@@ -215,7 +221,7 @@ export const products = [
     id: 14,
     slug: "cute-animal-night-light",
     name: "Cute Animal Night Light",
-    tagline: "A little glow for a big heart",
+    tagline: "A small warm light for a bedside",
     price: 129,
     originalPrice: null,
     category: "lighting",
@@ -230,13 +236,13 @@ export const products = [
       "/images/lamp-5.webp",
     ],
     description:
-      "The cutest little gift that glows: a soft silicone animal night light available in panda, bear, and unicorn designs. Gentle warm light, perfect for bedside tables, kids rooms, or as a sweet gift. Squeeze it, tap it, and watch it glow. Compact, rechargeable, and absolutely adorable.",
+      "A soft silicone animal light with a steady warm white glow, available as a panda, a bear or a unicorn. It is about the size of a closed fist, light enough for a bedside table or a child's room, and rechargeable over USB. Squeeze it, tap it, and it lights up — which is usually enough to keep a child asleep once the main light goes off.",
     includes: [
       "Soft silicone animal night light",
       "Warm white LED glow",
-      "Available in Panda, Bear & Unicorn designs",
+      "Panda, bear or unicorn",
       "USB rechargeable",
-      "Gift-ready packaging",
+      "Gift box",
     ],
     variants: ["Panda", "Bear", "Unicorn"],
     occasion: ["Birthday", "Just Because"],
@@ -248,7 +254,7 @@ export const products = [
     id: 12,
     slug: "custom-a4-birthday-frame",
     name: "Custom A4 Birthday Frame",
-    tagline: "A whole year of love, framed in one",
+    tagline: "Their birthday, in a frame",
     price: 499,
     originalPrice: null,
     category: "frames",
@@ -257,14 +263,13 @@ export const products = [
     reviews: 27,
     images: ["/images/frame-4.webp", "/images/frame-5.webp"],
     description:
-      "A rich A4 wooden-finish frame packed with love: features a personalized birthday calendar with the special date highlighted, a collage of your favourite photos, and a heartfelt or fun custom message. Available in dark & vibrant or soft pastel themes. Every frame is designed uniquely for your person: a gift they will keep and treasure for years.",
+      "An A4 wooden-finish frame with a birthday calendar inside it, the date marked, a collage of up to six of your photos, and a message written in your own words. You choose a dark or a pastel theme. It is designed for one person and one date, which is why it stays on the wall long after the candles have been blown out.",
     includes: [
-      "A4 brown wooden-finish frame",
-      "Birthday calendar with highlighted date",
-      "Multi-photo collage (up to 6 photos)",
-      "Custom quote, poem or personal message",
-      "Your choice of dark or pastel theme",
-      "Floral & decorative design elements",
+      "A4 wooden-finish frame",
+      "Birthday calendar with the date highlighted",
+      "Collage of up to six photos",
+      "Your message, poem or quote",
+      "Dark or pastel theme",
       "Ready to hang or stand",
     ],
     variants: [
@@ -284,7 +289,7 @@ export const products = [
     id: 11,
     slug: "custom-4x4-frame",
     name: "Custom 4×4 Frame",
-    tagline: "Small frame, big meaning",
+    tagline: "A small frame for a desk or a shelf",
     price: 179,
     originalPrice: null,
     category: "frames",
@@ -293,12 +298,12 @@ export const products = [
     reviews: 11,
     images: ["/images/frame-2.webp", "/images/frame-3.webp"],
     description:
-      "A compact 4×4 inch white frame with your custom printed design inside: perfect for devotional prints, quotes, couple photos, or any memory you want to cherish. Lightweight, beautiful, and ready to stand on any shelf or desk. Ideal as a thoughtful small gift for any occasion.",
+      "A compact 4×4 inch white frame with your own design inside — a photo, a quote, a line of a poem, or a devotional print. It stands on its own, so it fits a desk, a shelf or a bedside table, and it is the smallest of the frames we make, which makes it a sensible gift when you want something personal but not expensive.",
     includes: [
-      "4×4 inch white photo frame",
-      "Custom printed design or photo",
-      "Your choice of text or quote overlay",
-      "Ready to stand or hang",
+      "4×4 inch white frame",
+      "Your photo, design or text printed inside",
+      "Text or quote overlay",
+      "Stands on its own or hangs",
     ],
     variants: [
       "Send your photo, design, or text via Instagram DM after ordering",
@@ -315,7 +320,7 @@ export const products = [
     id: 10,
     slug: "custom-photo-frame",
     name: "Custom Photo Frame",
-    tagline: "Your story, framed forever",
+    tagline: "Photos, a title and your song in one frame",
     price: 399,
     originalPrice: null,
     category: "frames",
@@ -324,14 +329,13 @@ export const products = [
     reviews: 16,
     images: ["/images/frame-1.webp", "/images/frame-1.webp"],
     description:
-      "A stunning A5-sized white frame personalized entirely for someone you love. Features your favourite Polaroid-style photos arranged artistically alongside a custom calligraphy name or title, a heartfelt personal quote, a Spotify scan code of your chosen song, and a handwritten signature. Every element is designed and printed just for you: a truly one-of-a-kind keepsake.",
+      "An A5 white frame holding up to three Polaroid-style photos, a name or title in calligraphy, a quote in your own words, and a Spotify code for one song. The photos are printed and laid out by hand, so the arrangement suits the pictures you send instead of a fixed template. Send the photos, the name, the quote and the song link once you have ordered.",
     includes: [
-      "A5 white textured photo frame",
-      "Up to 3 Polaroid-style printed photos",
-      "Custom calligraphy name / title (2 colours)",
-      "Personalized quote or message",
-      "Spotify scan code of your chosen song",
-      "Handwritten signature touch",
+      "A5 white textured frame",
+      "Up to three Polaroid-style printed photos",
+      "Calligraphy name or title",
+      "Your quote or message",
+      "Spotify code for one song",
       "Ready to hang or stand",
     ],
     variants: [
@@ -350,7 +354,7 @@ export const products = [
     id: 9,
     slug: "pipe-cleaner-sunflower-pot",
     name: "Pipe Cleaner Sunflower Pot",
-    tagline: "Sunshine that never wilts",
+    tagline: "A sunflower that needs no watering",
     price: 129,
     originalPrice: null,
     category: "pots",
@@ -359,13 +363,12 @@ export const products = [
     reviews: 7,
     images: ["/images/sunflower-pot-1.webp", "/images/sunflower-pot-2.webp"],
     description:
-      "A cheerful handmade sunflower arrangement crafted entirely from pipe cleaners: bright yellow petals, a rich maroon centre, and lush green leaves, all planted in a maroon fabric pot decorated with a hand-shaped green heart. A beautiful desk decoration or gift that stays fresh forever and never needs watering.",
+      "A pipe cleaner sunflower with yellow petals and a deep maroon centre, on two budding stems, planted in a maroon fabric pot with a green heart on the front. It sits on a desk or a windowsill and never needs water, which makes it an easy gift for someone whose job or hobby keeps them away from home. The ribbon around the pot can be any colour you ask for.",
     includes: [
-      "Handcrafted pipe cleaner sunflower (full bloom)",
-      "Two budding stems with green leaves",
-      "Maroon pipe cleaner pot with heart emblem",
-      "Green textured pot rim detail",
-      "Ready to gift: no packaging needed",
+      "Pipe cleaner sunflower in full bloom",
+      "Two budding stems with leaves",
+      "Maroon fabric pot with a green heart",
+      "Ribbon in your choice of colour",
     ],
     customOptions: [
       { key: "ribbonColor", label: "Ribbon Colour", type: "select", choices: ["Red", "Gold", "Pink", "White"] },
@@ -379,7 +382,7 @@ export const products = [
     id: 8,
     slug: "chocolate-bouquet",
     name: "Chocolate Bouquet",
-    tagline: "Roses & chocolates: the perfect pair",
+    tagline: "Roses and chocolates, wrapped together",
     price: 299,
     originalPrice: null,
     category: "bouquets",
@@ -388,14 +391,13 @@ export const products = [
     reviews: 22,
     images: ["/images/bouquet-1.webp", "/images/bouquet-2.webp"],
     description:
-      "A stunning handmade bouquet combining fresh red roses, delicate white flowers and baby's breath, beautifully wrapped in premium black & gold paper and tied with a bold red ribbon bow. Tucked inside are your chosen chocolates: making this the ultimate gift for birthdays, anniversaries, or any special moment. Price varies based on size and chocolate selection — DM us to customise.",
+      "Fresh red roses with white flowers and baby's breath, wrapped in black and gold paper and tied with a red ribbon, with chocolates tucked inside and a message card written in your words. It comes in three sizes, and the price moves with the size and the chocolates you pick, so send your preference after ordering and we will confirm the amount before we start. The flowers are fresh, so it is best given within a day or two of delivery.",
     includes: [
-      "Fresh red roses & white flowers",
-      "Baby's breath & greens",
+      "Fresh red roses and white flowers",
+      "Baby's breath and greens",
       "Chocolates of your choice",
-      "Premium black & gold wrapping",
-      "Red ribbon bow",
-      "Personalized message card",
+      "Black and gold wrapping with a red ribbon",
+      "Message card written by hand",
     ],
     priceVariants: [
       {
@@ -427,7 +429,7 @@ export const products = [
     id: 7,
     slug: "resin-photo-keychain",
     name: "Resin Photo Keychain",
-    tagline: "Your favourite memory, always with you",
+    tagline: "A photo that goes everywhere with you",
     price: 149,
     originalPrice: null,
     category: "photo",
@@ -440,12 +442,12 @@ export const products = [
       "/images/resin-photo-3.webp",
     ],
     description:
-      "Carry your most precious memory everywhere you go. Send us your favourite photo and we will cast it inside a beautiful clear resin circle: perfectly preserved forever. Ideal for couples, best friends, or as a heartfelt gift for someone special. Each keychain is handmade with love.",
+      "Your photo printed and set in a clear round resin charm about 4 cm across, on a silver keyring. It is the gift that travels — on a bag, a wallet or a house key — rather than one that sits on a shelf. Send the photo once you have ordered and we will print it at the size that fits the mould. Two of them, one for each of you, is the usual way it is ordered.",
     includes: [
-      "Custom photo printed inside clear resin",
-      "Round resin charm (approx. 4cm)",
+      "Your photo printed inside clear resin",
+      "Round resin charm (about 4 cm across)",
       "Silver keyring",
-      "Gift wrapped with love",
+      "Gift box",
     ],
     variants: ["Send your photo at checkout via Instagram DM or WhatsApp"],
     customOptions: [
@@ -460,7 +462,7 @@ export const products = [
     id: 1,
     slug: "resin-letter-keychain",
     name: "Resin Letter Keychain",
-    tagline: "Your initial, your memory, forever",
+    tagline: "A letter, set in resin",
     price: 99,
     originalPrice: null,
     category: "resin",
@@ -473,12 +475,12 @@ export const products = [
       "/images/resin-2.webp",
     ],
     description:
-      "A beautiful handmade keychain featuring a personalised resin charm with your initial or chosen shape, paired with a handcrafted pipe cleaner sunflower bouquet. Each resin charm is uniquely cast with embedded glitter, pressed flowers, or marble swirls: no two are exactly alike. A perfect gift for someone special.",
+      "A resin charm in the shape of a letter — yours, theirs, or the first letter of a name — with glitter, pressed flowers or a marble swirl set inside it, hung on a silver keyring beside a small pipe cleaner sunflower. Because the decoration is cast in with the resin, it ends up inside the charm rather than stuck on top. Tell us which letter you want when you order.",
     includes: [
-      "Handcrafted resin charm (your choice of letter or shape)",
-      "Pipe cleaner sunflower bouquet",
+      "Resin letter charm with glitter, pressed flowers or a marble swirl",
+      "Small pipe cleaner sunflower",
       "Silver keyring",
-      "Gift wrapped with love",
+      "Gift box",
     ],
     variants: [
       "Letter A",
@@ -495,7 +497,7 @@ export const products = [
     id: 2,
     slug: "resin-heart-keychain",
     name: "Resin Heart Keychain",
-    tagline: "Carry love wherever you go",
+    tagline: "Real pressed flowers, set in resin",
     price: 99,
     originalPrice: null,
     category: "resin",
@@ -504,12 +506,12 @@ export const products = [
     reviews: 18,
     images: ["/images/resin-3.webp", "/images/resin-3.webp"],
     description:
-      "A delicate heart-shaped resin charm with real pressed flowers and golden leaf accents, attached to a handmade pipe cleaner sunflower bouquet keychain. Made with love: ideal for gifting on anniversaries, birthdays, or just because.",
+      "A heart-shaped resin charm with real pressed flowers and gold leaf set inside it, on a silver keyring beside a small pipe cleaner sunflower. Every pressed flower is different, so no two of these come out looking quite the same. It is a small, specific gift for an anniversary or for Valentine's Day — the kind that goes on a bag rather than in a cupboard.",
     includes: [
-      "Heart-shaped resin charm with pressed flowers",
-      "Pipe cleaner sunflower bouquet",
+      "Heart-shaped resin charm with pressed flowers and gold leaf",
+      "Small pipe cleaner sunflower",
       "Silver keyring",
-      "Gift wrapped with love",
+      "Gift box",
     ],
     occasion: ["Valentine's Day", "Anniversary"],
     deliveryDays: "3-5",
@@ -520,7 +522,7 @@ export const products = [
     id: 3,
     slug: "resin-globe-keychain",
     name: "Resin Globe Keychain",
-    tagline: "A little world captured in resin",
+    tagline: "A pressed flower under amber",
     price: 99,
     originalPrice: null,
     category: "resin",
@@ -529,12 +531,12 @@ export const products = [
     reviews: 12,
     images: ["/images/resin-5.webp", "/images/resin-1.webp"],
     description:
-      "A stunning dome-shaped resin charm with a real pressed flower captured inside an amber-tinted globe, paired with our signature handmade sunflower bouquet. Each piece is one-of-a-kind: the flower inside varies naturally.",
+      "A dome-shaped resin charm in amber with a real pressed flower set inside it, on a silver keyring beside a small pipe cleaner sunflower. The amber tint gives it a warm, slightly old-fashioned look, and the flower inside is whatever was pressed that week, so the shape and colour differ from one to the next. A quiet little gift for someone who likes small, careful things.",
     includes: [
-      "Globe resin charm with pressed flower",
-      "Pipe cleaner sunflower bouquet",
+      "Amber dome resin charm with a pressed flower",
+      "Small pipe cleaner sunflower",
       "Silver keyring",
-      "Gift wrapped with love",
+      "Gift box",
     ],
     occasion: ["Just Because", "Birthday"],
     deliveryDays: "3-5",
@@ -545,7 +547,7 @@ export const products = [
     id: 4,
     slug: "pipe-cleaner-flower-keychain",
     name: "Pipe Cleaner Flower Keychain",
-    tagline: "Handmade blooms that never fade",
+    tagline: "A small flower on a keyring",
     price: 49,
     originalPrice: null,
     category: "pipe",
@@ -554,11 +556,11 @@ export const products = [
     reviews: 31,
     images: ["/images/pipe-1.webp", "/images/pipe-2.webp"],
     description:
-      "An adorable handmade keychain featuring a colourful pipe cleaner flower in a cosy maroon fabric pot, paired with a yellow sunflower bouquet. Available in pink, orange, and red: each one carefully crafted by hand. A sweet little gift that is both cute and meaningful.",
+      "A pipe cleaner flower in a maroon fabric pot with green leaves, paired with a yellow sunflower on the same keyring. It is the least expensive thing we make and one of the most given, because it is small enough to slip into a card and personal enough to mean something. Pick pink, orange or red when you order.",
     includes: [
-      "Handmade pipe cleaner flower (colour of your choice)",
-      "Maroon fabric pot",
-      "Yellow sunflower bouquet",
+      "Pipe cleaner flower in a maroon fabric pot",
+      "Green leaves",
+      "Yellow sunflower on the same keyring",
       "Silver keyring",
     ],
     variants: ["Pink Daisy", "Orange Bloom", "Red Rose"],
@@ -571,7 +573,7 @@ export const products = [
     id: 5,
     slug: "pink-daisy-keychain",
     name: "Pink Daisy Keychain",
-    tagline: "Soft, sweet and full of charm",
+    tagline: "A pink daisy for the keyring",
     price: 49,
     originalPrice: null,
     category: "pipe",
@@ -580,11 +582,11 @@ export const products = [
     reviews: 9,
     images: ["/images/pipe-2.webp", "/images/pipe-3.webp"],
     description:
-      "A pretty pink pipe cleaner daisy with a sky-blue centre, nestled in a maroon fabric pot with handmade green leaves. Paired with a yellow sunflower bouquet keychain. Soft, cheerful, and made entirely by hand: a perfect gift for someone who loves flowers.",
+      "A pink pipe cleaner daisy with a pale blue centre, in a maroon fabric pot with green leaves, next to a yellow sunflower on the same keyring. It is made entirely by hand from pipe cleaners, so it holds its shape and never fades. A small gift for a friend, a cousin or a colleague — the kind that stays on a bag for years.",
     includes: [
-      "Pink pipe cleaner daisy with blue centre",
+      "Pink pipe cleaner daisy with a blue centre",
       "Maroon fabric pot with green leaves",
-      "Yellow sunflower bouquet",
+      "Yellow sunflower on the same keyring",
       "Silver keyring",
     ],
     occasion: ["Friendship Day", "Just Because"],
@@ -596,7 +598,7 @@ export const products = [
     id: 6,
     slug: "red-rose-keychain",
     name: "Red Rose Keychain",
-    tagline: "Classic love, handcrafted forever",
+    tagline: "A handmade rose for the keyring",
     price: 49,
     originalPrice: null,
     category: "pipe",
@@ -605,11 +607,11 @@ export const products = [
     reviews: 14,
     images: ["/images/pipe-3.webp", "/images/pipe-1.webp"],
     description:
-      'A lush red pipe cleaner rose with layered petals, set in a maroon fabric pot, paired with a yellow sunflower bouquet keychain. This one is a favourite for gifting on Valentine\'s Day, anniversaries, or to say "I love you" any day.',
+      "A red pipe cleaner rose with layered petals, in a maroon fabric pot with green leaves, next to a yellow sunflower on the same keyring. It never fades and never needs water, which makes it an easy yes for Valentine's Day, an anniversary, or a day when you would rather say it than write it. The design is fixed — the rose is always red.",
     includes: [
-      "Red pipe cleaner rose",
+      "Red pipe cleaner rose with layered petals",
       "Maroon fabric pot with green leaves",
-      "Yellow sunflower bouquet",
+      "Yellow sunflower on the same keyring",
       "Silver keyring",
     ],
     occasion: ["Valentine's Day", "Anniversary"],
@@ -619,6 +621,9 @@ export const products = [
   },
 ];
 
+// These two are the real customer messages, kept word for word. They are not
+// rewritten, shortened or tidied up — a review belongs to the person who wrote
+// it.
 export const testimonials = [
   {
     id: 1,

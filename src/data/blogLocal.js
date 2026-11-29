@@ -10,8 +10,8 @@ export const BLOG_DATE = '2026-11-29';
 export const localBlogPosts = [
   {
     slug: 'how-to-choose-a-birthday-gift',
-    title: 'How to Choose the Perfect Birthday Gift: A Practical Guide',
-    metaTitle: 'How to Choose the Perfect Birthday Gift | Subwikha\'s Hub',
+    title: 'How to Choose a Birthday Gift That Fits the Person',
+    metaTitle: 'How to Choose a Birthday Gift That Fits | Subwikha\'s Hub',
     metaDescription:
       'How to pick a birthday gift that feels personal without guessing: a simple rule for choosing by recipient, budget and occasion, plus handmade options from ₹49.',
     date: BLOG_DATE,
@@ -94,7 +94,7 @@ export const localBlogPosts = [
   },
   {
     slug: 'personalized-gift-ideas',
-    title: 'Personalized Gifts: 9 Ideas That Are Made Around One Person',
+    title: 'Personalized Gifts: 9 Ideas Built Around One Person',
     metaTitle: 'Personalized Gifts in Coimbatore | Subwikha\'s Hub',
     metaDescription:
       'Nine personalized gift ideas you can upload a photo and personalize: frames, keychains, coasters and magnets, made to order in Coimbatore from ₹89.',

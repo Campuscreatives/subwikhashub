@@ -653,7 +653,7 @@ export default function Checkout() {
         <div className={styles.emptyContent}>
           <span className={styles.emptyIcon}>◇</span>
           <h2>Your cart is empty</h2>
-          <p>Add some beautiful gifts before checking out</p>
+          <p>Your cart is empty — add a gift before checking out.</p>
           <Link to="/shop" className="btn-gold">Shop Gifts</Link>
         </div>
       </div>
@@ -1035,7 +1035,7 @@ export default function Checkout() {
                 onChange={handleChange}
                 placeholder={isGift
                   ? 'Happy Birthday, my love! Every little moment with you is special. ❤️'
-                  : 'Write a heartfelt message for the recipient...'}
+                  : 'Write a message for the recipient...'}
                 rows={3}
                 maxLength={giftMessageLimit}
               />

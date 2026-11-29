@@ -119,7 +119,7 @@ export default function OrderSuccess() {
         <p className={styles.subtitle}>
           {isGift ? (
             <>
-              Your surprise is being prepared with love.<br />
+              Your surprise is being made now.<br />
               Thank you for gifting with <span className={styles.gold}>Subwikha's Hub</span>.
             </>
           ) : (

@@ -5,36 +5,36 @@
 import { SITE } from './site.js';
 
 export const storyParagraphs = [
-  "Subwikha's Hub began in 2024 with a simple dream: creating handmade gifts that bring genuine happiness to people.",
-  'What started as a small idea quickly became something special. When the first few gifts were made, friends and family responded with love and encouragement. That support gave the confidence to turn a personal passion into a real business.',
-  "The journey wasn't always easy. After completing several orders, there came a pause: nearly 10 months of doubt, of questioning whether this dream could truly grow. But the love for creating meaningful gifts never left.",
-  'With renewed determination came a comeback: fresh ideas, unique designs, and more personalized creations. From chocolate bouquets and resin art to customized gifts and handmade keepsakes, every product is crafted with care and attention to detail.',
+  "Subwikha's Hub started in 2024 with something we could make at a table in Coimbatore: a chocolate bouquet for a friend, then a few more for whoever asked. They were not complicated. They were just personal, and that turned out to be the part people cared about.",
+  "The first orders came from friends and family, and their encouragement is the reason this is a business rather than a hobby. Every one of them asked for something slightly different — a different colour, a different photo, a name on a keychain — and each of those requests taught us something we could use the next time.",
+  "Then it stopped for about ten months. We had finished a run of orders, and we sat with the question of whether this could actually grow into something that lasted. We did not have an answer, and for a while we did not make anything at all.",
+  "What brought it back was the making itself: the pipe cleaner bouquets, the resin pieces, the frames we started designing around people's photographs. We came back with a wider range, clearer prices and a better idea of what we could make well — and the same reason we started, which was to give someone a gift that had their own handwriting on it.",
 ];
 export const storyHighlight =
-  'Today, 50+ orders in and still growing: fuelled by wonderful customers, friends, and family. Every order is motivation to create something even more special. This is just the beginning.';
-export const storyThanks = 'Thank you for being part of our story. ❤';
+  'Fifty-odd orders in, and still going. Most of them taught us something about how a gift should look, how long it should take and what a customer actually wanted — not what we assumed they wanted. There is a long way to go, and we are glad to be walking it.';
+export const storyThanks = 'Thank you for being part of it. ❤';
 
 export const milestones = [
-  { year: '2024', label: 'The Beginning', text: "Subwikha's Hub was born: the first handmade gifts created with love and shared with friends and family." },
-  { year: '~10mo', label: 'A Pause to Reflect', text: 'A period of doubt and rest. The passion for creating never disappeared: it quietly grew stronger.' },
-  { year: 'Comeback', label: 'Renewed & Reimagined', text: 'A fresh start with bolder ideas, unique designs, and a deeper commitment to meaningful gifts.' },
-  { year: '50+', label: 'Orders & Counting', text: 'Every order is a new story, a new memory. Growing every day with the support of a wonderful community.' },
+  { year: '2024', label: 'The first gifts', text: 'The shop opens in Coimbatore. The earliest pieces were made for friends and family, and their feedback set the standard for everything after.' },
+  { year: '~10 months', label: 'The pause', text: 'A break after the first run of orders, spent working out whether the business could grow. The making stopped; the interest did not.' },
+  { year: 'Comeback', label: 'Starting again', text: 'Back with a wider range: pipe cleaner flowers, resin art, custom frames and bouquets, with plain prices and honest making times on every listing.' },
+  { year: '50+', label: 'Orders so far', text: 'Fifty-odd orders delivered across India, most of them personalized. Each one is a photograph, a name or a date that somebody handed to somebody else.' },
 ];
 
 export const values = [
-  { symbol: '◈', title: 'Handmade with Love', text: 'From chocolate bouquets to resin art: every piece is made by hand, with care poured into every detail.' },
-  { symbol: '◇', title: 'Deeply Personal', text: 'Each gift is created to feel uniquely theirs. Customization is at the heart of everything we do.' },
-  { symbol: '◆', title: 'Built on Encouragement', text: 'Every kind word from a customer or loved one pushes us to create something even better.' },
-  { symbol: '◉', title: 'Always Evolving', text: "We never stop learning, creating, and imagining new ways to make someone's day extraordinary." },
+  { symbol: '◈', title: 'Made by hand', text: 'Every gift is poured, pressed, printed or wrapped by us in Coimbatore. Nothing is bought in and repackaged, which is why a keychain and a frame take different amounts of time.' },
+  { symbol: '◇', title: 'Yours to change', text: 'Photos, names, dates, colours, chocolate choices and messages are all yours to decide. We send a draft of the design before we start, so nothing is a surprise later.' },
+  { symbol: '◆', title: 'Honest about time', text: 'Each product page says how many business days it takes. A photo frame takes longer than a keychain because the print has to be made and the resin has to cure, and we would rather say so than rush it.' },
+  { symbol: '◉', title: 'Straight about delivery', text: 'The delivery charge is worked out from your PIN code before you pay, and there is no free-shipping promise we cannot keep. If your PIN code is not on our list yet, we will say so at checkout.' },
 ];
 
 // Built from the product data (what each product's own description says it is made of) —
 // no process details beyond what the catalog already states.
 export const howItsMade = [
-  { h: 'Pipe cleaner flowers', t: 'Bouquets, sunflower pots and keychains are shaped entirely by hand from pipe cleaners: petals layered one by one, then wrapped or potted, so they never wilt.' },
-  { h: 'Resin art', t: 'Photos, real pressed flowers and metallic foil are set in resin and left to cure, which is why resin keychains take 3–5 business days and photo pieces 5–7.' },
-  { h: 'Chocolate bouquets', t: 'Roses, white flowers and your choice of chocolates are arranged by hand and wrapped in premium black & gold paper with a red ribbon bow.' },
-  { h: 'Photo frames and keepsakes', t: 'Every frame is designed for its order — your photos, names, dates and message — then printed, assembled and gift-packed.' },
+  { h: 'Pipe cleaner flowers', t: 'Petals are layered one at a time around a wire stem, then the flower is wrapped or set into a fabric pot. Because the stem is wire and the petals are pipe cleaners, it never wilts and never needs watering.' },
+  { h: 'Resin art', t: 'Your photo, a pressed flower or a piece of foil is set in a mould and covered with resin, which then has to cure before the charm can be handled. That waiting is why resin keychains take 3–5 business days and photo pieces 5–7.' },
+  { h: 'Chocolate bouquets', t: 'Fresh roses, white flowers and baby\'s breath are arranged by hand with the chocolates you choose, then wrapped in black and gold paper and tied with a red ribbon. The flowers are cut fresh, so it is worth giving within a day or two of it arriving.' },
+  { h: 'Photo frames and keepsakes', t: 'Each frame is designed for its order — your photos, names, dates and message — then printed, assembled and gift-packed. No two orders of the same frame come out identical, because the layout follows the pictures you send.' },
 ];
 
 export const aboutFacts = [

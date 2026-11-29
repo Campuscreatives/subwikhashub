@@ -133,8 +133,11 @@ export default function Shop() {
         <div className={styles.heroOverlay} />
         <div className={styles.heroContent}>
           <span className="section-label">Our Collection</span>
-          <h1 className={styles.heroTitle}>Handcrafted Gifts</h1>
-          <p className={styles.heroSub}>Every piece made with love — for the moments that matter most</p>
+          <h1 className={styles.heroTitle}>Handmade Gifts</h1>
+          <p className={styles.heroSub}>
+            Everything here is made to order in our Coimbatore studio. Prices are plain, and
+            each listing says what is included and how long it takes.
+          </p>
 
           {/* Hero Search */}
           <div className={styles.heroSearch}>

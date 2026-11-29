@@ -10,10 +10,18 @@ export default function Footer() {
       <div className={styles.glow} />
       <div className={styles.inner}>
         <div className={styles.brand}>
-          <img src="/logo-sm.webp" alt="Subwikha's Hub" className={styles.logo} />
-          <p className={styles.tagline}>Where Memories Become Gifts</p>
+          {/* The full brand artwork — monogram, name and tagline — cut from
+              public/logo.png by scripts/make-brand-assets.mjs. If that file
+              is not there yet, the master logo is used instead. */}
+          <img
+            src="/logo-lockup.webp"
+            alt="Subwikha's Hub — Where Memories Become Gifts"
+            className={styles.logo}
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/logo.png'; }}
+          />
           <p className={styles.desc}>
-            Crafting extraordinary gift experiences that transform precious moments into timeless keepsakes.
+            A handmade gift studio in Coimbatore. Chocolate bouquets, resin art, custom photo
+            frames and keychains, made to order and delivered across India.
           </p>
           {/* NAP (name, address/city, contact) — matches the Organization/Store JSON-LD exactly.
               Phone is omitted until a real number is set in src/data/site.js. */}

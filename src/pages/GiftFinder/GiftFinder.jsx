@@ -103,7 +103,7 @@ export default function GiftFinder() {
       <div className={styles.header}>
         <span className="section-label">Not Sure What to Gift?</span>
         <h1 className={styles.title}>Gift Finder</h1>
-        <p className={styles.subtitle}>Answer 3 quick questions and we'll find the perfect gift for you</p>
+        <p className={styles.subtitle}>Answer 3 quick questions — occasion, budget, style — and we'll suggest a gift that fits.</p>
       </div>
 
       {step < 3 && <StepProgress step={step} />}

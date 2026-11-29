@@ -28,11 +28,11 @@ import styles from './CraftShowcase.module.css';
  */
 
 const DEFAULT_TAGLINES = [
-  'Handcrafted With Love',
-  'Every Gift Tells a Story',
-  'Free Shipping Above ₹500',
-  '100% Made By Hand',
-  'Wrapped With Care, Always',
+  'Made By Hand, To Order',
+  'Made One At A Time',
+  'Delivery Charged By PIN Code',
+  'Made In Coimbatore',
+  'Wrapped And Ribboned',
 ];
 
 // Picked once per mount, so a different visitor sees a different gift emerge

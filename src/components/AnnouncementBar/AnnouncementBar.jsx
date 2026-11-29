@@ -2,11 +2,14 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './AnnouncementBar.module.css';
 
+// Every line here has to be true as written. The delivery charge is worked
+// out from the customer's PIN code at checkout, so the bar cannot promise a
+// free-shipping threshold the shop has not actually set.
 const MESSAGES = [
-  { icon: '🎁', text: 'Free Shipping on orders above ₹500' },
-  { icon: '✦', text: '100% Handcrafted with Love · Every piece made to order' },
+  { icon: '✦', text: 'Made to order in Coimbatore · Nothing bought in and repackaged' },
+  { icon: '🎁', text: 'Delivery charge worked out from your PIN code · Free collection from our studio' },
   { icon: '🎮', text: 'Play & Win up to 10% OFF · Visit the Game Zone', to: '/game' },
-  { icon: '◆', text: 'Luxury Gift Packaging · Every order arrives beautifully wrapped' },
+  { icon: '◆', text: 'Every order wrapped in paper and ribbon, with a handwritten card' },
 ];
 
 export default function AnnouncementBar() {

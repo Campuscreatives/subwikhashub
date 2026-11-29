@@ -155,6 +155,40 @@ npm run check:redirect     # the old hostname really does redirect to the new on
 | `EMAILJS_BUYER_TEMPLATE_ID` | customer emails (order confirmation, feedback request) | for customer email via EmailJS |
 | `CRON_SECRET` | locks down `/api/send-reminders` — if set, the caller must send the same value in an `x-cron-secret` header | optional but recommended |
 
+### `FIREBASE_SERVICE_ACCOUNT` — the one that breaks the shop if it is wrong
+
+Every `api/` function reads Firestore through the Admin SDK, and every one of them
+initialises it in `src/lib/server/firebaseAdmin.js`. If that variable is missing or
+mangled, **all of them fail at once** — the checkout returns "Something went wrong
+starting your order", the feedback form says "We could not save your feedback", order
+tracking fails, the reviews are empty and the chatbot says it is unavailable. The shop
+still looks fine in the browser, because the front end talks to Firestore directly.
+
+Get the service account JSON from **Firebase → Project settings → Service accounts →
+Generate new private key**, then set the variable on Vercel (Production **and** Preview):
+
+| How you paste it | What happens |
+|---|---|
+| The whole JSON, as one line | **Works.** The newlines inside `private_key` must be real newlines or `\n` escapes — see below. |
+| The whole JSON, with the newlines escaped as `\n` | **Works.** The newlines are put back automatically. |
+| A base64 copy of the JSON | **Works.** This is the safest option for a dashboard that mangles multi-line values. |
+
+To make the base64 copy (run it on the machine where the JSON file is):
+
+```bash
+# macOS / Linux
+base64 -i service-account.json | tr -d '\n'
+# Windows PowerShell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("service-account.json"))
+```
+
+Paste that single line into the variable. The code detects it and decodes it.
+
+If the variable is missing or unreadable, the API now answers with an honest message
+("We are having trouble taking orders at the moment…") and the log says exactly which
+of the three problems it was — not set, not JSON, or missing `project_id` /
+`client_email` / `private_key`.
+
 ## Domain migration — the official address
 
 The official website is **`https://subwikha.campuscreatives.in`**. The old address

@@ -61,7 +61,10 @@ export default function Contact() {
       <div className={styles.header}>
         <span className="section-label">Get In Touch</span>
         <h1 className={styles.title}>Contact Us</h1>
-        <p className={styles.subtitle}>We'd love to hear from you. Whether it's a custom order, a question, or just a hello.</p>
+        <p className={styles.subtitle}>
+          Send us a question, an idea for a custom gift, or the details of an order. We reply
+          within 24 hours, Monday to Saturday.
+        </p>
       </div>
 
       <div className={styles.inner}>
@@ -83,7 +86,8 @@ export default function Contact() {
             <div>
               <h4 className={styles.infoTitle}>Custom Orders</h4>
               <p className={styles.infoText}>
-                Need something bespoke? We specialize in fully personalized gift experiences for special occasions.
+                Every gift on the site can carry your photo, a name, a date or a message. Tell us
+                what you have in mind and we will tell you honestly whether we can make it.
               </p>
             </div>
           </div>

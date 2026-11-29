@@ -76,7 +76,7 @@ export default function HamperBuilder() {
         <span className="section-label">Mix &amp; Match</span>
         <h1 className={styles.title}>Build a Hamper</h1>
         <p className={styles.subtitle}>
-          Pick {MIN_ITEMS}–{MAX_ITEMS} handcrafted gifts and combine them into one beautiful hamper —
+          Pick {MIN_ITEMS}–{MAX_ITEMS} handmade gifts and combine them into one hamper —
           get <strong style={{ color: 'var(--gold)' }}>{BUNDLE_DISCOUNT * 100}% off</strong> the bundle automatically.
         </p>
       </div>

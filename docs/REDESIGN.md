@@ -183,8 +183,11 @@ The shop is not finished until these are set on Vercel — they are not design
 problems and they cannot be fixed in the code:
 
 - `FIREBASE_SERVICE_ACCOUNT` — the checkout, order tracking, the reviews and
-  the chat all read Firestore through the Admin SDK. **The checkout is
-  returning a 500 without it.**
+  the chat all read Firestore through the Admin SDK. **Every one of them
+  returns a 500 without it.** The variable is read in one place now
+  (`src/lib/server/firebaseAdmin.js`), which also accepts a base64 copy and
+  repairs a private key whose newlines were escaped — see the README for
+  exactly how to paste it.
 - `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`.
 - `GROQ_API_KEY` — the chatbot.
 - `firestore.rules` published — the rules in the repository are newer than

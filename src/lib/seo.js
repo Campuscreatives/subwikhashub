@@ -301,8 +301,8 @@ const HOME = crumb('Home', '/');
 
 export const staticHeads = {
   home: () => head({
-    title: "Subwikha's Hub | Customized & Handmade Gifts in Coimbatore",
-    description: `Discover beautiful handmade and customized gifts in Coimbatore at Subwikha's Hub. Explore chocolate bouquets, resin art, personalized photo frames, keychains and unique gifts for birthdays, anniversaries and special occasions.`,
+    title: "Subwikha Hub | Where Memories Become Gifts",
+    description: `Handmade and customized gifts from Subwikha's Hub in Coimbatore: chocolate bouquets, resin art, personalized photo frames, keychains and night lights, made to order and delivered across India.`,
     path: '/',
     // The homepage hero's first slide (HeroShowcase SLIDE_IDS[0] = product id 8) is the LCP
     // element; preloading it here (homepage only) instead of on every route in index.html.
@@ -525,8 +525,9 @@ export function blogHead(post) {
 // Descriptive alt text, built from real product fields (name + what it is + where it's
 // made) rather than "image1". Image 0 is the hero shot; later ones say which view they are.
 export function productImageAlt(p, i = 0) {
-  const base = `${p.name}${p.tagline ? ` — ${p.tagline.toLowerCase()}` : ''}, handmade in ${SITE.city}`;
-  return i === 0 ? base : `${base} (photo ${i + 1})`;
+  const what = p.tagline ? ` — ${p.tagline.toLowerCase()}` : '';
+  const base = `${p.name}${what}, handmade in ${SITE.city}`;
+  return i === 0 ? base : `${base} — another view of the same handmade gift`;
 }
 
 // ───────────────────────── <head> HTML for prerender ─────────────────────────

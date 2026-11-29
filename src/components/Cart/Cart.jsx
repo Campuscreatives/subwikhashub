@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
+import { loadDb, loadFirestore } from '../../lib/firestoreClient';
+import {
+  DELIVERY_SETTINGS_COLLECTION,
+  DELIVERY_SETTINGS_DOC,
+} from '../../lib/delivery';
 import styles from './Cart.module.css';
 
-const FREE_SHIP = 500;
 const REMOVE_ANIM_MS = 300;
 const FOCUSABLE_SELECTOR = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -27,14 +31,47 @@ export default function Cart() {
       });
     }, REMOVE_ANIM_MS);
   };
-  const progress = Math.min((total / FREE_SHIP) * 100, 100);
-  const remaining = FREE_SHIP - total;
+  const progress = freeShippingOn ? Math.min((total / freeAbove) * 100, 100) : 0;
+  const remaining = freeShippingOn ? freeAbove - total : 0;
   // Referral-based free shipping is confirmed against Firestore at Checkout,
   // but we can tell the shopper it's likely to apply as soon as they have a
   // referral code, so it isn't a surprise discovered deep in checkout.
   const hasReferralCode = !!localStorage.getItem('subwikha_referral');
   const drawerRef = useRef(null);
   const lastFocusedRef = useRef(null);
+
+  // The free-delivery threshold is the owner's own setting (Admin → Delivery),
+  // and the checkout charges against that same setting. The cart used to
+  // hard-code ₹500, which promised free delivery the checkout would not
+  // apply. So the real number is read when the cart opens — and while it is
+  // off, the cart says how delivery actually works instead of promising
+  // something we cannot deliver.
+  const [freeAbove, setFreeAbove] = useState(0);
+  const [freeAboveKnown, setFreeAboveKnown] = useState(false);
+  const freeShippingOn = freeAboveKnown && freeAbove > 0;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const { doc, getDoc } = await loadFirestore();
+        const db = await loadDb();
+        const snap = await getDoc(doc(db, DELIVERY_SETTINGS_COLLECTION, DELIVERY_SETTINGS_DOC));
+        if (cancelled) return;
+        const data = snap.exists() ? snap.data() : {};
+        setFreeAbove(Math.max(0, Number(data.freeDeliveryAbove) || 0));
+      } catch {
+        // Firestore unavailable — say nothing about free delivery.
+      } finally {
+        if (!cancelled) setFreeAboveKnown(true);
+      }
+    };
+
+    load();
+    return () => { cancelled = true; };
+  }, [isOpen]);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
@@ -121,35 +158,43 @@ export default function Cart() {
               <div className={styles.emptyRibbon} />
             </div>
             <p className={styles.emptyTitle}>Your collection is empty</p>
-            <p className={styles.emptyDesc}>Discover handcrafted gifts made with love</p>
+            <p className={styles.emptyDesc}>Nothing in here yet. Our handmade gifts start at ₹49.</p>
             <Link to="/shop" className={`btn-gold ${styles.exploreBtn}`} onClick={close}>
               Explore Gifts
             </Link>
           </div>
         ) : (
           <>
-            {/* Free shipping progress */}
+            {/* Free delivery progress — only when the shop has actually set a
+                free-delivery threshold. Otherwise the cart tells the truth
+                about how delivery is charged. */}
             <div className={styles.shipProgress}>
-              {remaining > 0 ? (
-                hasReferralCode ? (
+              {hasReferralCode ? (
+                <p className={styles.shipText}>
+                  <span className={styles.shipCheck}>🤝</span> Referral code applied — <span className={styles.shipFree}>free delivery</span> at checkout
+                </p>
+              ) : freeShippingOn ? (
+                remaining > 0 ? (
                   <p className={styles.shipText}>
-                    <span className={styles.shipCheck}>🤝</span> Referral code applied — <span className={styles.shipFree}>free shipping</span> at checkout
+                    Add <strong className={styles.shipAmt}>₹{remaining.toLocaleString('en-IN')}</strong> more for <span className={styles.shipFree}>free delivery</span>
                   </p>
                 ) : (
                   <p className={styles.shipText}>
-                    Add <strong className={styles.shipAmt}>₹{remaining.toLocaleString('en-IN')}</strong> more for <span className={styles.shipFree}>FREE shipping</span>
+                    <span className={styles.shipCheck}>✓</span> You've unlocked <span className={styles.shipFree}>free delivery</span>
                   </p>
                 )
               ) : (
                 <p className={styles.shipText}>
-                  <span className={styles.shipCheck}>✓</span> You've unlocked <span className={styles.shipFree}>free shipping!</span>
+                  Delivery is worked out from your PIN code at checkout · Free collection from our studio
                 </p>
               )}
-              <div className={styles.progressBar}>
-                <div className={styles.progressFill} style={{ width: `${hasReferralCode ? 100 : progress}%` }}>
-                  <div className={styles.progressGlow} />
+              {freeShippingOn && (
+                <div className={styles.progressBar}>
+                  <div className={styles.progressFill} style={{ width: `${hasReferralCode ? 100 : progress}%` }}>
+                    <div className={styles.progressGlow} />
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Items */}
@@ -205,9 +250,9 @@ export default function Cart() {
                   <span className={styles.totalLabel}>Subtotal</span>
                   <span className={styles.totalAmt}>₹{total.toLocaleString('en-IN')}</span>
                 </div>
-                {remaining <= 0 && (
+                {freeShippingOn && remaining <= 0 && (
                   <div className={styles.freeShipTag}>
-                    <span>🎁</span> Free shipping applied
+                    <span>🎁</span> Free delivery applied
                   </div>
                 )}
               </div>

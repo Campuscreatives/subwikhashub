@@ -107,7 +107,7 @@ function HomeBody() {
       <ProductGridStatic list={liveProducts} />
       <h2>Why customers choose {SITE.name}</h2>
       <ul>
-        <li>Handmade with love — every gift is made to order in {SITE.city}.</li>
+        <li>Made by hand, to order, in {SITE.city} — nothing bought in and repackaged.</li>
         <li>Fully personalized — custom names, photos, colours and messages.</li>
         <li>Delivery charges worked out from your PIN code — {rupee(SITE.deliveryChargeFrom)} for local areas around {SITE.city}, {rupee(SITE.deliveryChargeOuter)} for outer {SITE.city}, {rupee(SITE.deliveryChargeState)} elsewhere in {SITE.region}, {rupee(SITE.deliveryChargeIndia)} elsewhere in India, or free collection from our studio.</li>
         <li>Gift-ready packaging on every order.</li>
@@ -282,10 +282,10 @@ function AboutBody() {
   return (
     <>
       <Breadcrumbs items={[HOME_CRUMB, { name: 'Our Story', path: '/about' }]} />
-      <h1>Built with Encouragement, Creativity &amp; Heart</h1>
+      <h1>A small Coimbatore studio, making gifts one at a time</h1>
       <AnswerBox>{SUMMARY}</AnswerBox>
       <h2>How it all began</h2>
-      <h3>A simple dream, a beautiful journey</h3>
+      <h3>How a hobby turned into a shop</h3>
       {storyParagraphs.map((t) => <p key={t}>{t}</p>)}
       <p>{storyHighlight}</p>
       <p>{storyThanks}</p>
@@ -300,7 +300,7 @@ function AboutBody() {
       {howItsMade.map((x) => <div key={x.h}><h3>{x.h}</h3><p>{x.t}</p></div>)}
       <h2>Our milestones</h2>
       <ol className="seo-list">{milestones.map((m) => <li key={m.year}><strong>{m.year} — {m.label}:</strong> {m.text}</li>)}</ol>
-      <h2>Our craft</h2>
+      <h2>What we stand for</h2>
       <ul>{values.map((v) => <li key={v.title}><strong>{v.title}:</strong> {v.text}</li>)}</ul>
       <p><a href="/shop">Shop our collection</a></p>
     </>
@@ -322,7 +322,7 @@ function ContactBody() {
         <li>Response time: within 24 hours, {SITE.supportHours}</li>
       </ul>
       <h2>Custom orders</h2>
-      <p>Need something bespoke? We specialize in fully personalized gift experiences for special occasions. Browse the <a href="/shop">shop</a> or read the <a href="/faq">FAQ</a> to see what can be customized.</p>
+      <p>Every gift on the site can carry your photo, a name, a date or a message. Tell us what you have in mind and we will say honestly whether we can make it. Browse the <a href="/shop">shop</a> or read the <a href="/faq">FAQ</a> to see what can be customized.</p>
     </>
   );
 }

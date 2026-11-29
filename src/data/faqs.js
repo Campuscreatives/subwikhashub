@@ -35,7 +35,7 @@ export const FAQS = [
   },
   {
     q: 'How do I customize my order or send my photo?',
-    a: 'For products that use a customer photo, you upload it directly during checkout. For other customizable items, you send your preferences (size, colour, chocolate choice, engraving text, etc.) via Instagram DM to @subwikhahub after ordering.',
+    a: 'It depends on the product, and each product page says which applies. Photos can be uploaded and framed on the product page or at checkout. Other details — size, colour, chocolate choice, names, engraving text — you send to @subwikhahub on Instagram after ordering. We send a draft of the design back and wait for your okay before we start making it.',
   },
   {
     q: 'How can I track my order?',
@@ -63,7 +63,7 @@ export const FAQS = [
   },
   {
     q: 'Can I add my own photo to a gift?',
-    a: 'Yes. Resin photo keychains, resin photo coasters, custom photo frames, wedding and birthday frames, and fridge magnets are all made with your own photos. You share the photo as part of the order (at checkout or over Instagram DM, as noted on each product page) along with any names, dates or messages you want on the piece.',
+    a: 'Yes. Resin photo keychains, resin photo coasters, custom photo frames, wedding and birthday frames, and fridge magnets are all made with your own photos. You share the photo with the order — on the product page, at checkout, or over Instagram DM, as the product page says — along with any names, dates or messages you want on the piece.',
   },
   {
     q: 'Is cash on delivery available?',

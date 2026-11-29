@@ -49,10 +49,10 @@ export default function Wishlist() {
     <div className={`page-container ${styles.page}`}>
       <Helmet>
         <title>My Wishlist | Subwikha's Hub</title>
-        <meta name="description" content="View your saved gifts on Subwikha's Hub. Add them to your cart and get them delivered beautifully wrapped to your door." />
+        <meta name="description" content="The gifts you have saved on Subwikha's Hub. Add them to your cart when you are ready — everything is made to order in Coimbatore." />
         <link rel="canonical" href={`${SITE.url}/wishlist`} />
         <meta property="og:title" content="My Wishlist | Subwikha's Hub" />
-        <meta property="og:description" content="View your saved gifts and add them to cart — handcrafted with love, delivered beautifully." />
+        <meta property="og:description" content="The gifts you have saved. Add them to your cart when you are ready — everything is made to order in Coimbatore." />
         <meta property="og:image" content={`${SITE.url}/logo.png`} />
         <meta property="og:url" content={`${SITE.url}/wishlist`} />
         <meta property="og:type" content="website" />

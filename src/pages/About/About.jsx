@@ -6,6 +6,7 @@ import {
   storyParagraphs, storyHighlight, storyThanks, milestones, values, howItsMade, aboutFacts,
 } from '../../data/aboutContent';
 import { AnswerBox } from '../../seo/content';
+import { srcFor, srcsetFor } from '../../lib/imageSrcset';
 import styles from './About.module.css';
 
 export default function About() {
@@ -19,8 +20,8 @@ export default function About() {
         <div className={styles.heroContent}>
           <span className="section-label">Our Story</span>
           <h1 className={styles.heroTitle}>
-            Built with Encouragement,<br />
-            <em>Creativity & Heart</em>
+            A small Coimbatore studio,<br />
+            <em>making gifts one at a time</em>
           </h1>
         </div>
       </section>
@@ -30,15 +31,22 @@ export default function About() {
         <div className={styles.storyGrid}>
           <div className={styles.storyText}>
             <span className="section-label">How It All Began</span>
-            <h2 className={styles.storyTitle}>A Simple Dream, A Beautiful Journey</h2>
+            <h2 className={styles.storyTitle}>How a hobby turned into a shop</h2>
             {storyParagraphs.map(t => <p key={t}>{t}</p>)}
             <p className={styles.highlight}>{storyHighlight}</p>
             <p className={styles.thanks}>{storyThanks}</p>
           </div>
           <div className={styles.storyImg}>
+            {/* A photograph of a gift we actually made — not a stock image. */}
             <img
-              src="https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=700&q=80"
-              alt="Handmade gifts from Subwikha's Hub in Coimbatore — a wrapped gift with a ribbon"
+              src={srcFor('/images/bouquet-1.webp')}
+              srcSet={srcsetFor('/images/bouquet-1.webp')}
+              sizes="(max-width: 900px) 92vw, 520px"
+              alt="A handmade chocolate bouquet made by Subwikha's Hub in Coimbatore — red roses and white flowers wrapped in black and gold paper"
+              width="600"
+              height="600"
+              loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
@@ -111,8 +119,11 @@ export default function About() {
       <section className={styles.cta}>
         <img src="/logo.png" alt="Subwikha's Hub" className={styles.ctaLogo} />
         <h2 className={styles.ctaTitle}>Be Part of Our Story</h2>
-        <p className={styles.ctaText}>Every order you place adds another chapter to this journey. Thank you.</p>
-        <Link to="/shop" className="btn-gold">Shop Our Collection</Link>
+        <p className={styles.ctaText}>
+          Every order adds a photo, a name or a date that somebody handed to somebody else. Thank
+          you for making that possible.
+        </p>
+        <Link to="/shop" className="btn-gold">Browse the Shop</Link>
       </section>
     </div>
   );
