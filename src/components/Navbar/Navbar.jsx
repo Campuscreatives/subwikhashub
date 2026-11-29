@@ -9,6 +9,11 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  // The logo images live in public/ and are cut from the master logo by
+  // scripts/make-brand-assets.mjs. These flags flip off the moment one of
+  // them fails to load, so the header never shows a broken image.
+  const [markOk, setMarkOk] = useState(true);
+  const [nameOk, setNameOk] = useState(true);
   const { ids: wishlistIds } = useWishlist();
   const wishlistCount = wishlistIds.length;
   const { count, dispatch } = useCart();
@@ -86,15 +91,39 @@ export default function Navbar() {
     <header>
     <nav aria-label="Main" className={`${styles.nav} ${scrolled ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
-        {/* Logo — the monogram tile plus the name, so the mark stays legible
-            at every size instead of shrinking into a smudge. */}
-        <Link to="/" className={styles.logo}>
-          <span className={styles.logoMark}>
-            <img src="/logo-sm.webp" alt="" />
-          </span>
+        {/* Logo — the actual artwork from public/logo.png, cut into the mark
+            and the wordmark by scripts/make-brand-assets.mjs. Nothing is
+            redrawn and nothing is cropped: the two pieces are shown at their
+            own natural proportions, so the name stays crisp instead of
+            shrinking into a smudge.
+            If a piece is missing (the assets have not been generated yet) the
+            written name is used instead of a broken image. */}
+        <Link to="/" className={styles.logo} aria-label="Subwikha's Hub — home">
+          {markOk && (
+            <span className={styles.logoMark}>
+              <img
+                src="/logo-mark.webp"
+                alt=""
+                width="52"
+                height="52"
+                onError={() => setMarkOk(false)}
+              />
+            </span>
+          )}
           <span className={styles.logoText}>
-            <span className={styles.logoName}>Subwikha&apos;s Hub</span>
-            <span className={styles.logoTag}>Where Memories Become Gifts</span>
+            {nameOk ? (
+              <img
+                className={styles.logoNameImg}
+                src="/logo-name.webp"
+                alt="Subwikha's Hub"
+                onError={() => setNameOk(false)}
+              />
+            ) : (
+              <span className={styles.logoName}>Subwikha&apos;s Hub</span>
+            )}
+            {!nameOk && (
+              <span className={styles.logoTag}>Where Memories Become Gifts</span>
+            )}
           </span>
         </Link>
 
@@ -216,9 +245,9 @@ export default function Navbar() {
         ))}
         <div className={styles.mobileDivider} />
         <div className={styles.mobileUsp}>
-          <span>🎁 Free Shipping ₹500+</span>
-          <span>✦ Handcrafted</span>
-          <span>◆ Gift Packaging</span>
+          <span>🎁 Delivery charged by PIN code</span>
+          <span>✦ Made to order</span>
+          <span>◆ Wrapped with a card</span>
         </div>
       </div>
     </nav>

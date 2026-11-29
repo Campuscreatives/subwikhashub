@@ -92,7 +92,12 @@ export default function Loader({ onDone }) {
       <div className={styles.bg} />
       <div className={`${styles.content} ${phase !== 'in' ? styles.contentVisible : ''}`}>
         <div className={styles.logoWrap}>
-          <img src="/logo-sm.webp" alt="Subwikha's Hub" className={styles.logo} />
+          <img
+            src="/logo-lockup.webp"
+            alt="Subwikha's Hub"
+            className={styles.logo}
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/logo.png'; }}
+          />
           <div className={styles.shimmer} />
         </div>
         <div className={styles.bar}>

@@ -32,10 +32,14 @@
 }
 
 /* ── Logo ────────────────────────────────────────────────────────────────
-   The brand mark is a gold monogram on black, which is exactly the palette.
-   The image is square with the wordmark printed under the monogram, so the
-   geometry below crops to the monogram (the top 56% of the image) and lets
-   the name beside it do the naming. */
+   The brand artwork is a gold monogram on black with the wordmark and the
+   tagline printed under it. scripts/make-brand-assets.mjs cuts that single
+   artwork into three files along the empty bands it already has — nothing is
+   cropped off and no part is redrawn — and the header shows them at their
+   own natural sizes: the mark, then the name, then the tagline.
+
+   object-fit: contain keeps each piece at its original proportions inside
+   its box, so the name is never squashed and never cropped. */
 .logo {
   display: flex;
   align-items: center;
@@ -44,30 +48,39 @@
 }
 
 .logoMark {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  overflow: hidden;
-  border-radius: 12px;
-  box-shadow: 0 4px 18px rgba(212, 175, 55, 0.28);
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .logoMark img {
-  position: absolute;
-  width: 98px;
-  height: 98px;
-  left: 50%;
-  top: -11px;
-  transform: translateX(-50%);
+  display: block;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  object-position: center;
 }
 
 .logoText {
   display: flex;
   flex-direction: column;
+  gap: 3px;
   line-height: 1.15;
 }
 
+/* The wordmark, straight from the artwork. */
+.logoNameImg {
+  display: block;
+  width: 168px;
+  height: 23px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* The written name — used only if the artwork files are missing. */
 .logoName {
   font-family: var(--font-serif);
   font-size: 1.14rem;
@@ -413,6 +426,7 @@
   .links { gap: 16px; }
   .link { font-size: 0.7rem; letter-spacing: 0.08em; }
   .logoName { font-size: 1.04rem; }
+  .logoNameImg { width: 148px; height: 20px; }
   .utilLink { display: none; }
 }
 
@@ -423,10 +437,11 @@
   .mobileMenu { display: flex; }
   .mobileSearch { display: block; }
   .inner { padding: 0 20px; height: 68px; }
-  .logoMark { width: 40px; height: 40px; }
-  .logoMark img { width: 89px; height: 89px; top: -10px; }
+  .logoMark { width: 44px; height: 44px; }
+  .logoMark img { width: 44px; height: 44px; }
   .logoName { font-size: 1rem; }
   .logoTag { font-size: 0.54rem; }
+  .logoNameImg { width: 138px; height: 19px; }
 }
 
 @media (max-width: 420px) {

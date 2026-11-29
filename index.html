@@ -2,11 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- The tab icon is the real logo. Every file here is cut from
+         public/logo.png by scripts/make-brand-assets.mjs — the monogram on
+         black, at the sizes browsers actually ask for. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#D4AF37" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#0b0b0b" />
     <meta name="format-detection" content="telephone=no" />
 
     <!-- SEO:START -->
@@ -15,7 +21,7 @@
          Open Graph/Twitter tags and JSON-LD, and fills #root with the page's real content.
          The site-wide schema (Organization, Store, WebSite) is generated there too — see
          src/lib/seo.js — so it no longer lives in this file. -->
-    <title data-rh="true">Subwikha's Hub | Customized &amp; Handmade Gifts in Coimbatore</title>
+    <title data-rh="true">Subwikha Hub | Where Memories Become Gifts</title>
     <meta data-rh="true" name="description" content="Discover beautiful handmade and customized gifts in Coimbatore at Subwikha's Hub. Explore chocolate bouquets, resin art, personalized photo frames, keychains and unique gifts for birthdays, anniversaries and special occasions." />
     <link data-rh="true" rel="canonical" href="https://subwikha.campuscreatives.in/" />
     <!-- SEO:END -->
@@ -78,6 +84,34 @@
         });
         // …or, for a visitor who only reads, twelve seconds in.
         window.addEventListener('load', function () { setTimeout(loadGA, 12000); });
+      })();
+    </script>
+
+    <!-- Microsoft Clarity — session recordings and heatmaps, so we can see how
+         people actually use the shop and fix the pages that get in their way.
+
+         Like the analytics tag above, it is NOT loaded on first paint: Clarity's
+         script is around 50 KB, and this site is built to load fast on a phone.
+         It is fetched on the visitor's first interaction (a tap, a keypress, a
+         scroll) or twelve seconds after the page has loaded, whichever comes
+         first. Clarity's own snippet is used unchanged once it is triggered. -->
+    <script>
+      (function () {
+        var projectId = 'zl8e9qkrae';
+        var loaded = false;
+        function loadClarity() {
+          if (loaded) return;
+          loaded = true;
+          (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+          })(window, document, "clarity", "script", projectId);
+        }
+        ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+          window.addEventListener(evt, loadClarity, { once: true, passive: true });
+        });
+        window.addEventListener('load', function () { setTimeout(loadClarity, 12000); });
       })();
     </script>
   </head>
