@@ -11,13 +11,16 @@
 // can never disagree about who the admin is.
 import admin from 'firebase-admin';
 import { getAdminApp } from './firebaseAdmin.js';
+import { ADMIN_ACCOUNT_EMAIL, ADMIN_ACCOUNT_UID } from '../adminIdentity.js';
 
 /**
- * Mirrors the `isAdmin()` email in firestore.rules. Keep the two in step.
- * This is the admin's SIGN-IN identity — it is not the address order
- * notifications are sent to (that one is configurable in the email settings).
+ * The admin's SIGN-IN identity — it is not the address order notifications are
+ * sent to (that one is configurable in the email settings).
+ *
+ * Mirrors the `isAdmin()` check in firestore.rules and storage.rules. Keep the
+ * three in step — the shared values live in src/lib/adminIdentity.js.
  */
-export const ADMIN_ACCOUNT_EMAIL = 'dreamcraftersevents@gmail.com';
+export { ADMIN_ACCOUNT_EMAIL, ADMIN_ACCOUNT_UID };
 
 /**
  * Makes sure the Firebase Admin app exists.
@@ -48,7 +51,9 @@ export async function requireAdmin(req) {
 
   try {
     const decoded = await admin.auth().verifyIdToken(token);
-    if (decoded.email !== ADMIN_ACCOUNT_EMAIL) return null;
+    // Either the account's email or its user id identifies the admin. The
+    // email can be changed on the account; the UID cannot.
+    if (decoded.email !== ADMIN_ACCOUNT_EMAIL && decoded.uid !== ADMIN_ACCOUNT_UID) return null;
     return decoded;
   } catch (err) {
     console.error('Admin token verification failed:', err.message);

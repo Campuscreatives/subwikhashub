@@ -6,8 +6,13 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
+    // The admin account, matched by its email OR its user id (UID) — the same
+    // check as firestore.rules. The values are mirrored from
+    // src/lib/adminIdentity.js, because a rule cannot import JavaScript.
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'dreamcraftersevents@gmail.com';
+      return request.auth != null
+        && (request.auth.token.email == 'dreamcraftersevents@gmail.com'
+            || request.auth.uid == 'rEJHReTBKEaXKatiee0J09ZDffK2');
     }
 
     // Product photos — public read (storefront images), admin-only upload/replace.

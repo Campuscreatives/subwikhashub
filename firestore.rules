@@ -14,16 +14,23 @@ rules_version = '2';
 // directly. See api/create-order.js for the full explanation of why this replaced
 // direct client writes.
 //
-// isAdmin() is a single hardcoded email rather than "any authenticated user" because
+// isAdmin() is a single hardcoded account rather than "any authenticated user" because
 // this project has no public sign-up flow in the app UI, but Firebase's public client
 // config would still let anyone call createUserWithEmailAndPassword() from a browser
 // console if we didn't pin this down — see src/pages/Admin/AdminLogin.jsx.
+//
+// The account is matched by EITHER its email or its user id (UID). An email can be
+// changed on the account; the UID cannot, so accepting both means a renamed account
+// still gets in and nothing else does. The same two values live in
+// src/lib/adminIdentity.js (the rules cannot import JavaScript, so they are mirrored
+// by hand — change one, change all three).
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'dreamcraftersevents@gmail.com';
+        && (request.auth.token.email == 'dreamcraftersevents@gmail.com'
+            || request.auth.uid == 'rEJHReTBKEaXKatiee0J09ZDffK2');
     }
 
     // Orders contain full customer PII (name, phone, email, address, gift messages,
