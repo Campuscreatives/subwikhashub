@@ -38,6 +38,8 @@ const Wishlist = lazy(() => import('./pages/Wishlist/Wishlist'));
 const Feedback = lazy(() => import('./pages/Feedback/Feedback'));
 const Reviews = lazy(() => import('./pages/Reviews/Reviews'));
 const LocalLanding = lazy(() => import('./pages/LocalLanding/LocalLanding'));
+const Categories = lazy(() => import('./pages/Categories/Categories'));
+const HowToOrder = lazy(() => import('./pages/HowToOrder/HowToOrder'));
 // The custom cursor and the welcome popup are decoration, not content: they are
 // loaded after the page has painted, so neither is in the critical path.
 const Cursor = lazy(() => import('./components/Cursor/Cursor'));
@@ -115,6 +117,8 @@ function AnimatedRoutes() {
         <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/shop" element={<Shop />} />
+            <Route path="/categories" element={<Categories />} />
+            <Route path="/how-to-order" element={<HowToOrder />} />
             <Route path="/hamper" element={<HamperBuilder />} />
             <Route path="/gift-finder" element={<GiftFinder />} />
             <Route path="/product/:slug" element={<ProductDetail />} />
@@ -175,15 +179,20 @@ function AppContent() {
     <>
       <ScrollToTop />
       <ReferralCapture />
-      <Suspense fallback={null}><Cursor /></Suspense>
-      <AnnouncementBar />
-      <Navbar />
-      <Cart />
-      <AnimatedRoutes />
-      <Footer />
-      <FloatingInstagram />
-      <ChatWidget />
-      <Suspense fallback={null}><WelcomePopup /></Suspense>
+      {/* The customer-facing shop is warm and light; the admin panel keeps the
+          original dark theme. The .storefront scope in index.css carries the
+          new palette and re-points the old token names at it. */}
+      <div className="storefront">
+        <Suspense fallback={null}><Cursor /></Suspense>
+        <AnnouncementBar />
+        <Navbar />
+        <Cart />
+        <AnimatedRoutes />
+        <Footer />
+        <FloatingInstagram />
+        <ChatWidget />
+        <Suspense fallback={null}><WelcomePopup /></Suspense>
+      </div>
     </>
   );
 }

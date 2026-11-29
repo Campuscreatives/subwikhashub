@@ -1,0 +1,256 @@
+.page {
+  background: var(--page);
+  color: var(--ink);
+  /* The header is fixed and transparent, so the black hero has to start at
+     the very top of the page for the header to sit on it. */
+  padding-top: 0;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+.hero {
+  background: var(--brand-black);
+  padding: 150px 24px 88px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 760px;
+  height: 420px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.13) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.eyebrow {
+  position: relative;
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
+  font-weight: 700;
+}
+
+.heroTitle {
+  position: relative;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  color: var(--brand-white);
+  margin: 18px 0 20px;
+  text-wrap: balance;
+}
+
+.heroText {
+  position: relative;
+  max-width: 620px;
+  margin: 0 auto;
+  font-size: 1.02rem;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.heroBtns {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 34px;
+}
+
+/* ── The steps ───────────────────────────────────────────────────────────── */
+.steps {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 84px 24px 20px;
+}
+
+.step {
+  display: flex;
+  gap: 26px;
+  padding: 34px 0;
+  border-bottom: 1px solid var(--line);
+}
+.step:last-child { border-bottom: none; }
+
+.stepNum {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  color: var(--gold-ink);
+  line-height: 1;
+  flex-shrink: 0;
+  width: 54px;
+}
+
+.stepText { flex: 1; }
+
+.stepTitle {
+  font-size: 1.42rem;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.stepBody {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  line-height: 1.75;
+  max-width: 640px;
+}
+
+.stepLink {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--gold-ink);
+  letter-spacing: 0.04em;
+}
+.stepLink:hover { text-decoration: underline; }
+
+/* ── Panels ──────────────────────────────────────────────────────────────── */
+.panel,
+.qa {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 80px 24px;
+}
+
+.panelAlt {
+  max-width: none;
+  background: var(--brand-white);
+  padding-left: max(24px, calc((100vw - var(--max-width)) / 2));
+  padding-right: max(24px, calc((100vw - var(--max-width)) / 2));
+}
+
+.panelHead {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.panelTitle {
+  font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+  color: var(--ink);
+  margin: 14px 0 18px;
+}
+
+.needGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.needCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 28px 26px 30px;
+}
+
+.needTitle {
+  font-size: 1.08rem;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.needBody {
+  font-size: 0.87rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.panelFoot {
+  text-align: center;
+  margin-top: 30px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.panelFoot a { color: var(--gold-ink); font-weight: 700; }
+.panelFoot a:hover { text-decoration: underline; }
+
+/* ── Delivery table ──────────────────────────────────────────────────────── */
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  min-width: 520px;
+}
+
+.table th, .table td {
+  text-align: left;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.table thead th {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+  font-weight: 700;
+}
+
+.table tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.table tbody td { color: var(--ink-soft); }
+.table tbody tr:last-child th,
+.table tbody tr:last-child td { border-bottom: none; }
+
+/* ── Questions ───────────────────────────────────────────────────────────── */
+.qaList {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.qaItem {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 26px 28px;
+}
+
+.qaQ {
+  font-size: 1.06rem;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.qaA {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.qaFoot {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .hero { padding: 124px 20px 64px; }
+  .steps { padding: 60px 20px 12px; }
+  .step { flex-direction: column; gap: 10px; }
+  .stepNum { width: auto; font-size: 1.4rem; }
+  .panel, .qa { padding: 60px 20px; }
+  .panelAlt { padding-left: 20px; padding-right: 20px; }
+  .needGrid { grid-template-columns: 1fr; }
+}

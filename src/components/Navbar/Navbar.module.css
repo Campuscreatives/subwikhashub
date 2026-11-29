@@ -1,63 +1,122 @@
+/* The header is black with gold. Over the hero it is transparent so the
+   photograph runs to the top of the page; once the visitor scrolls it settles
+   into a solid black bar with a gold hairline underneath. */
 .nav {
   position: fixed;
   top: 36px; /* below announcement bar */
   left: 0;
   right: 0;
   z-index: 1000;
-  transition: background 0.3s ease, box-shadow 0.3s ease;
+  transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
   background: transparent;
+  border-bottom: 1px solid transparent;
 }
 
 .nav.scrolled {
-  background: rgba(10, 10, 10, 0.97);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-bottom: 1px solid rgba(201, 168, 76, 0.12);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+  background: rgba(11, 11, 11, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom-color: rgba(212, 175, 55, 0.22);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
 }
 
 .inner {
-  max-width: 1400px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 32px;
-  height: 72px;
+  height: 76px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
 
-/* Logo */
-.logo { display: flex; align-items: center; flex-shrink: 0; }
-
-.logoImg {
-  height: 62px;
-  width: auto;
-  object-fit: contain;
-  transition: filter 0.3s ease, transform 0.3s ease;
-}
-.logoImg:hover {
-  filter: drop-shadow(0 0 10px rgba(201, 168, 76, 0.5));
-  transform: scale(1.02);
+/* ── Logo ────────────────────────────────────────────────────────────────
+   The brand mark is a gold monogram on black, which is exactly the palette.
+   The image is square with the wordmark printed under the monogram, so the
+   geometry below crops to the monogram (the top 56% of the image) and lets
+   the name beside it do the naming. */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
-/* Desktop Links */
+.logoMark {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(212, 175, 55, 0.28);
+  flex-shrink: 0;
+}
+
+.logoMark img {
+  position: absolute;
+  width: 98px;
+  height: 98px;
+  left: 50%;
+  top: -11px;
+  transform: translateX(-50%);
+}
+
+.logoText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.logoName {
+  font-family: var(--font-serif);
+  font-size: 1.14rem;
+  color: var(--on-dark);
+  letter-spacing: 0.015em;
+}
+
+.logoTag {
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
+  font-weight: 600;
+}
+
+/* ── Desktop links ─────────────────────────────────────────────────────── */
 .links {
   display: flex;
   list-style: none;
-  gap: 32px;
+  gap: 24px;
   align-items: center;
 }
 
-.link {
+/* A utility link (Track Order) sits with the icons rather than in the main
+   list — it is something a returning customer wants, not something a first
+   visitor browses for. */
+.utilLink {
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(232, 224, 208, 0.75);
+  color: var(--on-dark-muted);
+  white-space: nowrap;
+  padding-right: 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  transition: color 0.2s ease;
+}
+.utilLink:hover, .utilLink.active { color: var(--gold); }
+
+.link {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--on-dark-muted);
   transition: color 0.2s ease;
   position: relative;
-  padding-bottom: 4px;
+  padding-bottom: 5px;
+  white-space: nowrap;
 }
 .link::after {
   content: '';
@@ -71,23 +130,23 @@
 }
 .link:hover, .link.active { color: var(--gold); }
 .link:hover::after, .link.active::after { width: 100%; }
+.link.active { font-weight: 700; }
 
 .linkHighlight {
   color: var(--gold) !important;
-  border: 1px solid rgba(201, 168, 76, 0.35);
-  border-radius: 20px;
-  padding: 5px 14px !important;
-  background: rgba(201, 168, 76, 0.07);
-  font-size: 0.66rem;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: var(--radius-pill);
+  padding: 6px 15px !important;
+  font-size: 0.68rem;
   transition: background 0.2s, border-color 0.2s;
 }
 .linkHighlight:hover {
-  background: rgba(201, 168, 76, 0.15);
+  background: rgba(212, 175, 55, 0.1);
   border-color: var(--gold);
 }
 .linkHighlight::after { display: none; }
 
-/* Actions */
+/* ── Actions ───────────────────────────────────────────────────────────── */
 .actions {
   display: flex;
   align-items: center;
@@ -111,36 +170,33 @@
   transition: max-width 0.35s ease, opacity 0.25s ease;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
 }
 
 .searchOpen .searchForm {
-  max-width: 220px;
+  max-width: 240px;
   opacity: 1;
-  border-color: rgba(201, 168, 76, 0.3);
+  border-color: rgba(212, 175, 55, 0.35);
 }
 
 .searchInput {
   background: transparent;
   border: none;
-  color: var(--white);
+  color: var(--on-dark);
   font-family: var(--font-sans);
-  font-size: 0.82rem;
-  padding: 8px 12px;
+  font-size: 0.84rem;
+  padding: 9px 14px;
   outline: none;
-  width: 200px;
+  width: 210px;
 }
-.searchInput::placeholder { color: rgba(255,255,255,0.3); }
-/* Visible only for keyboard focus (not mouse clicks) — the wrapping .searchWrap
-   already has its own border, so this shows as a ring around the input itself. */
+.searchInput::placeholder { color: var(--on-dark-faint); }
 .searchInput:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 .searchSubmit {
-  padding: 8px 10px;
+  padding: 9px 12px;
   color: var(--gold);
   cursor: pointer;
   background: none;
@@ -151,23 +207,23 @@
 }
 
 .searchToggle {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(232, 224, 208, 0.75);
+  color: var(--on-dark-muted);
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 8px;
-  transition: all 0.2s;
+  border-radius: var(--radius-pill);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
   flex-shrink: 0;
 }
 .searchToggle:hover {
   color: var(--gold);
-  border-color: rgba(201, 168, 76, 0.2);
-  background: rgba(201, 168, 76, 0.06);
+  border-color: rgba(212, 175, 55, 0.28);
+  background: rgba(212, 175, 55, 0.07);
 }
 
 /* Shared icon nav button (wishlist, etc.) */
@@ -176,18 +232,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  color: rgba(232, 224, 208, 0.75);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  color: var(--on-dark-muted);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-pill);
   background: transparent;
-  transition: all 0.2s;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
 .iconNavBtn:hover {
-  color: #ef4444;
-  border-color: rgba(239,68,68,0.25);
-  background: rgba(239,68,68,0.06);
+  color: var(--gold);
+  border-color: rgba(212, 175, 55, 0.4);
+  background: rgba(212, 175, 55, 0.07);
 }
 
 /* Cart */
@@ -196,36 +252,36 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  color: rgba(232, 224, 208, 0.85);
+  width: 42px;
+  height: 42px;
+  color: var(--on-dark-muted);
   cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-pill);
   background: transparent;
 }
 .cartBtn:hover {
   color: var(--gold);
-  border-color: rgba(201, 168, 76, 0.3);
-  background: rgba(201, 168, 76, 0.07);
+  border-color: rgba(212, 175, 55, 0.4);
+  background: rgba(212, 175, 55, 0.07);
 }
 
 .badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 18px;
-  height: 18px;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
   background: var(--gold);
-  color: var(--black);
-  font-size: 0.6rem;
+  color: #0b0b0b;
+  font-size: 0.62rem;
   font-weight: 700;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
+  padding: 0 5px;
   animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -239,24 +295,24 @@
   display: none;
   flex-direction: column;
   gap: 5px;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 4px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-pill);
+  background: transparent;
   transition: border-color 0.2s;
 }
-.burger:hover { border-color: rgba(201, 168, 76, 0.2); }
+.burger:hover { border-color: rgba(212, 175, 55, 0.4); }
 
 .burger span {
   display: block;
   width: 18px;
   height: 1.5px;
-  background: var(--white);
+  background: var(--on-dark);
   transition: all 0.3s ease;
   transform-origin: center;
 }
@@ -264,38 +320,39 @@
 .burger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
 .burger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
-/* Mobile Search */
+/* ── Mobile search ─────────────────────────────────────────────────────── */
 .mobileSearch {
-  background: rgba(15, 15, 15, 0.98);
-  border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+  background: var(--brand-black);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
   overflow: hidden;
   max-height: 0;
   transition: max-height 0.3s ease;
   display: none;
 }
-.mobileSearchVisible { max-height: 60px; }
+.mobileSearchVisible { max-height: 64px; }
 
 .mobileSearchForm {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 20px;
-  color: var(--text-secondary);
+  padding: 12px 20px;
+  color: var(--on-dark-muted);
 }
 
 .mobileSearchInput {
   flex: 1;
   background: transparent;
   border: none;
-  color: var(--white);
+  color: var(--on-dark);
   font-family: var(--font-sans);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   outline: none;
 }
-.mobileSearchInput::placeholder { color: rgba(255,255,255,0.3); }
+.mobileSearchInput::placeholder { color: var(--on-dark-faint); }
 
 .mobileSearchBtn {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
+  font-weight: 700;
   color: var(--gold);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -304,61 +361,74 @@
   cursor: pointer;
 }
 
-/* Mobile Menu */
+/* ── Mobile menu ───────────────────────────────────────────────────────── */
 .mobileMenu {
   display: none;
   flex-direction: column;
-  background: rgba(13, 13, 13, 0.99);
-  backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(201, 168, 76, 0.1);
+  background: var(--brand-black);
+  border-top: 1px solid rgba(212, 175, 55, 0.16);
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.4s ease;
 }
-.mobileMenu.mobileOpen { max-height: 420px; }
+.mobileMenu.mobileOpen { max-height: 760px; }
 
 .mobileLink {
   padding: 15px 24px;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(232, 224, 208, 0.7);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  transition: all 0.2s;
+  color: var(--on-dark-muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: color 0.2s, padding-left 0.2s, background 0.2s;
 }
 .mobileLink:hover, .mobileLink.active {
   color: var(--gold);
-  background: rgba(201, 168, 76, 0.05);
-  padding-left: 32px;
+  background: rgba(212, 175, 55, 0.06);
+  padding-left: 30px;
 }
-.mobileLinkHighlight {
-  color: var(--gold) !important;
-  font-weight: 700;
-}
+.mobileLinkHighlight { color: var(--gold) !important; }
 
 .mobileDivider {
   height: 1px;
-  background: rgba(201, 168, 76, 0.1);
-  margin: 4px 0;
+  background: rgba(212, 175, 55, 0.18);
+  margin: 6px 0;
 }
 
 .mobileUsp {
   display: flex;
-  justify-content: space-around;
-  padding: 12px 24px;
-  font-size: 0.62rem;
-  color: rgba(201, 168, 76, 0.6);
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 14px 24px 20px;
+  font-size: 0.68rem;
+  color: var(--brand-gold-soft);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
-@media (max-width: 900px) {
+/* Eight links plus the logo plus three icons is a full row. On a narrower
+   desktop the row tightens up rather than dropping anything — the utility
+   link goes, because Track Order is in the mobile menu too. */
+@media (max-width: 1240px) {
+  .links { gap: 16px; }
+  .link { font-size: 0.7rem; letter-spacing: 0.08em; }
+  .logoName { font-size: 1.04rem; }
+  .utilLink { display: none; }
+}
+
+@media (max-width: 980px) {
   .links { display: none; }
   .searchWrap { display: none; }
   .burger { display: flex; }
   .mobileMenu { display: flex; }
   .mobileSearch { display: block; }
-  .inner { padding: 0 20px; height: 64px; }
-  .logoImg { height: 54px; }
+  .inner { padding: 0 20px; height: 68px; }
+  .logoMark { width: 40px; height: 40px; }
+  .logoMark img { width: 89px; height: 89px; top: -10px; }
+  .logoName { font-size: 1rem; }
+  .logoTag { font-size: 0.54rem; }
+}
+
+@media (max-width: 420px) {
+  .logoTag { display: none; }
 }

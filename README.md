@@ -65,7 +65,7 @@ Already in the code:
 | Change | Where | Why |
 |---|---|---|
 | Every route is code-split (`React.lazy`) | `src/App.jsx` | a visitor to `/shop` never downloads the checkout, admin or game bundles |
-| three.js loads only when the 3D section is near the viewport, and the render loop **stops** when it is scrolled past or the tab is hidden | `src/components/Scroll3DShowcase/` | a permanent 60fps WebGL loop was the most expensive thing on Home and Shop |
+| **three.js has been removed entirely.** The scroll-pinned gift reveal is now pure CSS: one scroll listener writes one custom property (`--p`) and the compositor does the rest | `src/components/CraftShowcase/` | Three.js was 182 KB gzipped, held a WebGL context and ran a 60 fps loop, to draw an abstract box that looked nothing like the photographs of the gifts for sale — and it was built in pink, which is not the brand |
 | The custom cursor does not run at all without a mouse, and stops when the pointer is idle | `src/components/Cursor/` | it was running a rAF loop on every page, phones included |
 | The splash screen opens as soon as the page is ready (700ms minimum) instead of blocking for a fixed 2.6s | `src/components/Loader/` | the site was waiting on a timer, not on the network |
 | Webfonts use `display=swap` and load asynchronously | `index.html` | without `swap` the text is invisible until the font arrives (LCP + CLS) |

@@ -59,23 +59,43 @@ export default function Navbar() {
     }
   };
 
+  // The main navigation, in the order a first-time visitor needs them. The
+  // old header had seven items and every one of them led somewhere people
+  // actually went, so all of them are still here — the new pages have been
+  // slotted in rather than swapped for old ones.
   const navLinks = [
     { to: '/', label: 'Home' },
     { to: '/shop', label: 'Shop' },
-    { to: '/about', label: 'Our Story' },
+    { to: '/categories', label: 'Categories' },
+    { to: '/how-to-order', label: 'How to Order' },
+    { to: '/about', label: 'About Us' },
     { to: '/contact', label: 'Contact' },
-    { to: '/track-order', label: 'Track Order' },
-    { to: '/hamper', label: '🎁 Build a Hamper' },
+    { to: '/hamper', label: 'Build a Hamper' },
     { to: '/game', label: '✦ Play & Win', highlight: true },
+  ];
+
+  // Secondary destinations, shown in the mobile menu under a divider.
+  const extraLinks = [
+    { to: '/gift-finder', label: 'Gift Finder' },
+    { to: '/track-order', label: 'Track Order' },
+    { to: '/reviews', label: 'Customer Reviews' },
+    { to: '/blog', label: 'Gift Guides' },
   ];
 
   return (
     <header>
     <nav aria-label="Main" className={`${styles.nav} ${scrolled ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
-        {/* Logo */}
+        {/* Logo — the monogram tile plus the name, so the mark stays legible
+            at every size instead of shrinking into a smudge. */}
         <Link to="/" className={styles.logo}>
-          <img src="/logo-sm.webp" alt="Subwikha's Hub" className={styles.logoImg} />
+          <span className={styles.logoMark}>
+            <img src="/logo-sm.webp" alt="" />
+          </span>
+          <span className={styles.logoText}>
+            <span className={styles.logoName}>Subwikha&apos;s Hub</span>
+            <span className={styles.logoTag}>Where Memories Become Gifts</span>
+          </span>
         </Link>
 
         {/* Desktop Links */}
@@ -97,6 +117,10 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className={styles.actions}>
+          {/* Track an order — a utility, so it sits with the icons rather
+              than in the main list. */}
+          <NavLink to="/track-order" className={styles.utilLink}>Track Order</NavLink>
+
           {/* Search */}
           <div className={`${styles.searchWrap} ${searchOpen ? styles.searchOpen : ''}`}>
             <form onSubmit={handleSearch} className={styles.searchForm}>
@@ -174,6 +198,18 @@ export default function Navbar() {
               `${styles.mobileLink} ${highlight ? styles.mobileLinkHighlight : ''} ${isActive ? styles.active : ''}`
             }
             end={to === '/'}
+          >
+            {label}
+          </NavLink>
+        ))}
+        <div className={styles.mobileDivider} />
+        {extraLinks.map(({ to, label, highlight }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `${styles.mobileLink} ${highlight ? styles.mobileLinkHighlight : ''} ${isActive ? styles.active : ''}`
+            }
           >
             {label}
           </NavLink>

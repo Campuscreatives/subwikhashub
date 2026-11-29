@@ -4,68 +4,129 @@
   padding: 0;
 }
 
+/* ───────────────────────────────────────────────────────────────────────────
+   THE BRAND
+
+   Subwikha's Hub is a luxury gifting boutique: black and gold.
+
+     Primary Black   #0B0B0B      Secondary Black  #171717
+     Royal Gold      #D4AF37      Soft Gold        #E6C76A
+     Warm Ivory      #F7F4EC      Pure White       #FFFFFF
+     Body Text       #333333
+
+   The identity is split deliberately. The chrome and the moments that sell
+   the work — the header, the footer, the hero, the premium panels — are
+   black with gold. The areas where people browse and read — the shop grid,
+   the product pages, the guides, the forms — are warm ivory and white, so
+   the photography is the brightest thing on screen.
+
+   How the tokens are arranged:
+
+   1. The ORIGINAL names (--black, --white, --gold …) are kept, and their
+      meaning is unchanged: --black is a black surface, --white is white, --gold
+      is the accent. Almost every stylesheet in the project already speaks
+      this language, so the parts that are meant to be dark keep working.
+   2. The .storefront scope re-points those same names at the official
+      palette, so the whole shop moves to the exact brand blacks and golds in
+      one place.
+   3. The NEW names (--page, --card, --ink, --on-dark) are for the surfaces
+      that changed meaning: ivory content areas with dark text, and white
+      text on the black ones.
+   ─────────────────────────────────────────────────────────────────────────── */
 :root {
-  /* Tells the browser this page is dark-themed so native chrome — <select> dropdown
-     lists, scrollbars, date/time pickers — renders dark instead of falling back to
-     the OS default light popup (the bug behind the white select-list flash). */
-  color-scheme: dark;
-  --black: #0a0a0a;
-  --black-soft: #111111;
-  --black-card: #161616;
-  --black-border: #222222;
-  --gold: #c9a84c;
-  --gold-light: #e0c56a;
-  --gold-dark: #a07830;
-  --gold-muted: rgba(201, 168, 76, 0.12);
+  /* The brand palette — the same values everywhere. */
+  --brand-black: #0b0b0b;
+  --brand-black-soft: #171717;
+  --brand-gold: #d4af37;
+  --brand-gold-soft: #e6c76a;
+  --brand-ivory: #f7f4ec;
+  --brand-white: #ffffff;
+  --brand-ink: #333333;
+
+  /* The original dark theme's names. The admin panel is an internal back
+     office that was never part of the customer-facing redesign and still
+     reads these. */
+  --black: #0b0b0b;
+  --black-soft: #171717;
+  --black-card: #171717;
+  --black-border: #262626;
+  --gold: #d4af37;
+  --gold-light: #e6c76a;
+  --gold-dark: #a8862a;
+  --gold-muted: rgba(212, 175, 55, 0.12);
   --white: #ffffff;
   --white-muted: #e8e0d0;
   --text-secondary: #9a9a9a;
+
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'Nunito', system-ui, sans-serif;
   --radius: 4px;
   --radius-lg: 12px;
   --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  --shadow-gold: 0 0 30px rgba(201, 168, 76, 0.15);
-  --shadow-card: 0 8px 32px rgba(0,0,0,0.5);
+  --shadow-gold: 0 0 30px rgba(212, 175, 55, 0.15);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* The customer-facing shop. */
+.storefront {
+  color-scheme: light;
+
+  /* The original names, now carrying the official palette. --black stays a
+     black surface, --white stays white, --gold is the royal gold.
+
+     The meanings are deliberately UNCHANGED from the old theme, so a page
+     that has not been converted yet keeps looking exactly as it did. The
+     pages that have been converted use the new names below (--page, --ink,
+     --card) instead. That is what makes this a staged migration with no
+     half-broken pages in between. */
+  --black: var(--brand-black);
+  --black-soft: var(--brand-black-soft);
+  --black-card: var(--brand-black-soft);
+  --black-border: rgba(212, 175, 55, 0.18);
+  --gold: var(--brand-gold);
+  --gold-light: var(--brand-gold-soft);
+  --gold-dark: #a8862a;
+  --gold-muted: rgba(212, 175, 55, 0.10);
+  --white: var(--brand-white);
+  --white-muted: #e8e0d0;
+  --text-secondary: #9a9a9a;
+
+  /* The new surfaces. */
+  --page: var(--brand-ivory);            /* the page behind the content */
+  --page-alt: #fffdf8;                   /* a slightly warmer band */
+  --card: var(--brand-white);             /* product cards and panels */
+  --card-quiet: #fbf8f1;                 /* a quieter card */
+  --ink: var(--brand-ink);                /* body text on light */
+  --ink-soft: #6b6459;                   /* secondary text on light */
+  --ink-faint: #8d857a;                  /* captions and icons on light */
+  --line: rgba(11, 11, 11, 0.10);        /* hairline on light */
+  --line-strong: rgba(11, 11, 11, 0.16);
+  --line-gold: rgba(212, 175, 55, 0.38); /* a gold hairline */
+  --on-dark: var(--brand-white);         /* text on a black surface */
+  --on-dark-muted: rgba(255, 255, 255, 0.72);
+  --on-dark-faint: rgba(255, 255, 255, 0.45);
+
+  /* Royal gold is 2.1:1 on white — decorative, never small text. This deeper
+     gold is what small gold text on a light surface uses (4.9:1, AA). */
+  --gold-ink: #8a6e1f;
+
+  --shadow-soft: 0 2px 14px rgba(11, 11, 11, 0.06);
+  --shadow-lift: 0 14px 40px rgba(11, 11, 11, 0.10);
+  --shadow-dark: 0 18px 50px rgba(0, 0, 0, 0.45);
+
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --max-width: 1240px;
+
+  /* No background and no colour here on purpose. The pages that have been
+     converted to the light theme set their own (--page / --ink); the pages
+     that have not yet keep the dark ground they have always had. The
+     migration moves a page at a time, and the site is never half-converted. */
+  min-height: 100vh;
 }
 
 html {
   scroll-behavior: auto;
-}
-
-/* color-scheme alone doesn't reliably darken the <option> popup list in every
-   Chromium render path — set the option colors explicitly as a belt-and-suspenders
-   fix for the same white-dropdown bug color-scheme targets above. */
-select option {
-  background-color: var(--black-card);
-  color: var(--white);
-}
-
-/* Plain (non-module) class so lib/flyToCart.js can toggle it from outside React
-   without needing a CSS-module hash. Bumped on the navbar cart icon when the
-   "fly to cart" animation lands. */
-@keyframes cartBump {
-  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(201, 168, 76, 0); }
-  25% { transform: scale(1.45); box-shadow: 0 0 0 10px rgba(201, 168, 76, 0.35); }
-  55% { transform: scale(0.9); box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.15); }
-  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(201, 168, 76, 0); }
-}
-.cart-bump {
-  animation: cartBump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-  border-radius: 8px;
-}
-
-/* Grain texture overlay for premium feel */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 99990;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px;
 }
 
 body {
@@ -78,15 +139,54 @@ body {
   overflow-x: hidden;
 }
 
+/* Native chrome (select lists, scrollbars, date pickers) follows the theme. */
+select option {
+  background-color: var(--black-card);
+  color: var(--white);
+}
+
+.storefront select option {
+  background-color: var(--brand-white);
+  color: var(--brand-ink);
+}
+
+/* Plain (non-module) class so lib/flyToCart.js can toggle it from outside React
+   without needing a CSS-module hash. Bumped on the navbar cart icon when the
+   "fly to cart" animation lands. */
+@keyframes cartBump {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+  25% { transform: scale(1.45); box-shadow: 0 0 0 10px rgba(212, 175, 55, 0.35); }
+  55% { transform: scale(0.9); box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.15); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+}
+.cart-bump {
+  animation: cartBump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border-radius: 10px;
+}
+
+/* A whisper of grain over the page, so the black never looks like flat
+   plastic. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99990;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px;
+}
+
 /* Custom Scrollbar */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: var(--black); }
-::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: var(--gold-light); }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.55); }
 
 ::selection {
   background: var(--gold);
-  color: var(--black);
+  color: #0b0b0b;
 }
 
 h1, h2, h3, h4, h5 {
@@ -94,6 +194,7 @@ h1, h2, h3, h4, h5 {
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0.01em;
+  color: inherit;
 }
 
 a { text-decoration: none; color: inherit; }
@@ -103,31 +204,36 @@ img { max-width: 100%; display: block; }
 .gold { color: var(--gold); }
 .serif { font-family: var(--font-serif); }
 
+/* ── Buttons ───────────────────────────────────────────────────────────────
+   The primary is a solid gold fill with black on it (9.1:1 — very
+   comfortable). The secondary is a hairline gold outline that fills on
+   hover. Both are the same size and radius so a row of them lines up.
+   The class names are the old ones, kept so no page has to change. */
 .btn-gold {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-light) 100%);
-  background-size: 200% 100%;
-  background-position: 0% center;
-  color: var(--black);
+  background: var(--gold);
+  color: #0b0b0b;
   font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding: 14px 32px;
-  border: none;
+  padding: 15px 34px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: background-position 0.4s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
-
 .btn-gold:hover {
-  background-position: 100% center;
+  background: var(--gold-light);
+  border-color: var(--gold-light);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(201,168,76,0.4);
+  box-shadow: 0 10px 26px rgba(212, 175, 55, 0.28);
 }
+.btn-gold:active { transform: translateY(0); }
 
 .btn-outline {
   display: inline-flex;
@@ -135,33 +241,54 @@ img { max-width: 100%; display: block; }
   justify-content: center;
   gap: 8px;
   background: transparent;
-  color: var(--gold);
+  /* Royal gold is 2.1:1 on ivory, so on a light surface the outline button
+     uses the deeper gold (#8A6E1F, 4.9:1) for both its text and its
+     border. The bright gold is for black surfaces — see .on-dark below. */
+  color: var(--gold-ink);
   font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding: 13px 31px;
-  border: 1px solid var(--gold);
+  padding: 14px 33px;
+  border: 1px solid var(--gold-ink);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   transition: var(--transition);
 }
-
 .btn-outline:hover {
   background: var(--gold-muted);
+  color: var(--gold-ink);
   transform: translateY(-2px);
+}
+
+/* On a black surface the bright gold is the right one — it is 9.1:1. */
+.on-dark .btn-outline {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.on-dark .btn-outline:hover {
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold-light);
+}
+.on-dark .section-label { color: var(--gold); }
+
+.btn-gold:focus-visible,
+.btn-outline:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
 }
 
 .section-label {
   font-size: 0.68rem;
-  letter-spacing: 0.35em;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--gold);
-  font-weight: 500;
+  color: var(--gold-ink);
+  font-weight: 700;
 }
 
 .divider {
-  width: 60px;
+  width: 56px;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
   margin: 0 auto;
@@ -169,7 +296,7 @@ img { max-width: 100%; display: block; }
 
 .page-container {
   min-height: 100vh;
-  padding-top: 116px; /* 36px announcement bar + 72px navbar + 8px gap */
+  padding-top: 112px; /* 36px announcement bar + 76px navbar */
 }
 
 @keyframes rotate {
@@ -178,7 +305,7 @@ img { max-width: 100%; display: block; }
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(30px); }
+  from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -188,8 +315,8 @@ img { max-width: 100%; display: block; }
 }
 
 @keyframes pulse-gold {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.4); }
-  50% { box-shadow: 0 0 0 12px rgba(201, 168, 76, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(212, 175, 55, 0); }
 }
 
 @keyframes float {
@@ -204,7 +331,7 @@ img { max-width: 100%; display: block; }
 
 @keyframes borderGlow {
   0%, 100% { border-color: var(--gold-dark); }
-  50% { border-color: var(--gold-light); }
+  50% { border-color: var(--gold); }
 }
 
 /* ── The route change animation ────────────────────────────────────────────

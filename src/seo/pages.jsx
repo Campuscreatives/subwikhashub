@@ -125,6 +125,58 @@ function HomeBody() {
   );
 }
 
+function CategoriesBody() {
+  return (
+    <>
+      <Breadcrumbs items={[HOME_CRUMB, { name: 'Categories', path: '/categories' }]} />
+      <h1>Gift Categories: Birthday, Anniversary, Personalized &amp; Handmade Gifts</h1>
+      <AnswerBox>{`Every way into ${SITE.name}: birthday gifts, anniversary gifts, gifts for her and for him, photo gifts, personalized gifts, handmade resin art, keychains and night lights. Everything is made to order in ${SITE.city} and delivered across ${SITE.countryName}.`}</AnswerBox>
+      <h2>By occasion</h2>
+      <ul>
+        {giftPages.map(g => (
+          <li key={g.slug}><a href={`/gifts/${g.slug}`}>{g.name}</a> — {g.metaDescription}</li>
+        ))}
+      </ul>
+      <h2>By gift type</h2>
+      <ul>
+        {categoryPages.map(c => (
+          <li key={c.slug}><a href={`/category/${c.slug}`}>{c.name}</a> — {c.metaDescription}</li>
+        ))}
+      </ul>
+      <p><a href="/shop">See every gift</a> · <a href="/gift-finder">Not sure? Take the gift finder</a> · <a href="/how-to-order">How to order</a></p>
+    </>
+  );
+}
+
+function HowToOrderBody() {
+  return (
+    <>
+      <Breadcrumbs items={[HOME_CRUMB, { name: 'How to Order', path: '/how-to-order' }]} />
+      <h1>How to Order a Custom Gift from {SITE.name}</h1>
+      <AnswerBox>{`Ordering a custom gift from ${SITE.name} takes five steps: choose your gift, pay securely on the website by UPI, card, net banking or wallet, send us your photo or message on Instagram, we make it by hand in ${SITE.city} (3–7 business days depending on the piece), and it is couriered to you across ${SITE.countryName} in about ${SITE.transitTime}.`}</AnswerBox>
+      <h2>1. Choose your gift</h2>
+      <p>Browse the shop, pick a category, or let the gift finder choose for you. Every listing shows what is included, how long it takes to make and what it arrives in.</p>
+      <h2>2. Pay securely on the website</h2>
+      <p>Pay by UPI, card, net banking or any wallet through Razorpay. The order is confirmed the moment the payment goes through. Cash on delivery is not available.</p>
+      <h2>3. Share your customization</h2>
+      <p>For anything personalized — a photo, a name, a date, a message — send it to us on {SITE.instagramHandle}. We send a draft of the design back and only start making it once you have said yes.</p>
+      <h2>4. We make it by hand</h2>
+      <p>Your gift is made to order in our {SITE.city} studio. Most pieces take 3–5 business days; photo pieces take 5–7 because the photograph has to be printed and the resin has to cure.</p>
+      <h2>5. Wrapped, and on its way</h2>
+      <p>Wrapped in premium paper with a ribbon and a handwritten card, then couriered. Delivery across India takes about {SITE.transitTime} after dispatch, and you can follow your order from the Track Order page.</p>
+      <h2>What delivery costs</h2>
+      <ul>
+        <li>Main {SITE.city} areas: {rupee(SITE.deliveryChargeFrom)} (free collection from the studio).</li>
+        <li>Outer {SITE.city}: {rupee(SITE.deliveryChargeOuter)}.</li>
+        <li>Elsewhere in {SITE.region}: {rupee(SITE.deliveryChargeState)}.</li>
+        <li>Elsewhere in {SITE.countryName}: {rupee(SITE.deliveryChargeIndia)}.</li>
+      </ul>
+      <p>The charge is worked out from your PIN code at checkout, before you pay. <a href="/shipping">Read the shipping policy</a>.</p>
+      <p><a href="/shop">Browse the shop</a> · <a href="/faq">All questions</a> · <a href="/contact">Talk to us</a></p>
+    </>
+  );
+}
+
 function ShopBody() {
   const s = listStats(liveProducts);
   return (
@@ -470,6 +522,8 @@ export function buildRoutes() {
 
   add('/', staticHeads.home(), <HomeBody />, ['src/data/products.js', 'src/pages/Home/Home.jsx', 'src/data/site.js'], { changefreq: 'weekly', priority: 1.0 });
   add('/shop', staticHeads.shop(), <ShopBody />, ['src/data/products.js', 'src/pages/Shop/Shop.jsx'], { changefreq: 'weekly', priority: 0.9 });
+  add('/categories', staticHeads.categories(), <CategoriesBody />, ['src/data/seoContent.js', 'src/pages/Categories/Categories.jsx'], { changefreq: 'weekly', priority: 0.8 });
+  add('/how-to-order', staticHeads.howToOrder(), <HowToOrderBody />, ['src/data/site.js', 'src/pages/HowToOrder/HowToOrder.jsx'], { priority: 0.8 });
   categoryPages.forEach((c) => add(`/category/${c.slug}`, categoryHead(c, productsForPage(c)), <CategoryBody c={c} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
   giftPages.forEach((g) => add(`/gifts/${g.slug}`, giftHead(g, productsForPage(g)), <GiftBody g={g} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
   products.forEach((p) => add(`/product/${p.slug}`, productHead(p), <ProductBody p={p} />, ['src/data/products.js'], {

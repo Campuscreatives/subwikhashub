@@ -179,6 +179,39 @@ export const categoryPages = [
       { q: 'Do pipe cleaner flowers wilt?', a: 'No. They are made entirely from pipe cleaners, so they stay fresh-looking, need no watering and last as a keepsake.' },
     ],
   },
+  {
+    // Every gift we make can be personalised, so this page is the honest home
+    // for the "personalized gifts" search intent: the pieces that take a
+    // name, a photo, a message or a date.
+    slug: 'personalized',
+    name: 'Personalized Gifts',
+    h1: 'Personalized Gifts Online — Made to Order in Coimbatore',
+    metaTitle: "Personalized Gifts Online India | Subwikha's Hub",
+    metaDescription:
+      'Personalized gifts made to order in Coimbatore: photo frames, resin keepsakes and chocolate bouquets with your name, photo or message. Delivered across India.',
+    match: (p) => p.customizable,
+    answer: (s) =>
+      `Every gift at ${SITE.name} can be personalized with a name, a photo, a message or a date. Personalized gifts start at ${rupee(s.min)} and go up to ${rupee(s.max)}, are made to order in ${SITE.city} in ${s.days} business days, and are delivered across ${SITE.countryName}. Send us your photo and your words on Instagram after you order, and we will confirm the design before we begin.`,
+    details: [
+      { h: 'What can be personalized', items: [
+        'Photo frames (₹179–₹499): your photograph printed and designed — a Polaroid collage, a couple cutout, a birthday calendar, a quote and a Spotify code.',
+        'Resin keepsakes (₹149–₹259): your photo cast in clear resin as a keychain, or poured over a coaster and engraved with a date.',
+        'Chocolate bouquets (₹299–₹699): your message written on a card and tucked inside the wrapping.',
+        'Keychains (₹99–₹149): a letter, a heart or a photograph of your choice.',
+      ] },
+      { h: 'How personalization works', items: [
+        'Order and pay on the website.',
+        'Send us your photo, names, dates and message on Instagram — it is the fastest way for us to see exactly what you want.',
+        'We reply with a draft of the design and only start making it once you have said yes.',
+        'Your gift is made by hand, wrapped and dispatched.',
+      ] },
+    ],
+    faqs: [
+      { q: 'How do I send my photo for a personalized gift?', a: 'After you order, send the photo, names and message on Instagram. We confirm the design with you before we begin, so you can change anything at that point.' },
+      { q: 'How long does a personalized gift take?', a: 'Personalized photo pieces take 5–7 business days to make, plus 3–4 days of courier delivery, because the photograph has to be printed and, for resin, has to cure.' },
+      { q: 'Can I get a preview before it is made?', a: 'Yes — we send a draft of the design on Instagram before making anything, and we only start once you have approved it.' },
+    ],
+  },
 ];
 
 // ─────────────────── Occasion, recipient and budget pages ───────────────────

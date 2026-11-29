@@ -39,6 +39,7 @@ export default function Footer() {
             <li><Link to="/contact">Contact Us</Link></li>
             <li><Link to="/faq">FAQ</Link></li>
             <li><Link to="/gift-finder">Gift Finder Quiz</Link></li>
+            <li><Link to="/game">Play &amp; Win</Link></li>
             <li><Link to="/track-order">Track Order</Link></li>
             <li><Link to="/feedback">Share Your Feedback</Link></li>
             <li><Link to="/reviews">Customer Reviews</Link></li>

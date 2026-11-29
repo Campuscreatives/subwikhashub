@@ -1,0 +1,250 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   The craft interlude.
+
+   Everything here is driven by ONE custom property — `--p`, the scroll
+   progress from 0 to 1, written by a single passive scroll listener. The
+   browser composites the rest: no canvas, no WebGL context, no 60 fps
+   JavaScript loop, no dependency to download.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.wrap {
+  /* The scroll progress, 0 → 1. Set by the component; 0 is the fallback for
+     before the first scroll and for anyone whose browser blocks scripts. */
+  --p: 0;
+
+  position: relative;
+  height: 220vh;
+  background: var(--brand-black);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 46%, rgba(212, 175, 55, 0.07) 0%, transparent 62%),
+    var(--brand-black);
+}
+
+.stage {
+  position: relative;
+  width: min(480px, 82vw);
+  height: min(480px, 82vw);
+  /* A perspective, so the box turning and the lid hinging read as depth
+     rather than as a flat squashed shape. */
+  perspective: 900px;
+}
+
+/* ── The gift box ───────────────────────────────────────────────────────── */
+.box {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--p) * 16deg)) rotateX(calc(var(--p) * -4deg));
+  will-change: transform;
+}
+
+.boxBase {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 56%;
+  height: 40%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(155deg, #201d18 0%, #100f0d 60%, #0b0b0b 100%);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 10px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* The lid hinges on its back edge and swings open as the section scrolls. */
+.boxLid {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 60%;
+  height: 15%;
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -100%) rotateX(calc(var(--p) * -76deg));
+  background: linear-gradient(155deg, #26221c 0%, #14120f 60%, #0b0b0b 100%);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 10px 10px 4px 4px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  will-change: transform;
+}
+
+.lidRibbon {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #e6c76a 0%, #c9a84c 55%, #a8862a 100%);
+  opacity: 0.92;
+}
+
+.ribbonV {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 9%;
+  height: 40%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(180deg, #e6c76a 0%, #c9a84c 60%, #a8862a 100%);
+  opacity: 0.92;
+}
+
+.ribbonH {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 56%;
+  height: 7%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(90deg, #e6c76a 0%, #c9a84c 60%, #a8862a 100%);
+  opacity: 0.92;
+}
+
+/* The bow sits on the lid, so it swings open with it. */
+.bow {
+  position: absolute;
+  left: 50%;
+  top: -6%;
+  width: 30%;
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
+}
+
+.bowLoop {
+  position: absolute;
+  top: 0;
+  width: 52%;
+  height: 100%;
+  border: 2px solid #d4af37;
+  border-radius: 50% 50% 40% 40%;
+  background: linear-gradient(160deg, rgba(230, 199, 106, 0.28), rgba(168, 134, 42, 0.16));
+}
+.bowLoop:first-child { left: 0; transform: rotate(-16deg); }
+.bowLoop:nth-child(2) { right: 0; transform: rotate(16deg); }
+
+.bowKnot {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 22%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0dda0 0%, #c9a84c 60%, #a8862a 100%);
+}
+
+/* ── The glow and the reveal ────────────────────────────────────────────── */
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 130%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(calc(0.55 + var(--p) * 0.55));
+  background: radial-gradient(circle, rgba(230, 199, 106, 0.34) 0%, rgba(212, 175, 55, 0.1) 42%, transparent 68%);
+  opacity: calc(var(--p) * 1.35);
+  pointer-events: none;
+}
+
+.reveal {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%) scale(calc(0.88 + var(--p) * 0.14));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 0 24px;
+  opacity: clamp(0, calc((var(--p) - 0.46) * 2.8), 1);
+  pointer-events: none;
+}
+
+.revealImg {
+  width: min(300px, 66vw);
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+}
+
+.revealName {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--brand-gold);
+}
+
+.revealText {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.3rem, 4vw, 2.1rem);
+  color: var(--brand-gold-soft);
+}
+
+/* ── The words over it ──────────────────────────────────────────────────── */
+.overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12%;
+  z-index: 2;
+  text-align: center;
+  padding: 0 24px;
+  /* Fades in as the section arrives and out again as the gift appears. */
+  opacity: min(calc(var(--p) * 9), calc((1 - var(--p)) * 7));
+}
+
+.label {
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
+  font-weight: 700;
+}
+
+.title {
+  font-size: clamp(1.8rem, 4.6vw, 3rem);
+  color: var(--brand-white);
+  margin: 14px 0 12px;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
+}
+
+.sub {
+  font-size: 0.98rem;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  /* A shorter scroll on a phone — the story still lands, with less thumb
+     work and less battery spent on a decoration. */
+  .wrap { height: 175vh; }
+  .stage { width: min(360px, 78vw); height: min(360px, 78vw); }
+  .overlay { bottom: 10%; }
+}
+
+/* A visitor who has asked for less movement gets the gift, already open —
+   no scroll-driven animation at all, and no 200vh band to scroll through. */
+@media (prefers-reduced-motion: reduce) {
+  .wrap { height: auto; }
+  .pin { position: static; height: auto; min-height: 78vh; padding: 90px 0 70px; }
+  .overlay { opacity: 1; }
+  .box { transform: rotateY(8deg); }
+  .boxLid { transform: translate(-50%, -100%) rotateX(-46deg); }
+  .glow { opacity: 0.85; }
+  .reveal { opacity: 1; }
+}

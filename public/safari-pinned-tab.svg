@@ -1,0 +1,7 @@
+<!-- Safari pinned tab: Safari tints this mask itself, so the artwork is
+     solid black and the browser paints it in the tab's accent colour. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <path d="M43 20.5C39.5 15.8 27 15 23.6 21.2c-3 5.5 2.4 9.4 9.2 11 6.8 1.6 11 3.9 9.7 8.6-1.6 5.8-13.6 8-21.1 2.9"
+        fill="none" stroke="#000" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45.5" cy="45" r="2.6" fill="#000"/>
+</svg>

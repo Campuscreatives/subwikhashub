@@ -1,23 +1,78 @@
-﻿import { useEffect, useRef, useState } from 'react';
-import { srcFor, srcsetFor } from '../../lib/imageSrcset';
+﻿import { useEffect, useRef } from 'react';
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../../components/Seo/Seo';
 import { staticHeads } from '../../lib/seo';
-import { SUMMARY, SITE, liveProducts, priceText } from '../../data/site';
-import { ExploreLinks } from '../../seo/content';
+import { PRICE_MIN, rupee, SITE } from '../../data/site';
 import { products, testimonials } from '../../data/products';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import UgcGallery from '../../components/UgcGallery/UgcGallery';
-import InstagramFeed from '../../components/InstagramFeed/InstagramFeed';
 import HeroShowcase from '../../components/HeroShowcase/HeroShowcase';
-import Scroll3DShowcase from '../../components/Scroll3DShowcase/Scroll3DShowcase';
+import CraftShowcase from '../../components/CraftShowcase/CraftShowcase';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
+import { srcFor, srcsetFor } from '../../lib/imageSrcset';
 import styles from './Home.module.css';
 
 // The real customer reviews are fetched from the server, so this chunk is
 // loaded separately and never delays the homepage's first paint.
 const ReviewsSection = lazy(() => import('../../components/Reviews/ReviewsSection'));
+
+/**
+ * The eight ways in.
+ *
+ * Every card is a real landing page that already exists and is already
+ * indexed — a visitor who taps one lands on a page written for that exact
+ * search, not on a filter of the shop.
+ */
+const CATEGORY_CARDS = [
+  { to: '/gifts/birthday', label: 'Birthday Gifts', img: '/images/bouquet-1.webp', note: 'Bouquets, frames and keepsakes' },
+  { to: '/gifts/anniversary', label: 'Anniversary Gifts', img: '/images/frame-1.webp', note: 'For the two of you' },
+  { to: '/gifts/for-her', label: 'Gifts for Her', img: '/images/cute-panda-7-1.webp', note: 'Pretty things, made by hand' },
+  { to: '/gifts/for-him', label: 'Gifts for Him', img: '/images/evil-eye-1.webp', note: 'Useful, and personal' },
+  { to: '/category/photo-frames', label: 'Photo Gifts', img: '/images/frame-3.webp', note: 'Your photographs, framed' },
+  { to: '/category/personalized', label: 'Personalized Gifts', img: '/images/4x4frame.webp', note: 'With a name, photo or message' },
+  { to: '/shop', label: 'Handmade Gifts', img: '/images/resin-1.webp', note: 'Everything we make is handmade' },
+  { to: '/hamper', label: 'Surprise Gifts', img: '/images/pipe-bouquet-1.webp', note: 'A hamper they will not expect' },
+];
+
+/** The four promises the shop actually keeps. */
+const TRUST_POINTS = [
+  {
+    title: 'Made with Love',
+    body: 'Every gift is made by hand in our Coimbatore studio — poured, pressed, printed or wrapped by us, never bought in and repackaged.',
+  },
+  {
+    title: 'Personalized for You',
+    body: 'Your photo, your name, your message. We send you a draft of the design first, and we only start once you have said yes.',
+  },
+  {
+    title: 'Delivery Across India',
+    body: 'Made to order, then couriered to every corner of India. Delivery charges are worked out from your PIN code before you pay.',
+  },
+  {
+    title: 'Thoughtful Packaging',
+    body: 'Wrapped in premium paper with a ribbon and a handwritten card, so the moment they open the box is part of the gift.',
+  },
+];
+
+/** Three steps, in the order they actually happen. */
+const HOW_IT_WORKS = [
+  {
+    n: '01',
+    title: 'Choose Your Gift',
+    body: 'Browse the shop or let the gift finder do it for you. Every piece is priced plainly, and you can see exactly what is included.',
+  },
+  {
+    n: '02',
+    title: 'Share Your Customization',
+    body: 'Send us your photo, names, dates and message on Instagram. We reply with a draft of the design for you to approve.',
+  },
+  {
+    n: '03',
+    title: 'Receive Your Special Gift',
+    body: `We make it by hand, wrap it beautifully and courier it to you. Across India, delivery takes about ${SITE.transitTime} after dispatch.`,
+  },
+];
 
 function RevealSection({ children, className = '', delay = 0 }) {
   const [ref, visible] = useScrollReveal();
@@ -34,335 +89,232 @@ function RevealSection({ children, className = '', delay = 0 }) {
 
 export default function Home() {
   const heroBgRef = useRef(null);
-  const [activeTestimonial, setActiveTestimonial] = useState(0);
-  const [lightboxImg, setLightboxImg] = useState(null);
-  // Thirty twinkling sparkles is a lot of tiny animating layers to keep alive
-  // on a phone. Small screens get a lighter sky; it reads the same.
-  const [sparkles] = useState(() =>
-    Array.from({ length: typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches ? 12 : 30 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 3 + 1.5,
-      delay: Math.random() * 6,
-      duration: Math.random() * 4 + 3,
-    }))
-  );
 
   useEffect(() => {
     const onScroll = () => {
       if (heroBgRef.current) {
-        heroBgRef.current.style.transform = `translateY(${window.scrollY * 0.35}px)`;
+        heroBgRef.current.style.transform = `translateY(${window.scrollY * 0.28}px)`;
       }
     };
-
-    window.addEventListener('scroll', onScroll);
-
-    const interval = setInterval(() => {
-      setActiveTestimonial(v => (v + 1) % testimonials.length);
-    }, 5000);
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      clearInterval(interval);
-    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const featured = products.slice(0, 4);
+  // The best sellers are the real catalogue's highest-rated pieces that are
+  // actually in stock — never a hand-picked list that could go out of date.
+  const bestSellers = products
+    .filter(p => p.inStock !== false)
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0))
+    .slice(0, 6);
 
   return (
     <div className={styles.home}>
       <Seo head={staticHeads.home()} />
 
-      {/* ── HERO ── */}
-      <section className={styles.hero}>
+      {/* ── 1. HERO ────────────────────────────────────────────────────── */}
+      <section className={`${styles.hero} on-dark`}>
         <div ref={heroBgRef} className={styles.heroBg} />
         <HeroShowcase />
-        <div className={styles.heroBgOverlay} />
-
-        {/* Sparkles */}
-        {sparkles.map(s => (
-          <span key={s.id} className={styles.sparkle} style={{
-            left: `${s.x}%`, top: `${s.y}%`,
-            width: s.size, height: s.size,
-            animationDelay: `${s.delay}s`,
-            animationDuration: `${s.duration}s`,
-          }} />
-        ))}
-
-        {/* Floating Rings */}
-        <div className={styles.ring1} />
-        <div className={styles.ring2} />
-        <div className={styles.ring3} />
+        <div className={styles.heroOverlay} />
 
         <div className={styles.heroContent}>
-            <span className={styles.heroLabel}>✦ {SITE.tagline} ✦</span>
-
-          <h1 className={styles.heroTitle}>
-            <span className={styles.heroLine1}>Customized &amp; Handmade Gifts, Chocolate Bouquets &amp; Resin Art</span>
-            <em className={styles.heroLine2}>in Coimbatore</em>
-          </h1>
-
-          <p className={styles.heroSub}>{SUMMARY}</p>
-
+          <span className={styles.heroLabel}>✦ {SITE.tagline} ✦</span>
+          <h1 className={styles.heroTitle}>Make Every Moment Unforgettable</h1>
+          <p className={styles.heroSub}>Thoughtfully personalized gifts, made with love.</p>
           <div className={styles.heroBtns}>
-            <Link to="/shop" className={`btn-gold ${styles.heroBtn}`}>
-              Explore Gifts
-            </Link>
-            <Link to="/about" className={`btn-outline ${styles.heroBtn}`}>
-              Our Story
-            </Link>
+            <Link to="/shop" className="btn-gold">Explore Gifts</Link>
+            <Link to="/gift-finder" className="btn-outline">Customize Your Gift</Link>
           </div>
-
-          <div className={styles.heroStats}>
-            {[
-              { num: '50+', label: 'Happy Orders' },
-              { num: '100%', label: 'Handcrafted' },
-              { num: '2024', label: 'Est.' },
-            ].map(({ num, label }, i) => (
-              <div key={i} className={styles.statGroup}>
-                <div className={styles.stat}>
-                  <span className={styles.statNum}>{num}</span>
-                  <span className={styles.statLabel}>{label}</span>
-                </div>
-                {i < 2 && <div className={styles.statDivider} />}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.scrollHint}>
-          <div className={styles.scrollMouse}>
-            <div className={styles.scrollDot} />
-          </div>
-          <span>Scroll</span>
+          <p className={styles.heroNote}>
+            From {rupee(PRICE_MIN)} · Free shipping above ₹500 · Delivered across India
+          </p>
         </div>
       </section>
 
-      {/* ── 3D SCROLL SHOWCASE ── */}
-      <Scroll3DShowcase products={products} />
-
-      {/* ── GOLD MARQUEE ── */}
-      <div className={styles.marqueeWrap}>
+      {/* ── A quiet brand strip between the hero and the content ───────── */}
+      <div className={styles.marqueeWrap} aria-hidden="true">
         <div className={styles.marquee}>
           {Array.from({ length: 6 }).map((_, i) => (
             <span key={i}>
-              Chocolate Bouquets &nbsp;✦&nbsp; Resin Art &nbsp;✦&nbsp;
-              Personalized Gifts &nbsp;✦&nbsp; Memory Boxes &nbsp;✦&nbsp;
-              Handmade Keepsakes &nbsp;✦&nbsp; Custom Designs &nbsp;✦&nbsp;
+              Handmade in Coimbatore &nbsp;✦&nbsp; Personalized for you &nbsp;✦&nbsp;
+              Wrapped with care &nbsp;✦&nbsp; Delivered across India &nbsp;✦&nbsp;
             </span>
           ))}
         </div>
       </div>
 
-      {/* ── CATEGORIES ── */}
+      {/* ── 2. SHOP BY CATEGORY ─────────────────────────────────────────── */}
       <section className={styles.section}>
         <RevealSection>
           <div className={styles.sectionHead}>
-            <span className="section-label">Gift by Occasion</span>
-            <h2 className={styles.sectionTitle}>Find the Perfect Gift</h2>
+            <span className="section-label">Shop by Category</span>
+            <h2 className={styles.sectionTitle}>Find the gift that fits</h2>
             <div className="divider" />
           </div>
         </RevealSection>
 
         <div className={styles.catGrid}>
-          {[
-            { label: 'Bouquets', emoji: '💐', img: '/images/bouquet-1.webp', cat: 'bouquets', to: '/category/bouquets' },
-            { label: 'Photo Frames', emoji: '🖼️', img: '/images/frame-1.webp', cat: 'frames', to: '/category/photo-frames' },
-            { label: 'Night Lights', emoji: '🌙', img: '/images/lamp-4.webp', cat: 'lighting', to: '/category/night-lights' },
-            { label: 'Keychains', emoji: '✨', img: '/images/resin-photo-1.webp', cat: 'keychains', to: '/category/keychains' },
-          ].map(({ label, emoji, img, to }, i) => (
-            <RevealSection key={label} delay={i * 80}>
+          {CATEGORY_CARDS.map(({ to, label, img, note }, i) => (
+            <RevealSection key={label} delay={i * 60}>
               <Link to={to} className={styles.catCard}>
-                <img
-                  src={srcFor(img)}
-                  srcSet={srcsetFor(img)}
-                  sizes="(max-width: 768px) 90vw, 300px"
-                  alt={`${label} — handmade gifts from ${SITE.city}`}
-                  width="600"
-                  height="600"
-                  loading="lazy"
-                  fetchPriority="low"
-                  decoding="async"
-                  className={styles.catImg}
-                />
-                <div className={styles.catOverlay} />
-                <div className={styles.catLabel}>
-                  <span className={styles.catEmoji}>{emoji}</span>
-                  <span className={styles.catName}>{label}</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                  </svg>
+                <div className={styles.catImgWrap}>
+                  <img
+                    src={srcFor(img)}
+                    srcSet={srcsetFor(img)}
+                    sizes="(max-width: 720px) 46vw, (max-width: 1024px) 30vw, 280px"
+                    alt={`${label} — handmade gifts from ${SITE.city}`}
+                    width="600"
+                    height="600"
+                    loading="lazy"
+                    fetchPriority="low"
+                    decoding="async"
+                    className={styles.catImg}
+                  />
+                </div>
+                <div className={styles.catBody}>
+                  <h3 className={styles.catLabel}>{label}</h3>
+                  <p className={styles.catNote}>{note}</p>
                 </div>
               </Link>
             </RevealSection>
           ))}
         </div>
+
+        <div className={styles.sectionFoot}>
+          <Link to="/shop" className="btn-outline">View All Gifts</Link>
+        </div>
       </section>
 
-      {/* ── FEATURED PRODUCTS ── */}
-      <section className={styles.section}>
+      {/* ── 3. BEST SELLERS ────────────────────────────────────────────── */}
+      <section className={`${styles.section} ${styles.sectionAlt}`}>
         <RevealSection>
           <div className={styles.sectionHead}>
-            <span className="section-label">Hand-Picked for You</span>
-            <h2 className={styles.sectionTitle}>Featured Gifts</h2>
+            <span className="section-label">Best Sellers</span>
+            <h2 className={styles.sectionTitle}>The ones people come back for</h2>
             <div className="divider" />
           </div>
         </RevealSection>
 
         <div className={styles.productGrid}>
-          {featured.map((p, i) => (
-            <RevealSection key={p.slug} delay={i * 100}>
+          {bestSellers.map((p, i) => (
+            <RevealSection key={p.slug} delay={i * 70}>
               <ProductCard product={p} eager={i < 2} />
             </RevealSection>
           ))}
         </div>
 
-        <RevealSection>
-          <div style={{ textAlign: 'center', marginTop: 48 }}>
-            <Link to="/shop" className="btn-outline">View All Gifts</Link>
-          </div>
-        </RevealSection>
+        <div className={styles.sectionFoot}>
+          <Link to="/shop" className="btn-outline">View All Gifts</Link>
+        </div>
       </section>
 
-      {/* ── GIFT FINDER CTA ── */}
-      <RevealSection>
-        <section
-          style={{
-            margin: '0 24px 24px', padding: '48px 24px', textAlign: 'center', borderRadius: 12,
-            background: 'linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.02))',
-            border: '1px solid rgba(201,168,76,0.2)',
-          }}
-        >
-          <span style={{ fontSize: '1.8rem' }}>🎁</span>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.7rem', margin: '10px 0' }}>Not Sure What to Gift?</h2>
-          <p style={{ opacity: 0.75, maxWidth: 480, margin: '0 auto 20px' }}>
-            Answer 3 quick questions and we'll recommend the perfect handcrafted gift for the occasion and budget.
-          </p>
-          <Link to="/gift-finder" className="btn-gold">Take the Gift Finder Quiz →</Link>
-        </section>
-      </RevealSection>
+      {/* ── The craft interlude: the premium panel between the browsing
+             sections. It stays exactly where it was — it is the piece of the
+             site that shows the work being made. ───────────────────────── */}
+      <CraftShowcase products={products} />
 
-      {/* ── USP STRIP ── */}
-      <div className={styles.uspStrip}>
-        {[
-          { icon: '✦', title: 'Handmade with Love', desc: 'Every gift crafted by hand, with care in every detail' },
-          { icon: '◈', title: 'Fully Personalized', desc: 'Custom names, messages & designs just for you' },
-          { icon: '◇', title: 'Free Shipping ₹500+', desc: 'Free delivery on all orders above ₹500' },
-          { icon: '◆', title: 'Luxury Packaging', desc: 'Every order arrives beautifully wrapped' },
-        ].map(({ icon, title, desc }) => (
-          <div key={title} className={styles.usp}>
-            <span className={styles.uspIcon}>{icon}</span>
-            <div>
-              <h4 className={styles.uspTitle}>{title}</h4>
-              <p className={styles.uspDesc}>{desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* ── TESTIMONIALS ── */}
+      {/* ── 4. WHY CHOOSE US ────────────────────────────────────────────── */}
       <section className={styles.section}>
         <RevealSection>
           <div className={styles.sectionHead}>
-            <span className="section-label">Real Stories</span>
-            <h2 className={styles.sectionTitle}>What Our Gifters Say</h2>
+            <span className="section-label">Why Choose Us</span>
+            <h2 className={styles.sectionTitle}>Four things we never cut corners on</h2>
             <div className="divider" />
           </div>
         </RevealSection>
 
-        <div className={styles.testimonialWrap}>
-          {testimonials.map((t, i) => (
-            <div key={t.id} className={`${styles.testimonial} ${i === activeTestimonial ? styles.testimonialActive : ''}`}>
-              <div className={styles.quoteIcon}>"</div>
-              <p className={styles.testimonialText}>{t.text}</p>
-              <div className={styles.stars}>{'★'.repeat(t.rating)}</div>
-              <div className={styles.testimonialMeta}>
-                {t.photo && (
-                  <button
-                    type="button"
-                    className={styles.testimonialAvatarBtn}
-                    onClick={() => setLightboxImg(t.photo)}
-                    aria-label={`View ${t.name}'s review photo`}
-                  >
-                    <img
-                      src={t.photo}
-                      alt=""
-                      className={styles.testimonialAvatar}
-                    />
-                  </button>
-                )}
-                <div>
-                  <span className={styles.testimonialName}>{t.name}</span>
-                  <span className={styles.testimonialGift}>{t.gift}</span>
-                </div>
+        <div className={styles.trustGrid}>
+          {TRUST_POINTS.map((t, i) => (
+            <RevealSection key={t.title} delay={i * 70}>
+              <div className={styles.trustCard}>
+                <span className={styles.trustNum}>{String(i + 1).padStart(2, '0')}</span>
+                <h3 className={styles.trustTitle}>{t.title}</h3>
+                <p className={styles.trustBody}>{t.body}</p>
               </div>
-            </div>
+            </RevealSection>
           ))}
-          <div className={styles.testimonialDots}>
-            {testimonials.map((_, i) => (
-              <button
-                key={i}
-                className={`${styles.dot} ${i === activeTestimonial ? styles.dotActive : ''}`}
-                onClick={() => setActiveTestimonial(i)}
-                aria-label={`Show testimonial ${i + 1} of ${testimonials.length}`}
-                aria-current={i === activeTestimonial}
-              />
-            ))}
-          </div>
         </div>
       </section>
 
-      {/* ── REAL CUSTOMER REVIEWS ── */}
-      {/* These come from the server — only approved reviews ever reach this
-          page, and they are real orders, real people, real ratings. */}
-      <Suspense fallback={null}>
-        <ReviewsSection limit={6} />
-      </Suspense>
-
-      {/* Real <a href> links to every landing page and product — the sitewide hub crawlers
-          (and AI engines) follow from the homepage. Mirrors the prerendered static page. */}
-      <section className={`${styles.section} seo-page`}>
-        <div className="seo-frame">
-          <ExploreLinks LinkComp={Link} heading="Shop by category and occasion" />
-          <h2>All handmade gifts</h2>
-          <ul className="seo-linkrow">
-            {liveProducts.map(p => (
-              <li key={p.slug}><Link to={`/product/${p.slug}`}>{p.name} · {priceText(p)}</Link></li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <UgcGallery />
-      <InstagramFeed />
-
-      {/* ── CTA ── */}
-      <section className={styles.ctaSection}>
-        <div className={styles.ctaGlow} />
-        <div className={styles.ctaOrb1} />
-        <div className={styles.ctaOrb2} />
+      {/* ── 5. HOW IT WORKS ─────────────────────────────────────────────── */}
+      <section className={`${styles.section} ${styles.stepsBand} on-dark`}>
         <RevealSection>
-          <div className={styles.ctaContent}>
-            <img src="/logo-sm.webp" alt="Subwikha's Hub" className={styles.ctaLogo} />
-            <h2 className={styles.ctaTitle}>Ready to Create a Memory?</h2>
-            <p className={styles.ctaText}>Every gift tells a story. Let us help you tell yours: beautifully.</p>
-            <Link to="/shop" className="btn-gold">Shop Now</Link>
+          <div className={styles.sectionHead}>
+            <span className={styles.sectionLabelLight}>How It Works</span>
+            <h2 className={styles.sectionTitleLight}>Three steps, start to doorstep</h2>
+            <div className="divider" />
+          </div>
+        </RevealSection>
+
+        <div className={styles.stepsGrid}>
+          {HOW_IT_WORKS.map((s, i) => (
+            <RevealSection key={s.n} delay={i * 90}>
+              <div className={styles.step}>
+                <span className={styles.stepNum}>{s.n}</span>
+                <h3 className={styles.stepTitle}>{s.title}</h3>
+                <p className={styles.stepBody}>{s.body}</p>
+              </div>
+            </RevealSection>
+          ))}
+        </div>
+
+        <div className={styles.sectionFoot}>
+          <Link to="/how-to-order" className="btn-outline">See the full process</Link>
+        </div>
+      </section>
+
+      {/* ── 6. CUSTOMER REVIEWS ─────────────────────────────────────────── */}
+      <section className={styles.section}>
+        <RevealSection>
+          <div className={styles.sectionHead}>
+            <span className="section-label">Customer Reviews</span>
+            <h2 className={styles.sectionTitle}>In their words</h2>
+            <div className="divider" />
+          </div>
+        </RevealSection>
+
+        <div className={styles.reviewGrid}>
+          {testimonials.slice(0, 3).map((t, i) => (
+            <RevealSection key={t.id} delay={i * 80}>
+              <figure className={styles.reviewCard}>
+                <div className={styles.reviewStars}>{'★'.repeat(t.rating)}</div>
+                <blockquote className={styles.reviewText}>“{t.text}”</blockquote>
+                <figcaption className={styles.reviewWho}>
+                  <span className={styles.reviewName}>{t.name}</span>
+                  <span className={styles.reviewGift}>{t.gift}</span>
+                </figcaption>
+              </figure>
+            </RevealSection>
+          ))}
+        </div>
+
+        <div className={styles.sectionFoot}>
+          <Link to="/reviews" className="btn-outline">Read all reviews</Link>
+        </div>
+
+        {/* The verified reviews straight from the database — the same section
+            the product pages and /reviews use. */}
+        <Suspense fallback={null}>
+          <ReviewsSection limit={3} showLink={false} heading="Verified reviews" />
+        </Suspense>
+
+        {/* Photographs sent in by customers, when there are any. */}
+        <UgcGallery />
+      </section>
+
+      {/* ── 7. FINAL CTA ───────────────────────────────────────────────── */}
+      <section className={`${styles.finalCta} on-dark`}>
+        <RevealSection>
+          <div className={styles.finalInner}>
+            <span className={styles.sectionLabelLight}>One more thing</span>
+            <h2 className={styles.finalTitle}>Have Someone Special in Mind?</h2>
+            <p className={styles.finalText}>
+              Answer four quick questions and we will point you at the gift they will actually love.
+            </p>
+            <Link to="/gift-finder" className="btn-gold">Find the Perfect Gift</Link>
           </div>
         </RevealSection>
       </section>
-
-      {/* Lightbox */}
-      {lightboxImg && (
-        <div className={styles.lightboxOverlay} onClick={() => setLightboxImg(null)}>
-          <div className={styles.lightboxBox} onClick={e => e.stopPropagation()}>
-            <img src={lightboxImg} alt="Customer review" className={styles.lightboxImg} />
-            <button className={styles.lightboxClose} onClick={() => setLightboxImg(null)}>✕</button>
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }

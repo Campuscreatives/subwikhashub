@@ -1,7 +1,21 @@
-/* ── SCROLL REVEAL ── */
+/* ───────────────────────────────────────────────────────────────────────────
+   The homepage.
+
+   The identity is split deliberately: the hero, the steps band and the final
+   call to action are black with gold — the moments that sell the work. The
+   browsing sections are warm ivory and white, so the photographs are the
+   brightest thing on the page.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.home {
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* ── Scroll reveal ───────────────────────────────────────────────────────── */
 .reveal {
   opacity: 0;
-  transform: translateY(40px);
+  transform: translateY(28px);
   transition: opacity 0.7s ease, transform 0.7s ease;
   height: 100%;
 }
@@ -10,738 +24,453 @@
   transform: translateY(0);
 }
 
-/* ── HERO ── */
+/* ── 1. HERO ─────────────────────────────────────────────────────────────── */
 .hero {
-  min-height: 100vh;
   position: relative;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  background: var(--brand-black);
+  padding: 140px 24px 120px;
 }
 
 .heroBg {
   position: absolute;
-  inset: -20%;
+  inset: -14%;
   background:
-    radial-gradient(circle at 30% 20%, rgba(201,168,76,0.12) 0%, transparent 45%),
-    radial-gradient(circle at 75% 70%, rgba(201,168,76,0.08) 0%, transparent 50%),
-    linear-gradient(160deg, #0a0a0a 0%, #141210 45%, #0a0a0a 100%);
+    radial-gradient(circle at 28% 22%, rgba(212, 175, 55, 0.10) 0%, transparent 46%),
+    radial-gradient(circle at 76% 74%, rgba(212, 175, 55, 0.06) 0%, transparent 52%),
+    linear-gradient(165deg, #0b0b0b 0%, #141210 48%, #0b0b0b 100%);
   will-change: transform;
 }
 
-.heroBgOverlay {
+/* Keeps the words readable over the photograph without putting a heavy
+   filter on it (a filter on an animating element is re-rasterised every
+   frame). */
+.heroOverlay {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to bottom, rgba(10,10,10,0.68) 0%, rgba(10,10,10,0.45) 40%, rgba(10,10,10,0.82) 80%, #0a0a0a 100%),
-    linear-gradient(135deg, rgba(201,168,76,0.1) 0%, transparent 60%);
+    linear-gradient(180deg, rgba(11, 11, 11, 0.72) 0%, rgba(11, 11, 11, 0.42) 42%, rgba(11, 11, 11, 0.88) 100%),
+    linear-gradient(135deg, rgba(212, 175, 55, 0.06) 0%, transparent 60%);
   z-index: 1;
 }
 
-/* Floating rings */
-.ring1, .ring2, .ring3 {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(201,168,76,0.12);
-  pointer-events: none;
-  z-index: 1;
-  animation: ringPulse 6s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-.ring1 { width: 500px; height: 500px; animation-delay: 0s; }
-.ring2 { width: 750px; height: 750px; animation-delay: 1.5s; border-color: rgba(201,168,76,0.07); }
-.ring3 { width: 1000px; height: 1000px; animation-delay: 3s; border-color: rgba(201,168,76,0.04); }
-
-@keyframes ringPulse {
-  0%, 100% { transform: scale(1); opacity: 0.8; }
-  50%       { transform: scale(1.04); opacity: 0.4; }
-}
-
-/* Sparkles */
-.sparkle {
-  position: absolute;
-  background: var(--gold);
-  border-radius: 50%;
-  pointer-events: none;
-  animation: sparkleFade var(--dur, 4s) var(--delay, 0s) ease-in-out infinite;
-  will-change: transform, opacity;
-  opacity: 0;
-  z-index: 2;
-}
-@keyframes sparkleFade {
-  0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
-  50%       { opacity: 0.8; transform: scale(1) rotate(180deg); }
-}
-
-/* Hero Content */
 .heroContent {
   position: relative;
-  z-index: 3;
+  z-index: 2;
+  max-width: 760px;
   text-align: center;
-  padding: 136px 24px 80px; /* 36px bar + 72px nav + 28px breathing room */
-  max-width: 860px;
-  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
 }
-
-.heroLogoWrap {
-  position: relative;
-  margin-bottom: 24px;
-  animation: fadeUp 1s ease 0.1s both;
-}
-
-.heroLogo {
-  height: 110px;
-  width: auto;
-  position: relative;
-  animation: float 5s ease-in-out infinite;
-  will-change: transform;
-}
-/* The glow behind the logo is a painted gradient rather than a
-   `filter: drop-shadow()`, which would have to be re-rasterised on every
-   frame of the floating animation. */
-.heroLogoWrap::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 260px;
-  height: 260px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(201, 168, 76, 0.28) 0%, rgba(201, 168, 76, 0.10) 42%, transparent 70%);
-  pointer-events: none;
-}
-
 
 .heroLabel {
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--white);
-  margin-bottom: 20px;
-  animation: fadeUp 1s ease 0.2s both;
-  background: rgba(0,0,0,0.35);
-  border: 1px solid rgba(201,168,76,0.3);
-  border-radius: 30px;
-  padding: 7px 18px;
-  text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+  color: var(--brand-gold);
+  font-weight: 700;
+  margin-bottom: 26px;
+  animation: fadeUp 0.9s ease 0.15s both;
 }
 
 .heroTitle {
-  /* The H1 is now a literal, descriptive headline (what we sell + where) instead of the
-     short slogan, so it runs longer — scaled down from the old 6.5rem display size. */
-  font-size: clamp(2.1rem, 4.6vw, 4.4rem);
+  font-size: clamp(2.3rem, 6.2vw, 4.6rem);
   font-weight: 600;
-  line-height: 1.12;
-  text-wrap: balance; /* avoids a one-word last line ("Art") now that the headline is longer */
-  margin-bottom: 24px;
-  animation: fadeUp 1s ease 0.3s both;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-shadow: 0 4px 24px rgba(0,0,0,0.6);
-}
-
-.heroLine1 {
-  color: var(--white);
-  display: block;
-}
-
-.heroLine2 {
-  font-style: italic;
-  font-weight: 500;
-  background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: textShimmer 4s linear infinite;
-  display: block;
-}
-
-@keyframes textShimmer {
-  0%   { background-position: 0% center; }
-  100% { background-position: 200% center; }
+  line-height: 1.08;
+  letter-spacing: 0.005em;
+  color: var(--brand-white);
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.55);
+  animation: fadeUp 0.9s ease 0.25s both;
+  text-wrap: balance;
 }
 
 .heroSub {
-  font-size: 1rem;
-  color: rgba(255,255,255,0.9);
-  font-weight: 400;
-  line-height: 1.8;
-  max-width: 640px;
-  margin-bottom: 36px;
-  animation: fadeUp 1s ease 0.4s both;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+  margin-top: 22px;
+  font-size: clamp(0.98rem, 2.2vw, 1.2rem);
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 520px;
+  animation: fadeUp 0.9s ease 0.35s both;
 }
 
 .heroBtns {
   display: flex;
   gap: 14px;
-  justify-content: center;
+  margin-top: 38px;
   flex-wrap: wrap;
-  margin-bottom: 56px;
-  animation: fadeUp 1s ease 0.5s both;
-}
-
-.heroBtn { min-width: 160px; }
-
-.heroStats {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  animation: fadeUp 1s ease 0.6s both;
-  margin-bottom: 60px;
-}
-
-.statGroup {
-  display: flex;
-  align-items: center;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 0 32px;
-}
-
-.statNum {
-  font-family: var(--font-serif);
-  font-size: 1.7rem;
-  color: var(--gold);
-  line-height: 1;
-  text-align: center;
-}
-
-.statLabel {
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.45);
-  text-align: center;
-}
-
-.statDivider {
-  width: 1px;
-  height: 36px;
-  background: rgba(201,168,76,0.25);
-  flex-shrink: 0;
-}
-
-/* Scroll hint */
-.scrollHint {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255,255,255,0.3);
-  font-size: 0.58rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  animation: float 2.5s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.scrollMouse {
-  width: 22px;
-  height: 34px;
-  border: 1px solid rgba(201,168,76,0.4);
-  border-radius: 11px;
-  display: flex;
   justify-content: center;
-  padding-top: 6px;
+  animation: fadeUp 0.9s ease 0.45s both;
 }
 
-.scrollDot {
-  width: 3px;
-  height: 6px;
-  background: var(--gold);
-  border-radius: 2px;
-  animation: scrollBounce 2s ease-in-out infinite;
+.heroNote {
+  margin-top: 26px;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.5);
+  max-width: 460px;
+  animation: fadeUp 0.9s ease 0.55s both;
 }
 
-@keyframes scrollBounce {
-  0%, 100% { transform: translateY(0); opacity: 1; }
-  60%       { transform: translateY(10px); opacity: 0.2; }
-}
-
-/* ── MARQUEE ── */
+/* ── The brand strip ─────────────────────────────────────────────────────── */
 .marqueeWrap {
-  /* The ticker is a single strip far below the fold — the browser does not
-     need to lay it out before the hero has painted. */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 44px;
-
   overflow: hidden;
-  background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
-  padding: 13px 0;
+  background: var(--brand-black);
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+  padding: 14px 0;
 }
 
 .marquee {
   display: flex;
   white-space: nowrap;
-  animation: marquee 35s linear infinite;
+  animation: marquee 38s linear infinite;
   will-change: transform;
-  color: var(--black);
-  font-size: 0.7rem;
+  color: var(--brand-gold-soft);
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
 @keyframes marquee {
   from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+  to { transform: translateX(-50%); }
 }
 
-/* ── SECTIONS ── */
+/* ── Sections ────────────────────────────────────────────────────────────── */
 .section {
-  /* Every section below the hero is skipped by the layout engine until it is
-     close to the viewport. The page gets its first paint (and the LCP) much
-     sooner, and nothing below the fold is visible anyway. `auto` means the
-     browser remembers the real height once it has been rendered, so scrolling
-     never jumps. */
-
-  max-width: 1400px;
+  max-width: var(--max-width);
   margin: 0 auto;
-  padding: 100px 40px;
+  padding: 96px 24px;
+}
+
+.sectionAlt {
+  max-width: none;
+  background: var(--brand-white);
+  padding-left: max(24px, calc((100vw - var(--max-width)) / 2));
+  padding-right: max(24px, calc((100vw - var(--max-width)) / 2));
 }
 
 .sectionHead {
   text-align: center;
-  margin-bottom: 60px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  margin-bottom: 52px;
 }
 
 .sectionTitle {
-  font-size: clamp(2rem, 4vw, 3rem);
-  color: var(--white);
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  color: var(--ink);
+  margin: 14px 0 18px;
+  text-wrap: balance;
 }
 
-/* ── CATEGORY GRID ── */
+.sectionLabelLight {
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
+  font-weight: 700;
+}
+
+.sectionTitleLight {
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  color: var(--brand-white);
+  margin: 14px 0 18px;
+  text-wrap: balance;
+}
+
+.sectionFoot {
+  display: flex;
+  justify-content: center;
+  margin-top: 52px;
+}
+
+/* ── 2. Shop by category ─────────────────────────────────────────────────── */
 .catGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 3px;
+  gap: 22px;
 }
 
 .catCard {
-  position: relative;
-  aspect-ratio: 3/4;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   overflow: hidden;
-  display: block;
-  border-radius: 12px;
+  height: 100%;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.catCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--line-gold);
+  box-shadow: var(--shadow-lift);
+}
+
+.catImgWrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--card-quiet);
 }
 
 .catImg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-  filter: brightness(0.85);
+  transition: transform 0.6s ease;
 }
+.catCard:hover .catImg { transform: scale(1.06); }
 
-.catCard:hover .catImg {
-  transform: scale(1.1);
-  filter: brightness(1);
-}
-
-.catOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(10,10,10,0.9) 0%, transparent 60%);
-  transition: background 0.4s ease;
-}
-
-.catCard:hover .catOverlay {
-  background: linear-gradient(to top, rgba(10,10,10,0.92) 0%, rgba(201,168,76,0.08) 100%);
+.catBody {
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .catLabel {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 24px 20px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: var(--transition);
+  font-size: 1.08rem;
+  color: var(--ink);
 }
 
-.catEmoji {
-  font-size: 1.4rem;
+.catNote {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
 }
 
-.catName {
-  font-family: var(--font-serif);
-  font-size: 1.3rem;
-  color: var(--white);
-  flex: 1;
-  transition: color 0.3s ease;
-}
-
-.catCard:hover .catName { color: var(--gold-light); }
-.catCard:hover svg { color: var(--gold-light); stroke: var(--gold-light); }
-
-/* ── PRODUCT GRID ── */
+/* ── 3. Best sellers ─────────────────────────────────────────────────────── */
 .productGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
-  align-items: stretch;
 }
 
-/* ── USP STRIP ── */
-.uspStrip {
-  background: var(--black-card);
-  border-top: 1px solid var(--black-border);
-  border-bottom: 1px solid var(--black-border);
-  padding: 48px 60px;
+/* ── 4. Why choose us ────────────────────────────────────────────────────── */
+.trustGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 40px;
-}
-
-.usp {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.uspIcon {
-  font-size: 1.3rem;
-  color: var(--gold);
-  flex-shrink: 0;
-  margin-top: 3px;
-}
-
-.uspTitle {
-  font-family: var(--font-sans);
-  font-size: 0.9rem;
-  font-weight: 700;
-  margin-bottom: 5px;
-  color: var(--white);
-}
-
-.uspDesc {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
-
-/* ── TESTIMONIALS ── */
-.testimonialWrap {
-  max-width: 680px;
-  margin: 0 auto;
-  position: relative;
-  min-height: 240px;
-}
-
-.testimonial {
-  position: absolute;
-  inset: 0;
-  text-align: center;
-  opacity: 0;
-  transform: translateY(12px) scale(0.98);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-  pointer-events: none;
-  padding: 0 20px;
-}
-
-.testimonialActive {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  position: relative;
-  pointer-events: auto;
-}
-
-.quoteIcon {
-  font-family: var(--font-serif);
-  font-size: 5rem;
-  line-height: 1;
-  color: var(--gold);
-  opacity: 0.25;
-  margin-bottom: -20px;
-}
-
-.testimonialText {
-  font-family: var(--font-serif);
-  font-size: 1.3rem;
-  font-style: italic;
-  color: var(--white-muted);
-  line-height: 1.75;
-  margin-bottom: 24px;
-}
-
-.stars {
-  font-size: 0.9rem;
-  color: var(--gold);
-  letter-spacing: 4px;
-  margin-bottom: 16px;
-}
-
-.testimonialMeta {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 14px;
-  text-align: left;
-  align-items: center;
-  gap: 4px;
-}
-
-.testimonialAvatarBtn {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 2px solid var(--gold-dark);
-  flex-shrink: 0;
-  padding: 0;
-  cursor: zoom-in;
-  overflow: hidden;
-  transition: border-color 0.2s, transform 0.2s;
-}
-.testimonialAvatarBtn:hover,
-.testimonialAvatarBtn:focus-visible {
-  border-color: var(--gold);
-  transform: scale(1.08);
-}
-
-.testimonialAvatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Lightbox */
-.lightboxOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.88);
-  backdrop-filter: blur(10px);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: fadeIn 0.2s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.lightboxBox {
-  position: relative;
-  max-width: 90vw;
-  max-height: 90vh;
-  animation: zoomIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes zoomIn {
-  from { transform: scale(0.8); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-
-.lightboxImg {
-  max-width: 90vw;
-  max-height: 85vh;
-  object-fit: contain;
-  border-radius: 12px;
-  border: 1px solid rgba(201, 168, 76, 0.2);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
-  display: block;
-}
-
-.lightboxClose {
-  position: absolute;
-  top: -14px;
-  right: -14px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--gold);
-  color: #000;
-  border: none;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s, transform 0.2s;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-}
-.lightboxClose:hover {
-  background: var(--gold-light);
-  transform: scale(1.1);
-}
-
-.testimonialName {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--white);
-  display: block;
-}
-
-.testimonialGift {
-  font-size: 0.68rem;
-  color: var(--gold);
-  letter-spacing: 0.12em;
-  display: block;
-  margin-top: 3px;
-  text-transform: uppercase;
-}
-
-.testimonialDots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 44px;
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--black-border);
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border: none;
-}
-
-.dotActive {
-  background: var(--gold);
-  width: 28px;
-  border-radius: 3px;
-}
-
-/* ── CTA ── */
-.ctaSection {
-
-  position: relative;
-  text-align: center;
-  padding: 120px 40px;
-  overflow: hidden;
-}
-
-.ctaGlow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 700px;
-  height: 700px;
-  background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.ctaOrb1 {
-  position: absolute;
-  top: -100px;
-  right: -100px;
-  width: 400px;
-  height: 400px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(201,168,76,0.05) 0%, transparent 70%);
-  animation: float 7s ease-in-out infinite;
-}
-
-.ctaOrb2 {
-  position: absolute;
-  bottom: -80px;
-  left: -80px;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(201,168,76,0.04) 0%, transparent 70%);
-  animation: float 9s ease-in-out 2s infinite reverse;
-}
-
-.ctaContent {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 20px;
 }
 
-.ctaLogo {
-  height: 90px;
-  width: auto;
-  animation: float 5s ease-in-out infinite;
-  filter: drop-shadow(0 0 20px rgba(201,168,76,0.3));
+.trustCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 30px 26px 32px;
+  height: 100%;
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+.trustCard:hover {
+  border-color: var(--line-gold);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-soft);
 }
 
-.ctaTitle {
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  color: var(--white);
+.trustNum {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  color: var(--gold-ink);
+  letter-spacing: 0.12em;
+  display: block;
+  margin-bottom: 16px;
 }
 
-.ctaText {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  max-width: 380px;
+.trustTitle {
+  font-size: 1.16rem;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.trustBody {
+  font-size: 0.87rem;
+  color: var(--ink-soft);
   line-height: 1.7;
 }
 
-/* ── RESPONSIVE ── */
-@media (max-width: 1200px) {
-  .productGrid { grid-template-columns: repeat(3, 1fr); }
-  .uspStrip { grid-template-columns: repeat(2, 1fr); }
+/* ── 5. How it works ─────────────────────────────────────────────────────── */
+.stepsBand {
+  max-width: none;
+  background: var(--brand-black);
+  color: var(--brand-white);
+  padding-left: max(24px, calc((100vw - var(--max-width)) / 2));
+  padding-right: max(24px, calc((100vw - var(--max-width)) / 2));
 }
 
-@media (max-width: 900px) {
-  .catGrid { grid-template-columns: repeat(2, 1fr); }
+.stepsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.step {
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  border-radius: var(--radius-card);
+  padding: 34px 30px 36px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.step:hover {
+  border-color: rgba(212, 175, 55, 0.5);
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.stepNum {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--brand-gold);
+  display: block;
+  margin-bottom: 18px;
+}
+
+.stepTitle {
+  font-size: 1.22rem;
+  color: var(--brand-white);
+  margin-bottom: 10px;
+}
+
+.stepBody {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.7;
+}
+
+/* ── 6. Reviews ──────────────────────────────────────────────────────────── */
+.reviewGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.reviewCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 30px 28px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.reviewStars {
+  color: var(--brand-gold);
+  font-size: 0.9rem;
+  letter-spacing: 3px;
+  margin-bottom: 16px;
+}
+
+.reviewText {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--ink);
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+.reviewWho {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.reviewName {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.reviewGift {
+  font-size: 0.76rem;
+  color: var(--gold-ink);
+  letter-spacing: 0.04em;
+}
+
+/* ── 7. Final call to action ─────────────────────────────────────────────── */
+.finalCta {
+  background: var(--brand-black);
+  padding: 104px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.finalCta::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 720px;
+  height: 420px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.12) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.finalInner {
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.finalTitle {
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  color: var(--brand-white);
+  margin: 16px 0 16px;
+  text-wrap: balance;
+}
+
+.finalText {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 34px;
+  max-width: 460px;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .catGrid { grid-template-columns: repeat(3, 1fr); }
+  .trustGrid { grid-template-columns: repeat(2, 1fr); }
   .productGrid { grid-template-columns: repeat(2, 1fr); }
-  .ring1 { width: 300px; height: 300px; }
-  .ring2 { width: 450px; height: 450px; }
-  .ring3 { width: 600px; height: 600px; }
+  .reviewGrid { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 600px) {
-  .section { padding: 60px 20px; }
-  .catGrid { grid-template-columns: 1fr 1fr; gap: 2px; }
-  .productGrid { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .uspStrip { grid-template-columns: 1fr; padding: 40px 20px; }
-  .heroBtns { flex-direction: column; align-items: center; }
-  .heroStats { gap: 0; }
-  .stat { padding: 0 16px; }
-  .statNum { font-size: 1.3rem; }
-  .heroLogo { height: 80px; }
-  /* top padding clears the fixed announcement bar + navbar (~108px) now that the H1 + summary
-     make the hero content taller than the viewport centre would leave room for */
-  .heroContent { padding: 124px 16px 60px; }
-  .heroTitle { font-size: clamp(1.9rem, 7.4vw, 3rem); }
-  .ctaSection { padding: 80px 20px; }
+@media (max-width: 720px) {
+  .hero { padding: 130px 20px 100px; min-height: 92svh; }
+  .section { padding: 68px 20px; }
+  .sectionAlt { padding-left: 20px; padding-right: 20px; }
+  .stepsBand { padding-left: 20px; padding-right: 20px; }
+  .catGrid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .trustGrid { grid-template-columns: 1fr; }
+  .productGrid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .reviewGrid { grid-template-columns: 1fr; }
+  .stepsGrid { grid-template-columns: 1fr; }
+  .sectionHead { margin-bottom: 38px; }
+  .sectionFoot { margin-top: 38px; }
+  .heroBtns { width: 100%; flex-direction: column; }
+  .heroBtns a { width: 100%; }
 }
 
-/* ── Less movement, please ─────────────────────────────────────────────────
-   A visitor who has asked their device for reduced motion still gets the
-   page — the gold rings, the twinkles, the floating logo, the scrolling
-   ticker and the bouncing scroll hint simply hold still. */
+@media (max-width: 420px) {
+  .catGrid { grid-template-columns: 1fr; }
+  .catImgWrap { aspect-ratio: 4 / 3; }
+}
+
+/* A visitor who has asked for less movement gets the page, without the
+   movement. */
 @media (prefers-reduced-motion: reduce) {
-  .ring1, .ring2, .ring3,
-  .sparkle,
-  .heroLogo,
-  .scrollDot,
-  .marquee {
-    animation: none;
-  }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .marquee { animation: none; }
+  .heroLabel, .heroTitle, .heroSub, .heroBtns, .heroNote { animation: none; }
 }

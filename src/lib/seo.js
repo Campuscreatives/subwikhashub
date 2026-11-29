@@ -315,6 +315,18 @@ export const staticHeads = {
     path: '/shop',
     jsonLd: [breadcrumbSchema([HOME, crumb('Shop', '/shop')])],
   }),
+  categories: () => head({
+    title: `Birthday, Anniversary & Personalized Gifts${suffix}`,
+    description: `Every way into ${SITE.name}: birthday, anniversary, gifts for her and for him, photo gifts, personalized gifts, handmade resin art, keychains and night lights. Made in ${SITE.city}, delivered across India.`,
+    path: '/categories',
+    jsonLd: [breadcrumbSchema([HOME, crumb('Categories', '/categories')])],
+  }),
+  howToOrder: () => head({
+    title: `How to Order a Custom Gift: 5 Simple Steps${suffix}`,
+    description: `How to order from ${SITE.name}: choose your gift, pay securely by UPI or card, share your customization on Instagram, we make it by hand in ${SITE.city}, and it is couriered across India in ${SITE.transitTime}.`,
+    path: '/how-to-order',
+    jsonLd: [breadcrumbSchema([HOME, crumb('How to Order', '/how-to-order')])],
+  }),
   about: () => head({
     title: `Our Story: Handmade Gifts from Coimbatore${suffix}`,
     description: `The story of ${SITE.name}: a handmade gift studio in ${SITE.city} founded in ${SITE.founded} by ${SITE.founder}, with ${SITE.ordersDelivered} orders delivered and every gift made by hand.`,
