@@ -25,6 +25,10 @@ import {
 } from '../src/lib/delivery.js';
 import { CHECKOUT_STATUS, FOLLOW_UP_STATUS, PAYMENT_STATUS } from '../src/lib/checkoutLeads.js';
 import { upsertCheckoutLead } from '../src/lib/server/leads.js';
+// The Admin app is set up in one place, so a service account that is missing
+// or pasted with its newlines escaped is reported clearly instead of turning
+// every order into a silent 500. See src/lib/server/firebaseAdmin.js.
+import { getDb, isFirebaseConfigError } from '../src/lib/server/firebaseAdmin.js';
 
 const BUNDLE_DISCOUNT = 0.1; // must match src/pages/Hamper/HamperBuilder.jsx
 const MAX_DISCOUNT_PERCENT = 15; // must match the ceiling in src/pages/Game/Game.jsx (finalPercent capped at 15)
@@ -60,14 +64,6 @@ async function loadDeliveryConfig(db) {
     return { zones: DEFAULT_DELIVERY_ZONES, settings };
   }
   return { zones: normalizeZones(zones), settings };
-}
-
-function getDb() {
-  if (!admin.apps.length) {
-    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  }
-  return admin.firestore();
 }
 
 async function getTrustedProducts(db) {
@@ -611,6 +607,20 @@ export default async function handler(req, res) {
       },
     });
   } catch (err) {
+    // A service account that is missing or mangled is a configuration
+    // problem, not a customer problem — so it is logged in full and the
+    // customer is told the truth instead of being asked to try again for
+    // no reason.
+    if (isFirebaseConfigError(err)) {
+      console.error('create-order: the Firebase service account is not configured correctly —', err.message);
+      res.status(503).json({
+        ok: false,
+        error: 'We are having trouble taking orders at the moment. Please try again in a few '
+          + 'minutes, or message us on Instagram @subwikhahub and we will take your order there.',
+        unavailable: true,
+      });
+      return;
+    }
     console.error('create-order failed:', err);
     res.status(500).json({ ok: false, error: 'Something went wrong starting your order. Please try again.' });
   }

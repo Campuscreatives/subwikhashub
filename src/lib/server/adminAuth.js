@@ -10,6 +10,7 @@
 // The admin account email is the same one firestore.rules checks, so the two
 // can never disagree about who the admin is.
 import admin from 'firebase-admin';
+import { getAdminApp } from './firebaseAdmin.js';
 
 /**
  * Mirrors the `isAdmin()` email in firestore.rules. Keep the two in step.
@@ -26,10 +27,7 @@ export const ADMIN_ACCOUNT_EMAIL = 'dreamcraftersevents@gmail.com';
  * check would fail with "not authorised" for a perfectly good admin.
  */
 function ensureAdminApp() {
-  if (!admin.apps.length) {
-    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  }
+  getAdminApp();
 }
 
 /**

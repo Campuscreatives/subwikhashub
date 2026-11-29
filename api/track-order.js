@@ -1,13 +1,5 @@
-import admin from 'firebase-admin';
 import { ORDER_TYPE, normalizeOrderType } from '../src/lib/giftOrders.js';
-
-function getDb() {
-  if (!admin.apps.length) {
-    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  }
-  return admin.firestore();
-}
+import { getDb } from '../src/lib/server/firebaseAdmin.js';
 
 function isValidPhone(phone) {
   return /^\d{10}$/.test((phone || '').trim());

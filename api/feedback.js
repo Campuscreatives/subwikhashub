@@ -35,6 +35,7 @@
 //   • nothing internal (notes, phone, email, a pending review) leaks into a
 //     public response.
 import { getDb } from '../src/lib/server/orderCreation.js';
+import { isFirebaseConfigError } from '../src/lib/server/firebaseAdmin.js';
 import { requireAdmin } from '../src/lib/server/adminAuth.js';
 import { sendNotification, sendFeedbackRequest } from '../src/lib/server/emailService.js';
 import { renderFeedbackEmail } from '../src/lib/server/emailTemplates.js';
@@ -245,6 +246,19 @@ export default async function handler(req, res) {
 
     res.status(404).json({ ok: false, error: 'Unknown action.' });
   } catch (err) {
+    // A missing or mangled service account is a configuration problem, not
+    // something the customer did. Say so in the log, and give them something
+    // useful instead of a dead end.
+    if (isFirebaseConfigError(err)) {
+      console.error('feedback api: the Firebase service account is not configured correctly —', err.message);
+      res.status(503).json({
+        ok: false,
+        error: 'We are not able to receive messages at the moment. Please try again in a few '
+          + 'minutes, or send us a DM on Instagram @subwikhahub — we read every one.',
+        unavailable: true,
+      });
+      return;
+    }
     console.error('feedback api failed:', err);
     res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' });
   }

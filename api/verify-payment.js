@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import admin from 'firebase-admin';
 import { ORDER_TYPE } from '../src/lib/giftOrders.js';
 import { getDb, createPaidOrder } from '../src/lib/server/orderCreation.js';
+import { isFirebaseConfigError } from '../src/lib/server/firebaseAdmin.js';
 import { sendNotification, sendCustomerEmail } from '../src/lib/server/emailService.js';
 import { renderOrderEmail } from '../src/lib/server/emailTemplates.js';
 import { NOTIFICATION_TYPE } from '../src/lib/emailConfig.js';
@@ -96,6 +97,11 @@ export default async function handler(req, res) {
       return;
     }
     console.error('verify-payment failed:', err);
+    if (isFirebaseConfigError(err)) {
+      // The money has been taken, so this one matters most: the order has to
+      // be put back together by hand. The log says exactly what is wrong.
+      console.error('verify-payment: the Firebase service account is not configured correctly —', err.message);
+    }
     res.status(500).json({ ok: false, error: 'Payment succeeded but we hit an error saving your order. Please contact us with your payment ID.' });
   }
 }

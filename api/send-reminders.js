@@ -1,21 +1,13 @@
-import admin from 'firebase-admin';
 import { runLeadSweep } from '../src/lib/server/leadSweep.js';
 import { sweepFeedbackReminders } from '../src/lib/server/feedbackRequests.js';
 import { sendNotification } from '../src/lib/server/emailService.js';
 import { NOTIFICATION_TYPE } from '../src/lib/emailConfig.js';
 import { SITE } from '../src/data/site.js';
+import { getDb } from '../src/lib/server/firebaseAdmin.js';
 
 const EMAILJS_SERVICE_ID = 'service_tq7y4u2';
 const EMAILJS_TEMPLATE_ID = 'template_wd6f6bw';
 const EMAILJS_PUBLIC_KEY = 'kmmr3Ac8anXDDcvyn';
-
-function getDb() {
-  if (!admin.apps.length) {
-    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  }
-  return admin.firestore();
-}
 
 function dateNDaysFromNow(days) {
   const d = new Date();

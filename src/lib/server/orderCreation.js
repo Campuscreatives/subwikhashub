@@ -27,13 +27,13 @@ import {
 } from '../giftOrders.js';
 import { DELIVERY_METHOD } from '../delivery.js';
 import { CHECKOUT_LEADS_COLLECTION, PAYMENT_STATUS, CHECKOUT_STATUS, FOLLOW_UP_STATUS } from '../checkoutLeads.js';
+// The Admin app is set up in one place, so a service account that is missing
+// or pasted with its newlines escaped is reported clearly instead of turning
+// every endpoint into a silent 500. See src/lib/server/firebaseAdmin.js.
+import { getDb as getAdminDb } from './firebaseAdmin.js';
 
 export function getDb() {
-  if (!admin.apps.length) {
-    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  }
-  return admin.firestore();
+  return getAdminDb();
 }
 
 export function isValidEmail(email) {

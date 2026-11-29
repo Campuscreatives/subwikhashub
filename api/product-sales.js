@@ -1,12 +1,4 @@
-import admin from 'firebase-admin';
-
-function getDb() {
-  if (!admin.apps.length) {
-    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  }
-  return admin.firestore();
-}
+import { getDb } from '../src/lib/server/firebaseAdmin.js';
 
 // Powers the "🔥 N sold this month" badge on ProductDetail.jsx. This used to be a raw
 // `getDocs(collection(db,'orders'))` call from the customer's own browser (src/hooks/
