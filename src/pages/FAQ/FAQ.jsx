@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Breadcrumbs } from '../../seo/content';
 import Seo from '../../components/Seo/Seo';
 import { staticHeads } from '../../lib/seo';
 import { FAQS } from '../../data/faqs';
@@ -27,6 +28,8 @@ export default function FAQ() {
   return (
     <div className={`page-container ${styles.page}`}>
       <Seo head={staticHeads.faq(FAQS)} />
+
+      <Breadcrumbs LinkComp={Link} items={[{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq' }]} />
 
       <div className={styles.header}>
         <span className="section-label">Help Center</span>

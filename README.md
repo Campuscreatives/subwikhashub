@@ -50,6 +50,8 @@ Open TODOs are marked `TODO(owner)` in `src/data/site.js` (phone number, founder
 npm run build            # prerenders every route and writes the crawl files
 npm run check:imports    # every relative import resolves (catches server-only typos)
 npm run check:seo        # validates the BUILT output in dist/
+npm run check:schema     # every page's JSON-LD: types, required fields, no duplicates, price matches
+npm run check:sitemap    # the sitemap parses, has no duplicates and only lists built pages
 npm run check:seo:live   # the same checks, plus a live fetch of robots/sitemap/llms + a 404 test
 ```
 

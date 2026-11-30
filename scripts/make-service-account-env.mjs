@@ -97,19 +97,39 @@ if (arg) {
 const raw = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').trim();
 const base64 = Buffer.from(raw, 'utf8').toString('base64');
 
+// The value is a full-access key for the project, so it is never printed into
+// a terminal or a transcript. It is written next to the downloaded file and
+// copied to the clipboard, ready to paste into Vercel.
+const outFile = path.join(path.dirname(file), 'subwikha-firebase-env.txt');
+fs.writeFileSync(outFile, base64 + '\n', 'utf8');
+
+let copied = false;
+if (process.platform === 'win32') {
+  try {
+    const { spawnSync } = await import('node:child_process');
+    const res = spawnSync('clip', { input: base64, shell: true });
+    copied = res.status === 0;
+  } catch {
+    copied = false;
+  }
+}
+
 console.log('');
 console.log('Service account: ' + parsed.client_email);
 console.log('Project:         ' + parsed.project_id);
+console.log('Account type:    ' + (parsed.type || 'service_account'));
 console.log('');
-console.log('─── paste this whole line into Vercel → Settings → Environment Variables ───');
+console.log('─── the value ───');
 console.log('');
-console.log(base64);
+console.log('Copied to your clipboard: ' + (copied ? 'yes' : 'no — open the file below and copy it'));
+console.log('Also saved to: ' + outFile);
 console.log('');
 console.log('─── end ───');
 console.log('');
-console.log('Name:  FIREBASE_SERVICE_ACCOUNT');
-console.log('Value: the single line above');
-console.log('Scope: Production (and Preview, if you want previews to work too)');
+console.log('Vercel → Settings → Environment Variables → Add');
+console.log('  Name:  FIREBASE_SERVICE_ACCOUNT');
+console.log('  Value: the clipboard contents (one long line)');
+console.log('  Env:   Production (and Preview, if you want previews to work)');
 console.log('');
-console.log('Then redeploy. The code accepts the raw JSON too — but base64 is the');
-console.log('only form that cannot be mangled by the dashboard.');
+console.log('Then delete both files: the downloaded JSON and the .txt — the key is');
+console.log('full access to the Firebase project.');

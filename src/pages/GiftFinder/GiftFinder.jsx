@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Breadcrumbs } from '../../seo/content';
 import Seo from '../../components/Seo/Seo';
 import { staticHeads } from '../../lib/seo';
 import { occasions } from '../../data/products';
@@ -99,6 +100,8 @@ export default function GiftFinder() {
   return (
     <div className={`page-container ${styles.page}`}>
       <Seo head={staticHeads.giftFinder()} />
+
+      <Breadcrumbs LinkComp={Link} items={[{ name: 'Home', path: '/' }, { name: 'Gift Finder', path: '/gift-finder' }]} />
 
       <div className={styles.header}>
         <span className="section-label">Not Sure What to Gift?</span>

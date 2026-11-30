@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Breadcrumbs } from '../../seo/content';
 import Seo from '../../components/Seo/Seo';
 import { staticHeads } from '../../lib/seo';
 import { SITE } from '../../data/site';
@@ -64,6 +65,7 @@ export default function Categories() {
       <Seo head={staticHeads.categories()} />
 
       <section className={styles.hero}>
+        <Breadcrumbs LinkComp={Link} items={[{ name: 'Home', path: '/' }, { name: 'Categories', path: '/categories' }]} />
         <span className={styles.eyebrow}>Categories</span>
         <h1 className={styles.heroTitle}>Every way in</h1>
         <p className={styles.heroText}>

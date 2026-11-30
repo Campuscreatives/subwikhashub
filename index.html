@@ -89,25 +89,89 @@
 
     <!-- Microsoft Clarity — session recordings and heatmaps, so we can see how
          people actually use the shop and fix the pages that get in their way.
+         Project ID: zl8e9qkrae
 
-         Like the analytics tag above, it is NOT loaded on first paint: Clarity's
-         script is around 50 KB, and this site is built to load fast on a phone.
-         It is fetched on the visitor's first interaction (a tap, a keypress, a
-         scroll) or twelve seconds after the page has loaded, whichever comes
-         first. Clarity's own snippet is used unchanged once it is triggered. -->
+         TWO THINGS ARE DELIBERATE HERE.
+
+         1. It is NOT loaded on first paint. Clarity's script is around 50 KB,
+            and this site was just rebuilt to load fast on a phone. It is
+            fetched on the visitor's first interaction (a tap, a keypress, a
+            scroll) or twelve seconds after the page has loaded, whichever
+            comes first — exactly how the GA4 tag above is treated. The
+            snippet Microsoft gives you is used unchanged once it is triggered.
+
+         2. Customer details are never recorded. The checkout asks for a
+            name, a phone number, a full address and a gift message; the
+            contact form asks for an email. None of that is anyone else's to
+            see. Two layers of protection:
+
+              • Clarity's own privacy settings: no form-field text is
+                captured, and every input, textarea and select is masked.
+              • `data-clarity-mask` on each field, applied as the page is
+                built (the observer catches fields React adds later). This
+                one works even if the privacy API is ignored.
+
+            Card details never reach the site at all — the card is typed into
+            Razorpay's own secure frame, not ours. -->
     <script>
       (function () {
         var projectId = 'zl8e9qkrae';
         var loaded = false;
+        var masked = false;
+
+        // ── 1. Never record what a customer types ─────────────────────────
+        function maskFields(root) {
+          var fields = (root || document).querySelectorAll(
+            'input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]), textarea, select'
+          );
+          for (var i = 0; i < fields.length; i++) {
+            fields[i].setAttribute('data-clarity-mask', 'true');
+          }
+        }
+
+        function startClarity() {
+          if (masked) return;
+          masked = true;
+          // Applied straight away, before any recording can begin.
+          maskFields(document);
+          // React adds fields later (the checkout steps, the feedback form) —
+          // this keeps them masked as they appear. The sweep is throttled to
+          // one per frame, so a busy page does not pay for it repeatedly.
+          if (window.MutationObserver && window.requestAnimationFrame) {
+            var pending = false;
+            var observer = new MutationObserver(function () {
+              if (pending) return;
+              pending = true;
+              requestAnimationFrame(function () {
+                pending = false;
+                maskFields(document);
+              });
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+          }
+
+          // Clarity's own settings, queued and applied when the script lands.
+          var w = window;
+          var c = w.clarity = w.clarity || function () { (c.q = c.q || []).push(arguments); };
+          c('set', 'privacy', { mask: ['input', 'textarea', 'select'] });
+          c('set', 'formFields', []);           // capture no form field text
+          c('set', 'consent', { analytics: 'granted', ad: 'denied' });
+        }
+
         function loadClarity() {
           if (loaded) return;
           loaded = true;
+          startClarity();
           (function (c, l, a, r, i, t, y) {
             c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
             t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
             y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
           })(window, document, "clarity", "script", projectId);
         }
+
+        // Mask the fields that are already on the page, whatever happens next.
+        startClarity();
+
         ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
           window.addEventListener(evt, loadClarity, { once: true, passive: true });
         });

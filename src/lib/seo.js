@@ -5,7 +5,7 @@
 // can't disagree (no duplicate/conflicting canonicals, titles or schema).
 //
 // Plain ES module, no browser APIs — importable from Node.
-import { products } from '../data/products.js';
+import { products, categories } from '../data/products.js';
 import {
   SITE, BASE, abs, rupee, priceOf, PRICE_RANGE, PRICE_MIN, PRICE_MAX, SUMMARY, CITY_LINE, DELIVERY_SUMMARY, goodImages,
 } from '../data/site.js';
@@ -14,6 +14,28 @@ import { categoryPages, giftPages, blogPosts, buildProductFaqs } from '../data/s
 const suffix = ` | ${SITE.name}`;
 
 // ───────────────────────── JSON-LD builders ─────────────────────────
+
+/**
+ * The founder, as its own entity.
+ *
+ * A Person node with an @id is what lets a search engine or an answer engine
+ * connect "the person who runs this shop" to the Organization instead of
+ * treating the founder as a string. Nothing is added that is not already
+ * known: the name comes from the business brief and the story, when the owner
+ * has written one, from SITE.founderStory.
+ */
+export function founderSchema() {
+  return {
+    '@type': 'Person',
+    '@id': abs('/#founder'),
+    name: SITE.founder,
+    jobTitle: 'Founder',
+    ...(SITE.founderStory ? { description: SITE.founderStory } : {}),
+    worksFor: { '@id': abs('/#organization') },
+    ...(SITE.email ? { email: SITE.email } : {}),
+  };
+}
+
 export function orgAndStoreSchema() {
   const sameAs = [SITE.instagramUrl];
   const contactPoint = {
@@ -37,13 +59,14 @@ export function orgAndStoreSchema() {
         '@type': 'Organization',
         '@id': abs('/#organization'),
         name: SITE.name,
+        alternateName: SITE.tagline,
         url: BASE,
         logo: { '@type': 'ImageObject', url: abs(SITE.logo) },
         image: abs(SITE.ogImage),
         description: SUMMARY,
         slogan: SITE.tagline,
         foundingDate: String(SITE.founded),
-        founder: { '@type': 'Person', name: SITE.founder, ...(SITE.founderStory ? { description: SITE.founderStory } : {}) },
+        founder: { '@id': abs('/#founder') },
         email: SITE.email,
         ...(SITE.phone ? { telephone: SITE.phone } : {}),
         address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressRegion: SITE.region, addressCountry: SITE.country },
@@ -53,13 +76,16 @@ export function orgAndStoreSchema() {
         knowsAbout: ['Handmade gifts', 'Chocolate bouquets', 'Resin art', 'Personalized photo frames', 'Custom keychains', 'Night lights', 'Memory keepsakes'],
       },
       {
-        // "Store" is a LocalBusiness, and saying so plainly is what lets
-        // Google treat this as a business in Coimbatore rather than just a
-        // website. Every fact here comes from SITE (the business brief) —
-        // no address, phone number or rating is invented.
-        '@type': ['LocalBusiness', 'Store'],
+        // Both types, because both are true: it is a shop with a studio in
+        // Coimbatore that people can collect from, and an online store that
+        // takes orders and posts them anywhere in India. Saying so plainly is
+        // what lets Google treat this as a business rather than just a
+        // website. Every fact here comes from SITE (the business brief) — no
+        // address, phone number or rating is invented.
+        '@type': ['LocalBusiness', 'OnlineStore'],
         '@id': abs('/#store'),
         name: SITE.name,
+        alternateName: SITE.tagline,
         url: BASE,
         image: abs(SITE.ogImage),
         logo: abs(SITE.logo),
@@ -83,9 +109,85 @@ export function orgAndStoreSchema() {
           closes: '19:00',
         }],
         parentOrganization: { '@id': abs('/#organization') },
+        founder: { '@id': abs('/#founder') },
         sameAs,
       },
+      founderSchema(),
     ],
+  };
+}
+
+/**
+ * The About page — it is a page *about the organisation*, so it says so.
+ * `about` points at the Organization, which is what connects the page to the
+ * brand entity.
+ */
+export function aboutPageSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': abs('/about#aboutpage'),
+    url: abs('/about'),
+    name: `Our Story: Handmade Gifts from ${SITE.city}`,
+    description: `The story of ${SITE.name}: a handmade gift studio in ${SITE.city} founded in ${SITE.founded}, with ${SITE.ordersDelivered} orders delivered and every gift made by hand.`,
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': abs('/#website') },
+    about: { '@id': abs('/#organization') },
+    mainEntity: { '@id': abs('/#organization') },
+    primaryImageOfPage: { '@type': 'ImageObject', url: abs(SITE.ogImage) },
+  };
+}
+
+/**
+ * The Contact page — a ContactPage, pointing at the organisation, with the
+ * contact details that are actually published (email, Instagram, the city).
+ * No phone number is invented: SITE.phone is null until the owner sets it.
+ */
+export function contactPageSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    '@id': abs('/contact#contactpage'),
+    url: abs('/contact'),
+    name: `Contact ${SITE.name}`,
+    description: `Contact ${SITE.name} in ${SITE.city}: Instagram ${SITE.instagramHandle}, email ${SITE.email}, or the contact form on the website.`,
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': abs('/#website') },
+    about: { '@id': abs('/#organization') },
+    mainEntity: { '@id': abs('/#organization') },
+  };
+}
+
+/**
+ * The blog index — a Blog, with every guide it holds. This is what tells a
+ * search engine that these are guides about gifting rather than nine
+ * unrelated pages.
+ */
+export function blogIndexSchema(posts) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    '@id': abs('/blog#blog'),
+    url: abs('/blog'),
+    name: `Gift Guides: Handmade Gifts in ${SITE.city}`,
+    description: `Practical gift guides from ${SITE.name}: how to choose between a chocolate and a flower bouquet, anniversary gift ideas in India and how resin art gifts are made by hand in ${SITE.city}.`,
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': abs('/#website') },
+    publisher: { '@id': abs('/#organization') },
+    author: { '@id': abs('/#organization') },
+    blogPost: posts.map((p) => ({
+      '@type': 'BlogPosting',
+      '@id': abs(`/blog/${p.slug}#article`),
+      url: abs(`/blog/${p.slug}`),
+      headline: p.title,
+      description: p.metaDescription,
+      image: abs(p.image),
+      datePublished: p.date,
+      dateModified: p.updatedDate || p.date,
+      author: { '@id': abs('/#organization') },
+      publisher: { '@id': abs('/#organization') },
+      mainEntityOfPage: { '@id': abs(`/blog/${p.slug}#article`) },
+    })),
   };
 }
 
@@ -231,6 +333,33 @@ export function productSchema(p, { outOfStock } = {}) {
   const offers = low === high
     ? { '@type': 'Offer', price: String(low), ...common }
     : { '@type': 'AggregateOffer', lowPrice: String(low), highPrice: String(high), offerCount: p.priceVariants.length, ...common };
+
+  // What the buyer can change, stated where a machine can read it. The same
+  // facts are in the description and on the page — this is the same list, in
+  // a form an answer engine can quote.
+  const properties = [];
+  (p.customOptions || []).forEach((o) => {
+    properties.push({
+      '@type': 'PropertyValue',
+      name: o.label,
+      value: o.choices ? o.choices.join(' / ') : 'Your own text, sent after ordering',
+    });
+  });
+  if (p.variants?.length && p.variants.some((v) => !v.includes('Instagram') && !v.includes('DM'))) {
+    properties.push({
+      '@type': 'PropertyValue',
+      name: 'Options',
+      value: p.variants.filter((v) => !v.includes('Instagram') && !v.includes('DM')).join(' / '),
+    });
+  }
+  if (p.deliveryDays) {
+    properties.push({
+      '@type': 'PropertyValue',
+      name: 'Made to order in',
+      value: `${String(p.deliveryDays).replace('-', '–')} business days`,
+    });
+  }
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -240,7 +369,11 @@ export function productSchema(p, { outOfStock } = {}) {
     sku: p.slug,
     ...(goodImages(p).length ? { image: goodImages(p).map(abs) } : {}),
     brand: { '@type': 'Brand', name: SITE.name },
-    category: p.category,
+    // The catalogue's own category label ("Resin Coasters"), not its internal
+    // slug — this is what a shopper would call it.
+    category: categoryLabel(p.category),
+    ...(p.occasion?.length ? { disambiguatingDescription: `Best for ${p.occasion.join(', ')}.` } : {}),
+    ...(properties.length ? { additionalProperty: properties } : {}),
     offers,
     // No aggregateRating / review: none of the numbers in products.js are verified customer
     // reviews, and Google penalises fabricated ratings. Add only when real reviews exist.
@@ -250,27 +383,40 @@ export function productSchema(p, { outOfStock } = {}) {
 export function articleSchema(post) {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    // BlogPosting is the more specific type for a guide; Article stays in the
+    // list so both are recognised.
+    '@type': ['Article', 'BlogPosting'],
+    '@id': abs(`/blog/${post.slug}#article`),
+    url: abs(`/blog/${post.slug}`),
     headline: post.title,
     description: post.metaDescription,
     image: abs(post.image),
     datePublished: post.date,
-    dateModified: post.date,
-    mainEntityOfPage: abs(`/blog/${post.slug}`),
-    author: { '@type': 'Organization', name: SITE.name, url: BASE },
-    publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: abs(SITE.logo) } },
+    dateModified: post.updatedDate || post.date,
+    mainEntityOfPage: { '@id': abs(`/blog/${post.slug}#article`) },
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': abs('/#website') },
+    // The guides are written by the shop itself, so the shop is the author.
+    // There is no separate named author with a profile page, and inventing one
+    // would be a fake author profile — so the Organization is named instead.
+    author: { '@id': abs('/#organization') },
+    publisher: { '@id': abs('/#organization') },
   };
 }
 
 // ───────────────────────── Head objects ─────────────────────────
 function head({
   title, description, path, image, imageAlt, type = 'website', robots, jsonLd = [], preload,
-  datePublished, dateModified, breadcrumb,
+  datePublished, dateModified, breadcrumb, pageSchema,
 }) {
   // Every page describes itself. The WebPage object is added here rather than in
   // each caller, so no page can forget it — and because both the prerender and
   // the runtime <Seo> component render this same object, the two can't disagree.
-  const webPage = webPageSchema({
+  //
+  // A page that IS something more specific — an AboutPage, a CollectionPage, a
+  // product — passes that schema in as `pageSchema` instead, so one URL never
+  // ends up with two page-level schemas describing it.
+  const webPage = pageSchema || webPageSchema({
     name: title,
     description,
     path: path === '/' ? '/' : path,
@@ -298,6 +444,17 @@ function head({
 
 const crumb = (name, path) => ({ name, path });
 const HOME = crumb('Home', '/');
+
+/**
+ * The shop's own word for a product's category.
+ *
+ * The catalogue stores an internal slug ("coasters", "pipe"); a shopper — or a
+ * search engine — calls it "Resin Coasters". Falls back to the slug if the
+ * catalogue ever holds a category the list here does not know.
+ */
+function categoryLabel(slug) {
+  return categories.find((c) => c.id === slug)?.label || slug;
+}
 
 export const staticHeads = {
   home: () => head({
@@ -331,19 +488,22 @@ export const staticHeads = {
     title: `Our Story: Handmade Gifts from Coimbatore${suffix}`,
     description: `The story of ${SITE.name}: a handmade gift studio in ${SITE.city} founded in ${SITE.founded} by ${SITE.founder}, with ${SITE.ordersDelivered} orders delivered and every gift made by hand.`,
     path: '/about',
-    jsonLd: [breadcrumbSchema([HOME, crumb('Our Story', '/about')])],
+    pageSchema: aboutPageSchema(),
+    jsonLd: [orgAndStoreSchema(), breadcrumbSchema([HOME, crumb('Our Story', '/about')])],
   }),
   contact: () => head({
     title: `Contact Custom Gift Makers in Coimbatore${suffix}`,
     description: `Contact ${SITE.name} in ${SITE.city} for custom gift orders and questions: Instagram ${SITE.instagramHandle}, email or the contact form. We reply within 24 hours, Mon–Sat.`,
     path: '/contact',
-    jsonLd: [breadcrumbSchema([HOME, crumb('Contact', '/contact')])],
+    pageSchema: contactPageSchema(),
+    jsonLd: [orgAndStoreSchema(), breadcrumbSchema([HOME, crumb('Contact', '/contact')])],
   }),
   reviews: () => head({
     title: `Reviews of Our Handmade Gifts in Coimbatore${suffix}`,
     description: `Read what our customers say about the handmade gifts from ${SITE.city}: the product, the packaging and the delivery, rated by the people who received them.`,
     path: '/reviews',
-    jsonLd: [reviewsPageSchema(), breadcrumbSchema([HOME, crumb('Customer Reviews', '/reviews')])],
+    pageSchema: reviewsPageSchema(),
+    jsonLd: [breadcrumbSchema([HOME, crumb('Customer Reviews', '/reviews')])],
   }),
   faq: (faqs) => head({
     title: `FAQs: Custom Gifts in Coimbatore${suffix}`,
@@ -397,6 +557,7 @@ export const staticHeads = {
     title: `Gift Guides: Handmade Gifts in Coimbatore${suffix}`,
     description: `Gift guides from ${SITE.name}: chocolate vs flower bouquets, anniversary gift ideas in India and how resin art gifts are made by hand in ${SITE.city}.`,
     path: '/blog',
+    pageSchema: blogIndexSchema(blogPosts),
     jsonLd: [breadcrumbSchema([HOME, crumb('Blog', '/blog')])],
   }),
   notFound: () => head({
@@ -443,11 +604,13 @@ export function productHead(p, opts = {}) {
     image: goodImages(p)[0],
     imageAlt: productImageAlt(p, 0),
     type: 'product',
+    // The product IS this page, so the Product schema is the page schema —
+    // there is no second, generic WebPage describing the same URL.
+    pageSchema: goodImages(p).length ? productSchema(p, opts) : undefined,
     jsonLd: [
       // Google requires `image` on Product rich results, so a product with no usable photo
       // (the Custom Fridge Magnet, until its photo is uploaded — see MISSING_IMAGES) gets no
       // Product schema rather than an invalid one.
-      ...(goodImages(p).length ? [productSchema(p, opts)] : []),
       breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(p.name, `/product/${p.slug}`)]),
       faqSchema(buildProductFaqs(p)),
     ],
@@ -460,8 +623,8 @@ export function categoryHead(c, list) {
     description: c.metaDescription,
     path: `/category/${c.slug}`,
     image: list[0]?.images[0],
+    pageSchema: itemListSchema(list, c.h1, `/category/${c.slug}`),
     jsonLd: [
-      itemListSchema(list, c.h1, `/category/${c.slug}`),
       breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(c.name, `/category/${c.slug}`)]),
       faqSchema(c.faqs || []),
     ],
@@ -474,8 +637,8 @@ export function giftHead(g, list) {
     description: g.metaDescription,
     path: `/gifts/${g.slug}`,
     image: list[0]?.images[0],
+    pageSchema: itemListSchema(list, g.h1, `/gifts/${g.slug}`),
     jsonLd: [
-      itemListSchema(list, g.h1, `/gifts/${g.slug}`),
       breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(g.name, `/gifts/${g.slug}`)]),
     ],
   });
@@ -494,8 +657,8 @@ export function localLandingHead(page) {
     description: page.metaDescription,
     path: `/gift-shops-in-coimbatore`,
     image: '/images/bouquet-1.webp',
+    pageSchema: itemListSchema(page.products, page.h1, '/gift-shops-in-coimbatore'),
     jsonLd: [
-      itemListSchema(page.products, page.h1, '/gift-shops-in-coimbatore'),
       orgAndStoreSchema(),
       breadcrumbSchema([HOME, crumb('Gift Shops in Coimbatore', '/gift-shops-in-coimbatore')]),
       faqSchema(page.faqs),
@@ -515,8 +678,8 @@ export function blogHead(post) {
     // page is current reads this, so it must be the actual date, never today's.
     datePublished: post.date,
     dateModified: post.updatedDate || post.date,
+    pageSchema: articleSchema(post),
     jsonLd: [
-      articleSchema(post),
       breadcrumbSchema([HOME, crumb('Blog', '/blog'), crumb(post.title, `/blog/${post.slug}`)]),
     ],
   });

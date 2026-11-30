@@ -6,7 +6,7 @@ import { categories, occasions } from '../../data/products';
 import { useAllProducts } from '../../hooks/useAllProducts';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import PlayNudge from '../../components/PlayNudge/PlayNudge';
-import { ExploreLinks } from '../../seo/content';
+import { ExploreLinks, Breadcrumbs } from '../../seo/content';
 import styles from './Shop.module.css';
 
 const SORT_OPTIONS = [
@@ -132,6 +132,10 @@ export default function Shop() {
       <div className={styles.hero}>
         <div className={styles.heroOverlay} />
         <div className={styles.heroContent}>
+          <Breadcrumbs
+            LinkComp={Link}
+            items={[{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }]}
+          />
           <span className="section-label">Our Collection</span>
           <h1 className={styles.heroTitle}>Handmade Gifts</h1>
           <p className={styles.heroSub}>

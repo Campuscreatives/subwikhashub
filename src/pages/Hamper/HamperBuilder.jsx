@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Breadcrumbs } from '../../seo/content';
 import Seo from '../../components/Seo/Seo';
 import { staticHeads } from '../../lib/seo';
 import { useAllProducts } from '../../hooks/useAllProducts';
@@ -71,6 +72,8 @@ export default function HamperBuilder() {
   return (
     <div className={`page-container ${styles.page}`}>
       <Seo head={staticHeads.hamper()} />
+
+      <Breadcrumbs LinkComp={Link} items={[{ name: 'Home', path: '/' }, { name: 'Build a Hamper', path: '/hamper' }]} />
 
       <div className={styles.header}>
         <span className="section-label">Mix &amp; Match</span>

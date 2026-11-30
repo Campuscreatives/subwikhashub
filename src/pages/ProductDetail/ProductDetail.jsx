@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import Seo from '../../components/Seo/Seo';
 import { productHead, productImageAlt } from '../../lib/seo';
 import { buildProductFaqs } from '../../data/seoContent';
-import { FaqList } from '../../seo/content';
+import { FaqList, Breadcrumbs } from '../../seo/content';
 import { useAllProducts } from '../../hooks/useAllProducts';
 import { useProductSalesCount } from '../../hooks/useProductSales';
 import { useCart } from '../../context/CartContext';
@@ -228,13 +228,18 @@ export default function ProductDetail() {
     <div className={`page-container ${styles.detail}`}>
       <Seo head={productHead(product, { outOfStock })} />
 
-      {/* Breadcrumb */}
+      {/* Breadcrumb — the same semantic <nav><ol> the crawler-visible HTML
+          uses, so the trail a visitor sees and the trail a crawler reads are
+          the same trail. */}
       <div className={styles.breadcrumb}>
-        <Link to="/">Home</Link>
-        <span>›</span>
-        <Link to="/shop">Shop</Link>
-        <span>›</span>
-        <span>{product.name}</span>
+        <Breadcrumbs
+          LinkComp={Link}
+          items={[
+            { name: 'Home', path: '/' },
+            { name: 'Shop', path: '/shop' },
+            { name: product.name, path: `/product/${product.slug}` },
+          ]}
+        />
       </div>
 
       <PlayNudge />

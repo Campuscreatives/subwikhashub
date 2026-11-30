@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Breadcrumbs } from '../../seo/content';
 import Seo from '../../components/Seo/Seo';
 import { staticHeads } from '../../lib/seo';
 import { ReviewCard, Stars } from '../../components/Reviews/ReviewsSection';
@@ -98,6 +99,8 @@ export default function Reviews() {
   return (
     <div className={`page-container ${styles.page}`}>
       <Seo head={staticHeads.reviews()} />
+
+      <Breadcrumbs LinkComp={Link} items={[{ name: 'Home', path: '/' }, { name: 'Customer Reviews', path: '/reviews' }]} />
 
       <div className={styles.header}>
         <span className="section-label">Customer Reviews</span>

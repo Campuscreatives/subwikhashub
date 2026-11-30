@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Breadcrumbs } from '../../seo/content';
 import Seo from '../../components/Seo/Seo';
 import { staticHeads } from '../../lib/seo';
 import { SITE, rupee } from '../../data/site';
@@ -58,6 +59,7 @@ export default function HowToOrder() {
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className={styles.hero}>
+        <Breadcrumbs LinkComp={Link} items={[{ name: 'Home', path: '/' }, { name: 'How to Order', path: '/how-to-order' }]} />
         <span className={styles.eyebrow}>How to Order</span>
         <h1 className={styles.heroTitle}>From our studio to their hands</h1>
         <p className={styles.heroText}>

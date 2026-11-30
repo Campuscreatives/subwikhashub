@@ -14,16 +14,11 @@
   font-size: 1.5rem;
 }
 
+/* The trail itself is the shared <nav><ol> breadcrumb; this wrapper only
+   gives it room above the product. */
 .breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  margin-bottom: 48px;
+  margin-bottom: 40px;
 }
-
-.breadcrumb a:hover { color: var(--gold); }
 
 .main {
   display: grid;
