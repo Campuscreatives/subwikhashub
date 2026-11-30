@@ -316,7 +316,7 @@ const returnPolicy = {
   merchantReturnLink: abs('/returns'),
 };
 
-export function productSchema(p, { outOfStock } = {}) {
+export function productSchema(p, { outOfStock, rating } = {}) {
   const oos = outOfStock ?? p.inStock === false;
   const availability = oos ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock';
   const url = abs(`/product/${p.slug}`);
@@ -360,6 +360,45 @@ export function productSchema(p, { outOfStock } = {}) {
     });
   }
 
+  // The customer's own reviews, when there are any.
+  //
+  // These come from the shop's published review list — the server returns
+  // approved reviews and nothing else — so the rating is the real one. At
+  // build time there is no database to ask, so the static HTML carries the
+  // product without a rating; the browser fills it in from the same reviews
+  // the page is already showing. A product with no published reviews gets no
+  // aggregateRating at all: an average of nothing is not a rating, and
+  // Google treats an invented one as a fabricated rating.
+  const hasRating = rating && rating.count > 0 && rating.average > 0;
+  const reviewBlock = hasRating
+    ? {
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: Number(rating.average).toFixed(1),
+        reviewCount: rating.count,
+        bestRating: 5,
+        worstRating: 1,
+      },
+      ...(rating.reviews?.length
+        ? {
+          review: rating.reviews.map((r) => ({
+            '@type': 'Review',
+            author: { '@type': 'Person', name: r.name || 'A customer' },
+            ...(r.createdAt ? { datePublished: r.createdAt } : {}),
+            ...(r.message ? { reviewBody: r.message } : {}),
+            reviewRating: {
+              '@type': 'Rating',
+              ratingValue: r.rating,
+              bestRating: 5,
+              worstRating: 1,
+            },
+            ...(r.isVerifiedPurchase ? { isVerifiedPurchase: true } : {}),
+          })),
+        }
+        : {}),
+    }
+    : {};
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -374,9 +413,8 @@ export function productSchema(p, { outOfStock } = {}) {
     category: categoryLabel(p.category),
     ...(p.occasion?.length ? { disambiguatingDescription: `Best for ${p.occasion.join(', ')}.` } : {}),
     ...(properties.length ? { additionalProperty: properties } : {}),
+    ...reviewBlock,
     offers,
-    // No aggregateRating / review: none of the numbers in products.js are verified customer
-    // reviews, and Google penalises fabricated ratings. Add only when real reviews exist.
   };
 }
 
@@ -606,11 +644,13 @@ export function productHead(p, opts = {}) {
     type: 'product',
     // The product IS this page, so the Product schema is the page schema —
     // there is no second, generic WebPage describing the same URL.
-    pageSchema: goodImages(p).length ? productSchema(p, opts) : undefined,
+    //
+    // Every product gets one, including the Custom Fridge Magnet, whose
+    // photograph has not been uploaded yet: it is a real product on a real
+    // page, and an entity a search engine can read is better than a missing
+    // one. It simply has no `image` property until the photo exists.
+    pageSchema: productSchema(p, opts),
     jsonLd: [
-      // Google requires `image` on Product rich results, so a product with no usable photo
-      // (the Custom Fridge Magnet, until its photo is uploaded — see MISSING_IMAGES) gets no
-      // Product schema rather than an invalid one.
       breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(p.name, `/product/${p.slug}`)]),
       faqSchema(buildProductFaqs(p)),
     ],

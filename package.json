@@ -16,6 +16,7 @@
     "check:sitemap": "node scripts/check-sitemap.mjs",
     "check:schema": "node scripts/check-schema.mjs",
     "check:tdz": "node scripts/check-tdz.mjs",
+    "check:products": "node scripts/check-products.mjs",
     "check:seo:live": "node scripts/seo-check.mjs --live https://subwikha.campuscreatives.in",
     "check:redirect": "node scripts/seo-check.mjs --live https://subwikha.campuscreatives.in --check-redirect",
     "lint": "eslint .",

@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import Seo from '../../components/Seo/Seo';
 import { productHead, productImageAlt } from '../../lib/seo';
 import { buildProductFaqs } from '../../data/seoContent';
+import { fetchReviews, fetchReviewSummary } from '../../lib/reviewsApi';
 import { FaqList, Breadcrumbs } from '../../seo/content';
 import { useAllProducts } from '../../hooks/useAllProducts';
 import { useProductSalesCount } from '../../hooks/useProductSales';
@@ -53,6 +54,40 @@ export default function ProductDetail() {
   const [studioOpen, setStudioOpen] = useState(false);
   const salesCount = useProductSalesCount(product?.name);
   const preset = getPersonalizationPreset(product);
+
+  // The product's own published reviews — the same ones the reviews section
+  // below the page shows. They go into the Product schema as the real
+  // rating, so the number a search engine sees is the number the customer
+  // sees. Nothing is invented: with no published reviews there is no rating.
+  const [reviewData, setReviewData] = useState(null);
+
+  useEffect(() => {
+    if (!product?.slug) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [sum, list] = await Promise.all([
+          fetchReviewSummary(product.slug),
+          fetchReviews({ productId: product.slug, limit: 5 }),
+        ]);
+        if (cancelled) return;
+        const reviews = (list.reviews || []).filter(r => r.rating >= 1 && r.rating <= 5);
+        const count = sum?.totalReviews || 0;
+        if (!count && !reviews.length) return;
+        setReviewData({
+          average: sum?.averageRating || (reviews.length
+            ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+            : 0),
+          count,
+          reviews,
+        });
+      } catch {
+        // No reviews, or the review service is down: the product still has a
+        // schema — it simply has no rating in it.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [product?.slug]);
 
   useEffect(() => {
     if (!product) return;
@@ -226,7 +261,7 @@ export default function ProductDetail() {
 
   return (
     <div className={`page-container ${styles.detail}`}>
-      <Seo head={productHead(product, { outOfStock })} />
+      <Seo head={productHead(product, { outOfStock, rating: reviewData })} />
 
       {/* Breadcrumb — the same semantic <nav><ol> the crawler-visible HTML
           uses, so the trail a visitor sees and the trail a crawler reads are
@@ -513,7 +548,7 @@ export default function ProductDetail() {
       {/* The reviews real customers left for THIS product. Only approved
           reviews are ever returned by the server. */}
       <Suspense fallback={null}>
-        <ReviewsSection productId={product.slug} limit={6} showLink={false} heading={`Reviews of the ${product.name}`} />
+        <ReviewsSection productId={product.slug} limit={6} showLink={false} heading={`Reviews of the ${product.name}`} preloaded={reviewData} />
       </Suspense>
 
       {/* Feedback about THIS product — the same universal form, pre-set to the

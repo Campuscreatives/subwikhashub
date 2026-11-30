@@ -19,6 +19,10 @@ export default function ReviewsSection({
   showDistribution = false,
   heading = 'What Our Customers Say',
   showLink = true,
+  // Reviews the page has already fetched — the product page needs them for
+  // the Product schema, so it passes them in rather than asking the server
+  // for the same thing twice.
+  preloaded = null,
 }) {
   // The key changes whenever the question changes — a different product, or a
   // different number of reviews — and the previous answer stops being the
@@ -27,6 +31,16 @@ export default function ReviewsSection({
   const [result, setResult] = useState({ key, loading: true, failed: false, summary: null, reviews: [] });
 
   useEffect(() => {
+    if (preloaded) {
+      setResult({
+        key,
+        loading: false,
+        failed: false,
+        summary: { totalReviews: preloaded.count, averageRating: preloaded.average, verifiedCount: 0, distribution: {} },
+        reviews: preloaded.reviews || [],
+      });
+      return;
+    }
     let cancelled = false;
 
     (async () => {
@@ -44,7 +58,7 @@ export default function ReviewsSection({
     })();
 
     return () => { cancelled = true; };
-  }, [key, productId, limit]);
+  }, [key, productId, limit, preloaded]);
 
   // While the key has changed, the old answer is stale — show the loader.
   const loading = result.loading || result.key !== key;
