@@ -20,6 +20,20 @@ export default function Cart() {
   // for the animation's duration, so it's tracked separately rather than removed early.
   const [removingIds, setRemovingIds] = useState(() => new Set());
 
+  // The free-delivery threshold is the owner's own setting (Admin → Delivery),
+  // and the checkout charges against that same setting. The cart used to
+  // hard-code ₹500, which promised free delivery the checkout would not
+  // apply. So the real number is read when the cart opens — and while it is
+  // off, the cart says how delivery actually works instead of promising
+  // something we cannot deliver.
+  //
+  // These two lines and the state they read MUST stay above the `progress`
+  // and `remaining` lines below: reading a `const` before its declaration is
+  // a temporal-dead-zone crash, and this component is mounted on every page.
+  const [freeAbove, setFreeAbove] = useState(0);
+  const [freeAboveKnown, setFreeAboveKnown] = useState(false);
+  const freeShippingOn = freeAboveKnown && freeAbove > 0;
+
   const handleRemove = (id) => {
     setRemovingIds(prev => new Set(prev).add(id));
     setTimeout(() => {
@@ -39,16 +53,6 @@ export default function Cart() {
   const hasReferralCode = !!localStorage.getItem('subwikha_referral');
   const drawerRef = useRef(null);
   const lastFocusedRef = useRef(null);
-
-  // The free-delivery threshold is the owner's own setting (Admin → Delivery),
-  // and the checkout charges against that same setting. The cart used to
-  // hard-code ₹500, which promised free delivery the checkout would not
-  // apply. So the real number is read when the cart opens — and while it is
-  // off, the cart says how delivery actually works instead of promising
-  // something we cannot deliver.
-  const [freeAbove, setFreeAbove] = useState(0);
-  const [freeAboveKnown, setFreeAboveKnown] = useState(false);
-  const freeShippingOn = freeAboveKnown && freeAbove > 0;
 
   useEffect(() => {
     if (!isOpen) return;
