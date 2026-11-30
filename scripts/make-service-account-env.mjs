@@ -97,11 +97,19 @@ if (arg) {
 const raw = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').trim();
 const base64 = Buffer.from(raw, 'utf8').toString('base64');
 
+// The same thing as one line of JSON, with the newlines inside the private
+// key written as the two characters \n. It reads like the file you
+// downloaded, so it is easier to check by eye - and it survives a paste
+// just as well as the base64 does.
+const oneLineJson = JSON.stringify(JSON.parse(raw)).replace(/\\n/g, '\\n');
+
 // The value is a full-access key for the project, so it is never printed into
 // a terminal or a transcript. It is written next to the downloaded file and
 // copied to the clipboard, ready to paste into Vercel.
 const outFile = path.join(path.dirname(file), 'subwikha-firebase-env.txt');
 fs.writeFileSync(outFile, base64 + '\n', 'utf8');
+const jsonFile = path.join(path.dirname(file), 'subwikha-firebase-env.json.txt');
+fs.writeFileSync(jsonFile, oneLineJson + '\n', 'utf8');
 
 let copied = false;
 if (process.platform === 'win32') {
@@ -121,15 +129,17 @@ console.log('Account type:    ' + (parsed.type || 'service_account'));
 console.log('');
 console.log('─── the value ───');
 console.log('');
-console.log('Copied to your clipboard: ' + (copied ? 'yes' : 'no - open the file below and copy it'));
-console.log('Also saved to: ' + outFile);
+console.log('Copied to your clipboard: ' + (copied ? 'yes' : 'no - open one of the files below and copy it'));
+console.log('Also saved to:');
+console.log('  ' + outFile + '   (base64 - paste this one)');
+console.log('  ' + jsonFile + '   (one line of JSON - same value, easier to read)');
 console.log('');
 console.log('─── end ───');
 console.log('');
 console.log('Vercel → Settings → Environment Variables → Add');
 console.log('  Name:  FIREBASE_SERVICE_ACCOUNT');
-console.log('  Value: the clipboard contents (one long line)');
+console.log('  Value: the clipboard contents (one long line, no quotes around it)');
 console.log('  Env:   Production (and Preview, if you want previews to work)');
 console.log('');
-console.log('Then delete both files: the downloaded JSON and the .txt - the key is');
-console.log('full access to the Firebase project.');
+console.log('Then delete all three files: the downloaded JSON and the two .txt');
+console.log('files - the key is full access to the Firebase project.');
