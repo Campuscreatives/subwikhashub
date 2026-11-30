@@ -20,6 +20,7 @@ const steps = mode === 'assets'
   ? [{ file: 'make-brand-assets.mjs', fatal: false }]
   : [
     { file: 'check-imports.mjs', fatal: true },
+    { file: 'check-tdz.mjs', fatal: true },
     { file: 'make-brand-assets.mjs', fatal: false },
   ];
 
