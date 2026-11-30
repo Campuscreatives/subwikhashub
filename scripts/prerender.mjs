@@ -213,7 +213,7 @@ try {
     `> ${SUMMARY}`, '',
     `Tagline: ${SITE.tagline}. Location: ${CITY_LINE}. Price range: ${PRICE_RANGE}. Order online at ${BASE} and send customization details on Instagram ${SITE.instagramHandle} (${SITE.instagramUrl}). Email: ${SITE.email}.`, '',
     '## What this shop is', '',
-    `A handmade gift studio in ${SITE.city}, ${SITE.region}, founded in ${SITE.founded}. Every gift is made to order — nothing is bought in and repackaged — and orders are delivered anywhere in ${SITE.countryName}. The catalogue is small on purpose: ${liveProducts.length} gifts that can be personalised with a photo, a name, a date or a message.`,
+    `A handmade gift studio in ${SITE.city}, ${SITE.region}, founded in ${SITE.founded}. Every gift is made to order — nothing is bought in and repackaged — and orders are delivered anywhere in ${SITE.countryName}. The catalogue is deliberately small: ${liveProducts.length} gifts in stock, of which ${liveProducts.filter((p) => p.customizable).length} can carry a photo, a name, a date or a message.`,
     `The products are chocolate bouquets with fresh roses, pipe cleaner flower bouquets and keychains that never wilt, resin art (photo keychains, heart and globe charms, photo coasters), personalised photo frames in 4×4, A5 and A4, night lights, and fridge magnets.`, '',
     '## Customization service', '',
     `- Photos: resin photo keychains, resin photo coasters, the A5 frame, the 4×4 frame, the A4 birthday and wedding frames and the fridge magnet all take the customer's own photograph.`,
