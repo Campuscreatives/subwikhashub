@@ -9,6 +9,7 @@
     "predev": "node scripts/prebuild.mjs assets",
     "build": "vite build",
     "assets": "node scripts/make-brand-assets.mjs",
+    "service-account": "node scripts/make-service-account-env.mjs",
     "check:imports": "node scripts/check-imports.mjs",
     "check:feedback": "node scripts/feedback-check.mjs",
     "check:seo": "node scripts/seo-check.mjs",
