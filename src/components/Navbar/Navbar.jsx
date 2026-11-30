@@ -30,7 +30,7 @@ export default function Navbar() {
   }, [location]);
 
   // The welcome popup (WelcomePopup.jsx) is a separate sibling component with no
-  // shared state — it was found visually stacking on top of an already-open mobile
+  // shared state - it was found visually stacking on top of an already-open mobile
   // menu, and its full-screen backdrop could intercept the very click meant to open
   // the hamburger button in the first place. This event lets it defer/dismiss itself
   // whenever the mobile menu is open, without wiring up a new global context just for
@@ -62,7 +62,7 @@ export default function Navbar() {
 
   // The main navigation, in the order a first-time visitor needs them. The
   // old header had seven items and every one of them led somewhere people
-  // actually went, so all of them are still here — the new pages have been
+  // actually went, so all of them are still here - the new pages have been
   // slotted in rather than swapped for old ones.
   const navLinks = [
     { to: '/', label: 'Home' },
@@ -87,7 +87,7 @@ export default function Navbar() {
     <header>
     <nav aria-label="Main" className={`${styles.nav} ${scrolled ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
-        {/* The brand identity — the monogram, the name and the rule that joins
+        {/* The brand identity - the monogram, the name and the rule that joins
             them are one mark, not an icon beside a caption. */}
         <BrandLogo size="md" />
 
@@ -110,7 +110,7 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className={styles.actions}>
-          {/* Track an order — a utility, so it sits with the icons rather
+          {/* Track an order - a utility, so it sits with the icons rather
               than in the main list. */}
           <NavLink to="/track-order" className={styles.utilLink}>Track Order</NavLink>
 

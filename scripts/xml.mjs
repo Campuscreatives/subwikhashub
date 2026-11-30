@@ -4,7 +4,7 @@
 // titles and URLs, so every one of those values has to be escaped before it
 // goes into the document. "Escaped correctly" only means something if
 // something then parses the result, so this module also contains a small
-// parser that rejects exactly what breaks a real consumer — Google Search
+// parser that rejects exactly what breaks a real consumer - Google Search
 // Console among them:
 //
 //   • a bare "&" in a text node (the "&" in "A4 Wedding & Couple Frame");
@@ -26,7 +26,7 @@ const ENTITIES = {
 /**
  * Escapes a value for use in XML text or in an attribute value.
  *
- * `&` first, always — escaping the ampersands before anything else is what
+ * `&` first, always - escaping the ampersands before anything else is what
  * stops the ampersands this function introduces from being escaped again.
  */
 export function escapeXml(value) {
@@ -60,7 +60,7 @@ export function parseXml(xml, { source = 'XML' } = {}) {
    *
    * A single pass matters: decoding first and then hunting for a leftover "&"
    * would flag the ampersand that "&amp;" had just become. Here every "&" is
-   * either the start of a well-formed reference — which is decoded — or a bare
+   * either the start of a well-formed reference - which is decoded - or a bare
    * ampersand, which is an error.
    */
   const decodeEntities = (text, at) => {
@@ -71,7 +71,7 @@ export function parseXml(xml, { source = 'XML' } = {}) {
       if (amp === -1) { out += text.slice(i); break; }
       out += text.slice(i, amp);
       const match = /^&(#x[0-9a-fA-F]+|#[0-9]+|[A-Za-z][A-Za-z0-9]*);/.exec(text.slice(amp));
-      if (!match) fail('a bare "&" — it must be written as "&amp;"', at + amp);
+      if (!match) fail('a bare "&" - it must be written as "&amp;"', at + amp);
       const name = match[1];
       if (name[0] === '#') {
         const code = name[1] === 'x' ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
@@ -130,7 +130,7 @@ export function parseXml(xml, { source = 'XML' } = {}) {
       continue;
     }
     if (xml.startsWith('<!', pos)) {
-      // DOCTYPE and friends — skipped, but they must be terminated.
+      // DOCTYPE and friends - skipped, but they must be terminated.
       const end = xml.indexOf('>', pos);
       if (end === -1) fail('unterminated declaration');
       pos = end + 1;

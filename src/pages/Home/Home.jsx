@@ -21,7 +21,7 @@ const ReviewsSection = lazy(() => import('../../components/Reviews/ReviewsSectio
  * The eight ways in.
  *
  * Every card is a real landing page that already exists and is already
- * indexed — a visitor who taps one lands on a page written for that exact
+ * indexed - a visitor who taps one lands on a page written for that exact
  * search, not on a filter of the shop.
  */
 const CATEGORY_CARDS = [
@@ -39,7 +39,7 @@ const CATEGORY_CARDS = [
 const TRUST_POINTS = [
   {
     title: 'Made by Hand, To Order',
-    body: 'Every gift is made in our Coimbatore studio — poured, pressed, printed or wrapped by us, never bought in and repackaged.',
+    body: 'Every gift is made in our Coimbatore studio - poured, pressed, printed or wrapped by us, never bought in and repackaged.',
   },
   {
     title: 'Your Photo, Your Words',
@@ -101,7 +101,7 @@ export default function Home() {
   }, []);
 
   // The best sellers are the real catalogue's highest-rated pieces that are
-  // actually in stock — never a hand-picked list that could go out of date.
+  // actually in stock - never a hand-picked list that could go out of date.
   const bestSellers = products
     .filter(p => p.inStock !== false)
     .sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0))
@@ -121,7 +121,7 @@ export default function Home() {
           <span className={styles.heroLabel}>✦ {SITE.tagline} ✦</span>
           <h1 className={styles.heroTitle}>Personalized gifts, made by hand in Coimbatore</h1>
           <p className={styles.heroSub}>
-            Chocolate bouquets, custom photo frames and resin keepsakes — made to order for
+            Chocolate bouquets, custom photo frames and resin keepsakes - made to order for
             the person you have in mind, and delivered anywhere in India.
           </p>
           <div className={styles.heroBtns}>
@@ -165,7 +165,7 @@ export default function Home() {
                     src={srcFor(img)}
                     srcSet={srcsetFor(img)}
                     sizes="(max-width: 720px) 46vw, (max-width: 1024px) 30vw, 280px"
-                    alt={`${label} — handmade gifts from ${SITE.city}`}
+                    alt={`${label} - handmade gifts from ${SITE.city}`}
                     width="600"
                     height="600"
                     loading="lazy"
@@ -212,7 +212,7 @@ export default function Home() {
       </section>
 
       {/* ── The craft interlude: the premium panel between the browsing
-             sections. It stays exactly where it was — it is the piece of the
+             sections. It stays exactly where it was - it is the piece of the
              site that shows the work being made. ───────────────────────── */}
       <CraftShowcase products={products} />
 
@@ -295,7 +295,7 @@ export default function Home() {
           <Link to="/reviews" className="btn-outline">Read all reviews</Link>
         </div>
 
-        {/* The verified reviews straight from the database — the same section
+        {/* The verified reviews straight from the database - the same section
             the product pages and /reviews use. */}
         <Suspense fallback={null}>
           <ReviewsSection limit={3} showLink={false} heading="Verified reviews" />
@@ -312,7 +312,7 @@ export default function Home() {
             <span className={styles.sectionLabelLight}>One more thing</span>
             <h2 className={styles.finalTitle}>Have Someone Special in Mind?</h2>
             <p className={styles.finalText}>
-              Answer three quick questions — occasion, budget, style — and we will point you at
+              Answer three quick questions - occasion, budget, style - and we will point you at
               the gift they will actually like.
             </p>
             <Link to="/gift-finder" className="btn-gold">Find a Gift</Link>

@@ -1,4 +1,4 @@
-// Single source of truth for FAQ content — used by src/pages/FAQ/FAQ.jsx (rendered to
+// Single source of truth for FAQ content - used by src/pages/FAQ/FAQ.jsx (rendered to
 // visitors), the build-time prerender (scripts/prerender.mjs → crawlable /faq HTML +
 // FAQPage schema + llms-full.txt) and api/chat.js (grounds the chatbot's answers).
 // Edit here and every consumer updates on the next build.
@@ -11,7 +11,7 @@ export const FAQS = [
   },
   {
     q: 'Does Subwikha\'s Hub ship across India?',
-    a: 'Yes. Subwikha\'s Hub delivers across India. Delivery charges are worked out from your PIN code at checkout — ₹45 for local areas around Coimbatore (Thondamuthur, Vadavalli, Selvapuram, Perur, Vedapatti & nearby), ₹90 for outer Coimbatore areas, ₹150 for the rest of Tamil Nadu and ₹200 for the rest of India. You can also collect your order free from our studio if you are in our main area. Exact delivery time depends on your location and comes in addition to the handmade processing time for your specific product.',
+    a: 'Yes. Subwikha\'s Hub delivers across India. Delivery charges are worked out from your PIN code at checkout - ₹45 for local areas around Coimbatore (Thondamuthur, Vadavalli, Selvapuram, Perur, Vedapatti & nearby), ₹90 for outer Coimbatore areas, ₹150 for the rest of Tamil Nadu and ₹200 for the rest of India. You can also collect your order free from our studio if you are in our main area. Exact delivery time depends on your location and comes in addition to the handmade processing time for your specific product.',
   },
   {
     q: 'How long does it take to make and deliver an order?',
@@ -19,11 +19,11 @@ export const FAQS = [
   },
   {
     q: 'What payment methods does Subwikha\'s Hub accept?',
-    a: 'Subwikha\'s Hub accepts UPI, credit/debit cards, net banking, and wallets, all processed securely through Razorpay, which is PCI-DSS compliant. Cash on Delivery (COD) is not offered — all orders must be paid in full at checkout, and an order is confirmed only after successful payment.',
+    a: 'Subwikha\'s Hub accepts UPI, credit/debit cards, net banking, and wallets, all processed securely through Razorpay, which is PCI-DSS compliant. Cash on Delivery (COD) is not offered - all orders must be paid in full at checkout, and an order is confirmed only after successful payment.',
   },
   {
     q: 'Can I return or exchange an item?',
-    a: 'No — because every item is custom-made by hand for that specific order, Subwikha\'s Hub does not accept returns or exchanges on customized products such as photo keychains, personalized items, or custom bouquets. If an order arrives damaged or incorrect, contact them within 48 hours of delivery with photos for a replacement or refund.',
+    a: 'No - because every item is custom-made by hand for that specific order, Subwikha\'s Hub does not accept returns or exchanges on customized products such as photo keychains, personalized items, or custom bouquets. If an order arrives damaged or incorrect, contact them within 48 hours of delivery with photos for a replacement or refund.',
   },
   {
     q: 'Can I cancel my order after placing it?',
@@ -35,7 +35,7 @@ export const FAQS = [
   },
   {
     q: 'How do I customize my order or send my photo?',
-    a: 'It depends on the product, and each product page says which applies. Photos can be uploaded and framed on the product page or at checkout. Other details — size, colour, chocolate choice, names, engraving text — you send to @subwikhahub on Instagram after ordering. We send a draft of the design back and wait for your okay before we start making it.',
+    a: 'It depends on the product, and each product page says which applies. Photos can be uploaded and framed on the product page or at checkout. Other details - size, colour, chocolate choice, names, engraving text - you send to @subwikhahub on Instagram after ordering. We send a draft of the design back and wait for your okay before we start making it.',
   },
   {
     q: 'How can I track my order?',
@@ -47,7 +47,7 @@ export const FAQS = [
   },
   {
     q: 'Can I build a custom gift hamper with multiple items?',
-    a: 'Yes — the Build a Hamper tool lets you pick 2 to 4 handcrafted gifts and combines them into one hamper with an automatic 10% discount on the bundle.',
+    a: 'Yes - the Build a Hamper tool lets you pick 2 to 4 handcrafted gifts and combines them into one hamper with an automatic 10% discount on the bundle.',
   },
   {
     q: 'Is my payment and personal information safe?',
@@ -59,11 +59,11 @@ export const FAQS = [
   },
   {
     q: 'How long does resin art take?',
-    a: 'Resin keychains (letter, heart and globe designs) take 3–5 business days to make. Custom photo resin pieces — resin photo keychains and resin photo coasters — take 5–7 business days because the photo has to be printed and cast, and resin needs time to cure. Courier delivery is added on top.',
+    a: 'Resin keychains (letter, heart and globe designs) take 3–5 business days to make. Custom photo resin pieces - resin photo keychains and resin photo coasters - take 5–7 business days because the photo has to be printed and cast, and resin needs time to cure. Courier delivery is added on top.',
   },
   {
     q: 'Can I add my own photo to a gift?',
-    a: 'Yes. Resin photo keychains, resin photo coasters, custom photo frames, wedding and birthday frames, and fridge magnets are all made with your own photos. You share the photo with the order — on the product page, at checkout, or over Instagram DM, as the product page says — along with any names, dates or messages you want on the piece.',
+    a: 'Yes. Resin photo keychains, resin photo coasters, custom photo frames, wedding and birthday frames, and fridge magnets are all made with your own photos. You share the photo with the order - on the product page, at checkout, or over Instagram DM, as the product page says - along with any names, dates or messages you want on the piece.',
   },
   {
     q: 'Is cash on delivery available?',

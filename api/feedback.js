@@ -4,8 +4,8 @@
 // deployment and this project is already close to the limit, so the whole
 // feedback API lives here.
 //
-// The action is in the query string, not in the path — `/api/feedback?action=…`
-// — so there is exactly one route and no catch-all routing to depend on.
+// The action is in the query string, not in the path - `/api/feedback?action=…`
+// - so there is exactly one route and no catch-all routing to depend on.
 //
 //   POST   ?action=submit                       → a customer submits
 //   GET    ?action=public                       → approved reviews (public)
@@ -30,7 +30,7 @@
 // Rules that hold everywhere in here:
 //   • only APPROVED reviews are ever returned to the public;
 //   • the browser's copy of an order id or a customer name is never trusted
-//     when a token is present — the server's own copy wins;
+//     when a token is present - the server's own copy wins;
 //   • a customer can review an order once, and only with a valid token;
 //   • nothing internal (notes, phone, email, a pending review) leaks into a
 //     public response.
@@ -67,7 +67,7 @@ const MAX_ATTACHMENTS = 4;
 
 // ── Rate limiting ─────────────────────────────────────────────────────────
 // A tiny in-memory limiter: at most a handful of submissions per IP per hour.
-// Serverless instances are short-lived, so this is best-effort — it stops a
+// Serverless instances are short-lived, so this is best-effort - it stops a
 // bored script, not a determined one.
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT_MAX = 6;
@@ -89,7 +89,7 @@ function rateLimited(ip) {
 // ── Sanitising ────────────────────────────────────────────────────────────
 // Strips control characters (anything the browser would not render) without
 // a control-character regex, which keeps the line readable and the linter
-// happy. Newlines and tabs are kept — they are meaningful in a message.
+// happy. Newlines and tabs are kept - they are meaningful in a message.
 function stripControl(value) {
   const text = (value || '').toString();
   let out = '';
@@ -131,7 +131,7 @@ function toIso(value) {
   return ms ? new Date(ms).toISOString() : null;
 }
 
-/** The public shape of an approved review — no phone, no email, no notes. */
+/** The public shape of an approved review - no phone, no email, no notes. */
 function publicReview(doc) {
   const d = doc.data ? doc.data() : doc;
   return {
@@ -154,7 +154,7 @@ function publicReview(doc) {
   };
 }
 
-/** The admin shape — everything, including what the public never sees. */
+/** The admin shape - everything, including what the public never sees. */
 function adminReview(doc) {
   const d = doc.data ? doc.data() : doc;
   return {
@@ -250,11 +250,11 @@ export default async function handler(req, res) {
     // something the customer did. Say so in the log, and give them something
     // useful instead of a dead end.
     if (isFirebaseConfigError(err)) {
-      console.error('feedback api: the Firebase service account is not configured correctly —', err.message);
+      console.error('feedback api: the Firebase service account is not configured correctly -', err.message);
       res.status(503).json({
         ok: false,
         error: 'We are not able to receive messages at the moment. Please try again in a few '
-          + 'minutes, or send us a DM on Instagram @subwikhahub — we read every one.',
+          + 'minutes, or send us a DM on Instagram @subwikhahub - we read every one.',
         unavailable: true,
       });
       return;
@@ -296,7 +296,7 @@ async function handleSubmit({ db, res, body }) {
   const typedEmail = clean(email, MAX_NAME_LENGTH);
   const cleanMessage = clean(message, MAX_MESSAGE_LENGTH);
 
-  // With a token, the SERVER's copy of the customer and the order wins — the
+  // With a token, the SERVER's copy of the customer and the order wins - the
   // browser cannot name a different order, a different person or a different
   // address to reply to.
   const finalOrderId = request ? request.orderId : (clean(orderId, 120) || null);
@@ -352,7 +352,7 @@ async function handleSubmit({ db, res, body }) {
     }
   }
 
-  // A review may be nothing but stars — that is still a rating. General
+  // A review may be nothing but stars - that is still a rating. General
   // feedback needs something to say.
   const hasSomething = cleanMessage || Object.keys(sanitizedDetails).length > 0;
   if (!hasSomething && !(request && overall)) {
@@ -481,8 +481,8 @@ async function handleSubmit({ db, res, body }) {
       type: NOTIFICATION_TYPE.ORDER_FEEDBACK_REQUEST,
       to: finalEmail,
       subject: `Thank you for your feedback 💝 (${reference})`,
-      html: `<p>Hi ${finalName},</p><p>Thank you for sharing your experience with Subwikha's Hub! Your feedback helps us make every gift more special.</p><p>Your reference: <strong>${reference}</strong></p><p>With love,<br>Subwikha's Hub — Where Memories Become Gifts</p>`,
-      text: `Hi ${finalName},\n\nThank you for sharing your experience with Subwikha's Hub! Your feedback helps us make every gift more special.\n\nYour reference: ${reference}\n\nWith love,\nSubwikha's Hub — Where Memories Become Gifts`,
+      html: `<p>Hi ${finalName},</p><p>Thank you for sharing your experience with Subwikha's Hub! Your feedback helps us make every gift more special.</p><p>Your reference: <strong>${reference}</strong></p><p>With love,<br>Subwikha's Hub - Where Memories Become Gifts</p>`,
+      text: `Hi ${finalName},\n\nThank you for sharing your experience with Subwikha's Hub! Your feedback helps us make every gift more special.\n\nYour reference: ${reference}\n\nWith love,\nSubwikha's Hub - Where Memories Become Gifts`,
       useCustomerTemplate: true,
     });
   }
@@ -710,7 +710,7 @@ async function handleAdmin({ db, req, res, action, query, body }) {
     return;
   }
 
-  // ── admin.reminders — run the one-time nudge now ──
+  // ── admin.reminders - run the one-time nudge now ──
   if (action === 'reminders' && req.method === 'POST') {
     const summary = await sweepFeedbackReminders(db, {
       sendReminder: async (request, order, link) => {
@@ -720,8 +720,8 @@ async function handleAdmin({ db, req, res, action, query, body }) {
           type: NOTIFICATION_TYPE.ORDER_FEEDBACK_REQUEST,
           to: request.customerEmail,
           subject: 'A gentle nudge about your Subwikha\'s Hub order 💝',
-          html: `<p>Hi ${firstName},</p><p>We would still love to hear what you thought of your gift. It takes less than a minute, and every word goes straight to the people who made it.</p><p><a href="${link}">Share your feedback</a></p><p>Thank you for shopping with Subwikha's Hub — Where Memories Become Gifts.</p>`,
-          text: `Hi ${firstName},\n\nWe would still love to hear what you thought of your gift. It takes less than a minute.\n\nShare your feedback: ${link}\n\nThank you for shopping with Subwikha's Hub — Where Memories Become Gifts.`,
+          html: `<p>Hi ${firstName},</p><p>We would still love to hear what you thought of your gift. It takes less than a minute, and every word goes straight to the people who made it.</p><p><a href="${link}">Share your feedback</a></p><p>Thank you for shopping with Subwikha's Hub - Where Memories Become Gifts.</p>`,
+          text: `Hi ${firstName},\n\nWe would still love to hear what you thought of your gift. It takes less than a minute.\n\nShare your feedback: ${link}\n\nThank you for shopping with Subwikha's Hub - Where Memories Become Gifts.`,
           orderId: request.orderId,
           useCustomerTemplate: true,
         });
@@ -734,14 +734,14 @@ async function handleAdmin({ db, req, res, action, query, body }) {
     return;
   }
 
-  // ── admin.request / admin.resend — invite a customer to review ──
+  // ── admin.request / admin.resend - invite a customer to review ──
   if ((action === 'request' || action === 'resend') && req.method === 'POST') {
     const result = await inviteCustomerToReview(db, body);
     res.status(result.ok ? 200 : (result.status || 400)).json(result);
     return;
   }
 
-  // ── admin.<something> — one review ──
+  // ── admin.<something> - one review ──
   if (!reference) {
     res.status(400).json({ ok: false, error: 'Which review?' });
     return;
@@ -808,7 +808,7 @@ async function handleAdmin({ db, req, res, action, query, body }) {
  * Creates the feedback request for an order and emails the customer a link
  * that only works for them.
  *
- * The raw token lives in the email and nowhere else — the database only ever
+ * The raw token lives in the email and nowhere else - the database only ever
  * holds its SHA-256 hash. Sending it again rotates the token, so the old link
  * stops working.
  */
@@ -870,7 +870,7 @@ async function inviteCustomerToReview(db, { orderId }) {
     to,
     orderId: id,
     // The personal link, returned to the ADMIN only. The raw token is never
-    // stored — only its hash — so this is the one and only time the link
+    // stored - only its hash - so this is the one and only time the link
     // exists in a form that can be copied. If it is lost, re-send to make a
     // new one (which retires the old link).
     link,

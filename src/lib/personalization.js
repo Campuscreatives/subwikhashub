@@ -1,4 +1,4 @@
-// The personalization studio — the shared model behind the "Personalize" modal.
+// The personalization studio - the shared model behind the "Personalize" modal.
 //
 // Every personalized product declares what it needs (how many photos, in what
 // shape, which text fields), and the modal renders itself from that
@@ -16,20 +16,20 @@ export const PERSONALIZATION_FIELD_TYPE = {
 /**
  * The presets, keyed by product slug.
  *
- * `slots`   — the photo areas of the finished frame.
+ * `slots`   - the photo areas of the finished frame.
  *             `max` is how many photos the slot accepts (1 = a single photo).
- *             `shape` is 'portrait' | 'square' | 'landscape' — it decides the
+ *             `shape` is 'portrait' | 'square' | 'landscape' - it decides the
  *             aspect ratio of the crop box, so the preview matches the print.
- * `fields`  — the text the customer adds.
+ * `fields`  - the text the customer adds.
  *
- * `replacesCustomOptions` — when true, the product's own plain text fields
+ * `replacesCustomOptions` - when true, the product's own plain text fields
  * are hidden on the product page, because the studio collects the same things
  * (names, quotes, links) in one place and the customer should never be asked
  * for them twice.
  */
 export const PERSONALIZATION_PRESETS = {
   'custom-photo-frame': {
-    title: 'Personalize — Custom Photo Frame',
+    title: 'Personalize - Custom Photo Frame',
     subtitle: 'Upload your photos, add a message and a Spotify link to make it truly yours.',
     frame: 'polaroid',
     replacesCustomOptions: true,
@@ -46,8 +46,8 @@ export const PERSONALIZATION_PRESETS = {
     ],
   },
   'custom-4x4-frame': {
-    title: 'Personalize — Custom 4×4 Frame',
-    subtitle: 'One photo, one quote — upload it and see it in the frame.',
+    title: 'Personalize - Custom 4×4 Frame',
+    subtitle: 'One photo, one quote - upload it and see it in the frame.',
     frame: 'square',
     replacesCustomOptions: true,
     slots: [
@@ -59,7 +59,7 @@ export const PERSONALIZATION_PRESETS = {
     ],
   },
   'custom-a4-birthday-frame': {
-    title: 'Personalize — Custom A4 Birthday Frame',
+    title: 'Personalize - Custom A4 Birthday Frame',
     subtitle: 'Add up to six photos, the date and a message for their day.',
     frame: 'collage',
     replacesCustomOptions: true,
@@ -73,7 +73,7 @@ export const PERSONALIZATION_PRESETS = {
     ],
   },
   'a4-wedding-couple-frame': {
-    title: 'Personalize — A4 Wedding Frame',
+    title: 'Personalize - A4 Wedding Frame',
     subtitle: 'Your couple photo, your background photos and your names.',
     frame: 'collage',
     replacesCustomOptions: true,
@@ -107,7 +107,7 @@ export function slotAspect(slot) {
   return shape.width / shape.height;
 }
 
-/** The identity of a photo slot — a stable key so photos can be filed away
+/** The identity of a photo slot - a stable key so photos can be filed away
  *  and put back exactly where the customer left them. */
 export function slotKey(slotId, photoId) {
   return `${slotId}:${photoId}`;
@@ -144,5 +144,5 @@ export function isSupportedPhoto(file) {
   return /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '');
 }
 
-/** Photos are resized in the browser before upload — see prepareImage(). */
+/** Photos are resized in the browser before upload - see prepareImage(). */
 export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;

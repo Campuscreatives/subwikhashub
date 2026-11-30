@@ -6,17 +6,17 @@ import styles from './BrandLogo.module.css';
  *
  * It used to be two things sitting next to each other: the monogram in a box
  * on the left, and the name typed out on the right. Two objects, two
- * alignments, no relationship — the eye read them as a picture beside some
+ * alignments, no relationship - the eye read them as a picture beside some
  * text rather than as one logo.
  *
  * The shop's own artwork already contained the answer. Drawn as one piece, it
  * is three parts, and every part is doing something:
  *
- *   • the interlocked SH — the shop's initials, as a monogram;
- *   • the ribbon that leaves the S — a brush stroke that starts heavy and
+ *   • the interlocked SH - the shop's initials, as a monogram;
+ *   • the ribbon that leaves the S - a brush stroke that starts heavy and
  *     lifts away to a point. It is the gesture of something being written by
  *     hand and then given away;
- *   • the pen-nib that stands in for the "I" of SUBWIKHA — the handwriting
+ *   • the pen-nib that stands in for the "I" of SUBWIKHA - the handwriting
  *     itself.
  *
  * So the identity here is assembled from those three, and nothing else:
@@ -51,7 +51,7 @@ export default function BrandLogo({
       <span className={styles.word}>
         <span className={styles.name}>
           SUBW
-          {/* The nib is the "I". It is a drawing, so it is an image — with an
+          {/* The nib is the "I". It is a drawing, so it is an image - with an
               empty alt, because the letter it stands for is already spelled
               out around it. */}
           <img className={styles.nib} src="/logo-nib-gold.webp" alt="" width="10" height="21" />
@@ -68,7 +68,7 @@ export default function BrandLogo({
   if (!linked) return lockup;
 
   return (
-    <Link to="/" className={styles.link} aria-label="Subwikha's Hub — home">
+    <Link to="/" className={styles.link} aria-label="Subwikha's Hub - home">
       {lockup}
     </Link>
   );

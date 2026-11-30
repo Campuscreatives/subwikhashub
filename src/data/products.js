@@ -26,7 +26,7 @@ export const occasions = [
 
 // Every description here is written for that one product: what it is, what it
 // is made of, what you can change, and what it is useful for. Nothing is
-// claimed that the shop's own records do not support — no invented
+// claimed that the shop's own records do not support - no invented
 // materials, no invented dimensions, no invented delivery promises.
 //
 // The wording rule for this file: say what the thing is and what it does for
@@ -46,7 +46,7 @@ export const products = [
     reviews: 5,
     images: ["/images/pipe-bouquet-1.webp", "/images/pipe-bouquet-1.webp"],
     description:
-      "One large pipe cleaner flower — layered petals, a white centre, and a green stem with leaves — wrapped in paper and tied with a satin ribbon. You choose the flower colour, the size and the wrapping, so it can be made for a birthday, an anniversary or a plain thank-you. Because it is made from pipe cleaners rather than cut flowers, it keeps its shape for years and never needs watering.",
+      "One large pipe cleaner flower - layered petals, a white centre, and a green stem with leaves - wrapped in paper and tied with a satin ribbon. You choose the flower colour, the size and the wrapping, so it can be made for a birthday, an anniversary or a plain thank-you. Because it is made from pipe cleaners rather than cut flowers, it keeps its shape for years and never needs watering.",
     includes: [
       "Large pipe cleaner flower with layered petals",
       "White flower centre",
@@ -113,7 +113,7 @@ export const products = [
       "/images/evil-eye-3.webp",
     ],
     description:
-      "An antique-finish metal bell on a solid silver keyring, with a phoenix engraved on the face and a blue evil eye bead hanging beside it. The bell rings as it moves, and the blue eye is the traditional good-luck charm, which makes this an easy gift for Rakhi or for anyone who carries their keys everywhere. It comes in gold, silver and bronze — pick the finish when you order. The design itself is fixed.",
+      "An antique-finish metal bell on a solid silver keyring, with a phoenix engraved on the face and a blue evil eye bead hanging beside it. The bell rings as it moves, and the blue eye is the traditional good-luck charm, which makes this an easy gift for Rakhi or for anyone who carries their keys everywhere. It comes in gold, silver and bronze - pick the finish when you order. The design itself is fixed.",
     includes: [
       "Antique-finish metal bell",
       "Engraved phoenix on the bell",
@@ -172,7 +172,7 @@ export const products = [
     reviews: 6,
     images: ["/images/magnet-1.webp", "/images/magnet-1.webp"],
     description:
-      "A flexible magnet printed with your photo. It lies flat on a fridge, a locker or any metal surface, and it is the smallest personalized gift we make — small enough to send with a birthday card, and the one people tend to leave on the fridge door for years. A short caption can be added under the photo if you want one.",
+      "A flexible magnet printed with your photo. It lies flat on a fridge, a locker or any metal surface, and it is the smallest personalized gift we make - small enough to send with a birthday card, and the one people tend to leave on the fridge door for years. A short caption can be added under the photo if you want one.",
     includes: [
       "Your photo printed on a flexible magnet",
       "Short caption under the photo, if you want one",
@@ -185,7 +185,7 @@ export const products = [
     occasion: ["Housewarming", "Birthday", "Just Because"],
     deliveryDays: "3-5",
     // TEMPORARILY marked out of stock: images point at /images/magnet-1.webp, which
-    // doesn't exist in public/images (confirmed missing during audit — also referenced
+    // doesn't exist in public/images (confirmed missing during audit - also referenced
     // in middleware.js's PRODUCTS map for social-share previews, same fix needed there).
     // Flip back to true and swap in a real photo once one's uploaded.
     inStock: false,
@@ -204,7 +204,7 @@ export const products = [
     reviews: 9,
     images: ["/images/cute-panda-7-1.webp", "/images/cute-panda-7-2.webp"],
     description:
-      "A large panda lamp wearing a knitted scarf, with a soft silicone body that glows in seven colours — white, red, green, blue, yellow, pink and purple. It is rechargeable over USB, so there is no battery to replace, and the light is gentle enough for a bedside table or a study desk. Tap it or use the button and it moves through the colours on its own.",
+      "A large panda lamp wearing a knitted scarf, with a soft silicone body that glows in seven colours - white, red, green, blue, yellow, pink and purple. It is rechargeable over USB, so there is no battery to replace, and the light is gentle enough for a bedside table or a study desk. Tap it or use the button and it moves through the colours on its own.",
     includes: [
       "Large silicone panda lamp with a knitted scarf",
       "Seven colour-changing modes",
@@ -236,7 +236,7 @@ export const products = [
       "/images/lamp-5.webp",
     ],
     description:
-      "A soft silicone animal light with a steady warm white glow, available as a panda, a bear or a unicorn. It is about the size of a closed fist, light enough for a bedside table or a child's room, and rechargeable over USB. Squeeze it, tap it, and it lights up — which is usually enough to keep a child asleep once the main light goes off.",
+      "A soft silicone animal light with a steady warm white glow, available as a panda, a bear or a unicorn. It is about the size of a closed fist, light enough for a bedside table or a child's room, and rechargeable over USB. Squeeze it, tap it, and it lights up - which is usually enough to keep a child asleep once the main light goes off.",
     includes: [
       "Soft silicone animal night light",
       "Warm white LED glow",
@@ -298,7 +298,7 @@ export const products = [
     reviews: 11,
     images: ["/images/frame-2.webp", "/images/frame-3.webp"],
     description:
-      "A compact 4×4 inch white frame with your own design inside — a photo, a quote, a line of a poem, or a devotional print. It stands on its own, so it fits a desk, a shelf or a bedside table, and it is the smallest of the frames we make, which makes it a sensible gift when you want something personal but not expensive.",
+      "A compact 4×4 inch white frame with your own design inside - a photo, a quote, a line of a poem, or a devotional print. It stands on its own, so it fits a desk, a shelf or a bedside table, and it is the smallest of the frames we make, which makes it a sensible gift when you want something personal but not expensive.",
     includes: [
       "4×4 inch white frame",
       "Your photo, design or text printed inside",
@@ -442,7 +442,7 @@ export const products = [
       "/images/resin-photo-3.webp",
     ],
     description:
-      "Your photo printed and set in a clear round resin charm about 4 cm across, on a silver keyring. It is the gift that travels — on a bag, a wallet or a house key — rather than one that sits on a shelf. Send the photo once you have ordered and we will print it at the size that fits the mould. Two of them, one for each of you, is the usual way it is ordered.",
+      "Your photo printed and set in a clear round resin charm about 4 cm across, on a silver keyring. It is the gift that travels - on a bag, a wallet or a house key - rather than one that sits on a shelf. Send the photo once you have ordered and we will print it at the size that fits the mould. Two of them, one for each of you, is the usual way it is ordered.",
     includes: [
       "Your photo printed inside clear resin",
       "Round resin charm (about 4 cm across)",
@@ -475,7 +475,7 @@ export const products = [
       "/images/resin-2.webp",
     ],
     description:
-      "A resin charm in the shape of a letter — yours, theirs, or the first letter of a name — with glitter, pressed flowers or a marble swirl set inside it, hung on a silver keyring beside a small pipe cleaner sunflower. Because the decoration is cast in with the resin, it ends up inside the charm rather than stuck on top. Tell us which letter you want when you order.",
+      "A resin charm in the shape of a letter - yours, theirs, or the first letter of a name - with glitter, pressed flowers or a marble swirl set inside it, hung on a silver keyring beside a small pipe cleaner sunflower. Because the decoration is cast in with the resin, it ends up inside the charm rather than stuck on top. Tell us which letter you want when you order.",
     includes: [
       "Resin letter charm with glitter, pressed flowers or a marble swirl",
       "Small pipe cleaner sunflower",
@@ -506,7 +506,7 @@ export const products = [
     reviews: 18,
     images: ["/images/resin-3.webp", "/images/resin-3.webp"],
     description:
-      "A heart-shaped resin charm with real pressed flowers and gold leaf set inside it, on a silver keyring beside a small pipe cleaner sunflower. Every pressed flower is different, so no two of these come out looking quite the same. It is a small, specific gift for an anniversary or for Valentine's Day — the kind that goes on a bag rather than in a cupboard.",
+      "A heart-shaped resin charm with real pressed flowers and gold leaf set inside it, on a silver keyring beside a small pipe cleaner sunflower. Every pressed flower is different, so no two of these come out looking quite the same. It is a small, specific gift for an anniversary or for Valentine's Day - the kind that goes on a bag rather than in a cupboard.",
     includes: [
       "Heart-shaped resin charm with pressed flowers and gold leaf",
       "Small pipe cleaner sunflower",
@@ -582,7 +582,7 @@ export const products = [
     reviews: 9,
     images: ["/images/pipe-2.webp", "/images/pipe-3.webp"],
     description:
-      "A pink pipe cleaner daisy with a pale blue centre, in a maroon fabric pot with green leaves, next to a yellow sunflower on the same keyring. It is made entirely by hand from pipe cleaners, so it holds its shape and never fades. A small gift for a friend, a cousin or a colleague — the kind that stays on a bag for years.",
+      "A pink pipe cleaner daisy with a pale blue centre, in a maroon fabric pot with green leaves, next to a yellow sunflower on the same keyring. It is made entirely by hand from pipe cleaners, so it holds its shape and never fades. A small gift for a friend, a cousin or a colleague - the kind that stays on a bag for years.",
     includes: [
       "Pink pipe cleaner daisy with a blue centre",
       "Maroon fabric pot with green leaves",
@@ -607,7 +607,7 @@ export const products = [
     reviews: 14,
     images: ["/images/pipe-3.webp", "/images/pipe-1.webp"],
     description:
-      "A red pipe cleaner rose with layered petals, in a maroon fabric pot with green leaves, next to a yellow sunflower on the same keyring. It never fades and never needs water, which makes it an easy yes for Valentine's Day, an anniversary, or a day when you would rather say it than write it. The design is fixed — the rose is always red.",
+      "A red pipe cleaner rose with layered petals, in a maroon fabric pot with green leaves, next to a yellow sunflower on the same keyring. It never fades and never needs water, which makes it an easy yes for Valentine's Day, an anniversary, or a day when you would rather say it than write it. The design is fixed - the rose is always red.",
     includes: [
       "Red pipe cleaner rose with layered petals",
       "Maroon fabric pot with green leaves",
@@ -622,7 +622,7 @@ export const products = [
 ];
 
 // These two are the real customer messages, kept word for word. They are not
-// rewritten, shortened or tidied up — a review belongs to the person who wrote
+// rewritten, shortened or tidied up - a review belongs to the person who wrote
 // it.
 export const testimonials = [
   {
@@ -636,7 +636,7 @@ export const testimonials = [
   {
     id: 2,
     name: "Mr. Karthi",
-    text: "Thank you so much for this truly memorable and wonderful gift — the resin coaster is absolutely awesome! The quality and craftsmanship blew me away. I will always cherish it.",
+    text: "Thank you so much for this truly memorable and wonderful gift - the resin coaster is absolutely awesome! The quality and craftsmanship blew me away. I will always cherish it.",
     rating: 5,
     gift: "Custom Resin Photo Coaster",
     photo: "/images/review-karthi.webp",

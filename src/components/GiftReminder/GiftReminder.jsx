@@ -21,7 +21,7 @@ export default function GiftReminder() {
       toast.error('Please enter a valid email address');
       return;
     }
-    // Only checked for one-time reminders — a recurring reminder's match logic
+    // Only checked for one-time reminders - a recurring reminder's match logic
     // (api/send-reminders.js) only ever compares month/day, ignoring the year, so a
     // past year is completely normal there (that's just how you'd enter a birthday).
     // For a one-time date, a past date can genuinely never fire.
@@ -29,7 +29,7 @@ export default function GiftReminder() {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       if (new Date(form.date) < today) {
-        toast.error('That date has already passed — pick an upcoming date, or check "Remind me every year" for a recurring date like a birthday');
+        toast.error('That date has already passed - pick an upcoming date, or check "Remind me every year" for a recurring date like a birthday');
         return;
       }
     }
@@ -50,7 +50,7 @@ export default function GiftReminder() {
       setSaved(true);
       toast.success("We'll remind you a week before!");
     } catch {
-      toast.error('Could not save reminder — please try again');
+      toast.error('Could not save reminder - please try again');
     } finally {
       setSaving(false);
     }
@@ -61,7 +61,7 @@ export default function GiftReminder() {
       <div className={styles.content}>
         <h3 className={styles.title}>Never Miss a Gifting Moment</h3>
         <p className={styles.subtitle}>
-          Set a reminder for a birthday, anniversary or special date — we'll email you a week in advance.
+          Set a reminder for a birthday, anniversary or special date - we'll email you a week in advance.
         </p>
 
         {saved ? (

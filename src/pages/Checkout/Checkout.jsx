@@ -28,7 +28,7 @@ import {
 import { whatsappLink } from '../../data/site';
 import styles from './Checkout.module.css';
 
-// Razorpay's checkout.js used to sit in index.html's <head> and load on every page —
+// Razorpay's checkout.js used to sit in index.html's <head> and load on every page -
 // now it's only fetched here, the one page that actually needs it (see index.html for
 // the rest of that change). Cached so re-opening the payment modal doesn't re-fetch it.
 let razorpayScriptPromise = null;
@@ -148,7 +148,7 @@ export default function Checkout() {
   const [photoFiles, setPhotoFiles] = useState({});
   // The preview URL of every chosen photo, made once when the file is picked.
   // (Creating them inside render would leak a new object URL on every
-  // keystroke — the page would get slower the longer it stayed open.)
+  // keystroke - the page would get slower the longer it stayed open.)
   const [photoUrls, setPhotoUrls] = useState({});
   const fileInputRefs = useRef({});
 
@@ -160,13 +160,13 @@ export default function Checkout() {
 
   // ── Delivery ───────────────────────────────────────────────────────────
   // The zones the owner configured in the admin panel. The zone is worked out
-  // from the pincode as soon as it is six digits — for a gift order it is the
+  // from the pincode as soon as it is six digits - for a gift order it is the
   // RECIPIENT's pincode that decides the price, never the buyer's.
   const { zones, settings: deliverySettings, pickupZone } = useDeliveryZones();
   const [deliveryMethod, setDeliveryMethod] = useState(DELIVERY_METHOD.HOME);
 
   const deliveryPincode = isGift ? form.recipientPincode : form.pincode;
-  // The SAME resolution the server uses — so the charge on screen is the
+  // The SAME resolution the server uses - so the charge on screen is the
   // charge on the payment.
   const homeDelivery = resolveDelivery({
     method: DELIVERY_METHOD.HOME,
@@ -202,7 +202,7 @@ export default function Checkout() {
   }, []);
 
   // Referral code (if any) came from a shared link and was stashed in localStorage by
-  // ReferralCapture in App.jsx. We only echo it back to the server to validate — the
+  // ReferralCapture in App.jsx. We only echo it back to the server to validate - the
   // client never queries the `referrals` collection itself (that used to mean fetching
   // every referral/order in Firestore just to render one banner; see api/create-order.js
   // for where this is actually verified now).
@@ -220,7 +220,7 @@ export default function Checkout() {
   // (cart total, this device's own saved discount, the zone the pincode falls in)
   // so the order summary doesn't sit blank while typing. The authoritative price,
   // discount, and delivery charge are always recomputed from trusted server-side
-  // data in api/create-order.js — nothing here is trusted for the actual charge.
+  // data in api/create-order.js - nothing here is trusted for the actual charge.
   //
   // The delivery charge comes from the owner's own zone configuration, so the
   // figure on screen is the one the server will charge.
@@ -318,7 +318,7 @@ export default function Checkout() {
   async function uploadOrderPhotos(orderId) {
     const links = {};
     for (const item of photoItems) {
-      // The photos framed in the personalization studio are already hosted —
+      // The photos framed in the personalization studio are already hosted -
       // they go straight to the order.
       const urls = (item.personalizationPhotos || []).map(p => p.url);
       const files = photoFiles[item.id] || [];
@@ -373,7 +373,7 @@ export default function Checkout() {
       errs.giftMessage = `Please keep your message under ${giftMessageLimit} characters`;
     }
     photoItems.forEach(item => {
-      // A photo the customer already framed in the studio counts — they are
+      // A photo the customer already framed in the studio counts - they are
       // not asked to upload the same picture twice.
       const alreadyFramed = (item.personalizationPhotos || []).length > 0;
       if (!photoFiles[item.id]?.length && !alreadyFramed) {
@@ -383,7 +383,7 @@ export default function Checkout() {
     return errs;
   };
 
-  // Builds the minimal, identifying-only payload for api/create-order.js — slugs and
+  // Builds the minimal, identifying-only payload for api/create-order.js - slugs and
   // quantities, never prices. The server looks up the real price for every item itself;
   // anything price-shaped sent from here is ignored server-side.
   function buildOrderItems() {
@@ -403,7 +403,7 @@ export default function Checkout() {
     );
   }
 
-  // The buyer — the person paying and the person we talk to about the order.
+  // The buyer - the person paying and the person we talk to about the order.
   function buildBuyer() {
     return {
       firstName: form.firstName.trim(),
@@ -422,7 +422,7 @@ export default function Checkout() {
     };
   }
 
-  // The recipient — only ever populated for a gift order. This is the address the
+  // The recipient - only ever populated for a gift order. This is the address the
   // parcel is actually delivered to.
   function buildRecipient() {
     if (!isGift) return null;
@@ -519,7 +519,7 @@ export default function Checkout() {
       image: '/logo.png',
       handler: async function (response) {
         // Photos are keyed by the server-issued Razorpay order id, so this is always
-        // the same id verify-payment will look up — no more locally-guessed order ids.
+        // the same id verify-payment will look up - no more locally-guessed order ids.
         let photoLinks = {};
         if (photoItems.length > 0) {
           setUploading(true);
@@ -576,7 +576,7 @@ export default function Checkout() {
             }
           }
           if (hasReferral) localStorage.removeItem('subwikha_referral');
-          // The order is through — the next checkout starts a fresh lead.
+          // The order is through - the next checkout starts a fresh lead.
           clearCheckoutSession();
 
           trackEvent('purchase', {
@@ -615,7 +615,7 @@ export default function Checkout() {
         contact: form.phone,
       },
       notes: {
-        // Merchant-only notes — never seen by the recipient. The address here is
+        // Merchant-only notes - never seen by the recipient. The address here is
         // always the delivery address (the recipient's, for a gift order).
         address: deliveryAddressLine(),
         gift_message: form.giftMessage,
@@ -624,7 +624,7 @@ export default function Checkout() {
       modal: {
         ondismiss: () => {
           setLoading(false);
-          // The customer closed the payment window — the lead stays, marked as
+          // The customer closed the payment window - the lead stays, marked as
           // a cancelled payment, so we can follow up.
           reportPaymentOutcome(created.razorpayOrderId, 'CANCELLED', 'Payment window closed');
           toast('Payment cancelled', { icon: '⚠' });
@@ -636,7 +636,7 @@ export default function Checkout() {
       const rzp = new window.Razorpay(options);
       rzp.on('payment.failed', (response) => {
         setLoading(false);
-        // The lead keeps the details either way — this just records what happened.
+        // The lead keeps the details either way - this just records what happened.
         reportPaymentOutcome(created.razorpayOrderId, 'FAILED', response?.error?.description);
         toast.error(`Payment failed: ${response.error.description}`);
       });
@@ -653,7 +653,7 @@ export default function Checkout() {
         <div className={styles.emptyContent}>
           <span className={styles.emptyIcon}>◇</span>
           <h2>Your cart is empty</h2>
-          <p>Your cart is empty — add a gift before checking out.</p>
+          <p>Your cart is empty - add a gift before checking out.</p>
           <Link to="/shop" className="btn-gold">Shop Gifts</Link>
         </div>
       </div>
@@ -698,7 +698,7 @@ export default function Checkout() {
               <OrderTypeOption
                 icon="💝"
                 title="Sending a gift to someone else"
-                description="We'll deliver it to them — and keep it a surprise."
+                description="We'll deliver it to them - and keep it a surprise."
                 selected={isGift}
                 onSelect={() => handleOrderTypeChange(ORDER_TYPE.GIFT)}
               />
@@ -793,7 +793,7 @@ export default function Checkout() {
             <h3 className={styles.sectionTitle}>How would you like to receive your order?</h3>
             <p className={styles.sectionHint}>
               {pickupAvailable
-                ? 'Your PIN code is in our main delivery area — you can have it delivered, or collect it free from our studio.'
+                ? 'Your PIN code is in our main delivery area - you can have it delivered, or collect it free from our studio.'
                 : 'Your PIN code decides what we can offer. Enter it above and we will show you the options.'}
             </p>
             <div className={styles.orderTypeGrid}>
@@ -846,12 +846,12 @@ export default function Checkout() {
             )}
           </div>
 
-          {/* Photo Upload — only if cart has photo products */}
+          {/* Photo Upload - only if cart has photo products */}
           {photoItems.length > 0 && (
             <div className={styles.formSection}>
               <h3 className={styles.sectionTitle}>
                 Upload Your Photos
-                <span className={styles.optional}> — Required for custom items</span>
+                <span className={styles.optional}> - Required for custom items</span>
               </h3>
               {photoItems.map(item => {
                 const files = photoFiles[item.id] || [];
@@ -953,7 +953,7 @@ export default function Checkout() {
                 <div>
                   <h3 className={styles.sectionTitle} id="surpriseLabel">Surprise Gift</h3>
                   <p className={styles.sectionHint} id="surpriseHint">
-                    Keep the surprise intact — we never reveal your name or your contact details unless you ask us to.
+                    Keep the surprise intact - we never reveal your name or your contact details unless you ask us to.
                   </p>
                 </div>
                 <label className={styles.switch}>
@@ -1008,7 +1008,7 @@ export default function Checkout() {
                   <p className={styles.checkHint}>
                     💌 {form.giftMessage.trim()
                       ? 'Your message below will be printed on the gift note.'
-                      : 'Add a personal message below — we will print it on the gift note.'}
+                      : 'Add a personal message below - we will print it on the gift note.'}
                   </p>
                 </div>
               )}
@@ -1022,7 +1022,7 @@ export default function Checkout() {
             </h3>
             {isGift && (
               <p className={styles.sectionHint}>
-                Write a sweet message for your loved one 💌 — we'll print it on a handwritten-style note.
+                Write a sweet message for your loved one 💌 - we'll print it on a handwritten-style note.
               </p>
             )}
             <div className={styles.fieldWrap}>
@@ -1041,7 +1041,7 @@ export default function Checkout() {
               />
               <div className={styles.counterRow}>
                 <span className={styles.counterHint}>
-                  {isGift ? 'Keep it short and sweet — it fits beautifully on the note.' : 'We will pass this along with your order.'}
+                  {isGift ? 'Keep it short and sweet - it fits beautifully on the note.' : 'We will pass this along with your order.'}
                 </span>
                 <span className={`${styles.counter} ${form.giftMessage.length > giftMessageLimit * 0.9 ? styles.counterNearLimit : ''}`}>
                   {form.giftMessage.length} / {giftMessageLimit}
@@ -1060,7 +1060,7 @@ export default function Checkout() {
                     {form.giftMessage.trim() || 'Your message will appear here…'}
                   </p>
                   <span className={styles.noteFrom}>
-                    {hideIdentity && isSurprise ? '— From someone who loves you' : '— With love'}
+                    {hideIdentity && isSurprise ? '- From someone who loves you' : '- With love'}
                   </span>
                 </div>
               </div>
@@ -1099,7 +1099,7 @@ export default function Checkout() {
             <div className={styles.summaryGiftBadge}>
               <span aria-hidden="true">💝</span>
               <span>
-                <strong>Gift order</strong> — delivering to{' '}
+                <strong>Gift order</strong> - delivering to{' '}
                 {form.recipientName.trim() || 'the recipient'}
                 {form.recipientCity.trim() ? `, ${form.recipientCity.trim()}` : ''}.
                 {isSurprise && hideIdentity
@@ -1243,7 +1243,7 @@ function OrderTypeOption({ icon, title, description, selected, onSelect, disable
 
 /**
  * Shows what the customer will pay for delivery, the moment their PIN code
- * is complete — and, if we don't deliver there, says so plainly and offers
+ * is complete - and, if we don't deliver there, says so plainly and offers
  * them a way to reach us.
  */
 function DeliveryZoneStatus({ pincode, zone, unservable, pickupAvailable, isPickup }) {

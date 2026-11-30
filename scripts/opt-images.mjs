@@ -12,7 +12,7 @@ for (const f of files) {
   const out = await sharp(src)
     .webp({ quality: 74, effort: 6, smartSubsample: true })
     .toBuffer();
-  // Only keep the smaller file — never make an image bigger.
+  // Only keep the smaller file - never make an image bigger.
   if (out.length < src.length) {
     fs.writeFileSync(p, out);
     after += out.length;

@@ -1,4 +1,4 @@
-// Thin wrapper around GA4's gtag (loaded in index.html) — every call is guarded so
+// Thin wrapper around GA4's gtag (loaded in index.html) - every call is guarded so
 // nothing throws if analytics hasn't loaded yet (ad blockers, slow network, GA4 script
 // still in flight) or during local dev. See index.html for the gtag() bootstrap.
 export function trackEvent(name, params = {}) {
@@ -11,7 +11,7 @@ export function trackEvent(name, params = {}) {
   }
 }
 
-// Standard GA4 Ecommerce "item" shape — https://developers.google.com/analytics/devguides/collection/ga4/ecommerce
+// Standard GA4 Ecommerce "item" shape - https://developers.google.com/analytics/devguides/collection/ga4/ecommerce
 export function toGaItem(product, extra = {}) {
   return {
     item_id: product.slug || String(product.id),

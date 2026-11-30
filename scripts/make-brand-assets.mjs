@@ -3,9 +3,9 @@
 // The master is one drawing, and it is worth being precise about what is in
 // it, because everything below is cut along its own lines:
 //
-//   • an interlocked SH ligature — the shop's initials, in one letterform;
+//   • an interlocked SH ligature - the shop's initials, in one letterform;
 //   • a brush stroke that leaves the S and sweeps right, tapering to a point
-//     — the gesture of something being written by hand and then given away;
+//     - the gesture of something being written by hand and then given away;
 //   • the artwork's own lettering, "SUBW⟨nib⟩KHA'S HUB", in which the "I" is
 //     not a letter but a fountain-pen nib;
 //   • the tagline, "WHERE MEMORIES BECOME GIFTS".
@@ -31,7 +31,7 @@
 //
 // One more thing happens here. The master is champagne gold (#c9a872); the
 // site is gold #d4af37. Close enough to be friends, far enough apart to be
-// strangers — as they were, the mark looked like it belonged somewhere else.
+// strangers - as they were, the mark looked like it belonged somewhere else.
 // So the gold is restated in the site's own colour, keeping the artwork's
 // shading and its white keyline. Nothing is redrawn. Only the colour is
 // restated, so the mark and the type are finally the same material.
@@ -39,7 +39,7 @@
 // Run it with:  npm run assets
 // It also runs automatically before every production build, because a missing
 // favicon is a broken brand. If it cannot run (no sharp, an unusual file) it
-// says so and lets the build continue — the committed assets are still there.
+// says so and lets the build continue - the committed assets are still there.
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +53,7 @@ const SRC = pub('logo.png');
 // enough to tell "mark" from "background".
 const INK = 40;
 // The mark is cut out of a black canvas, so the tile behind it is the same
-// black — otherwise the mark shows up as a darker rectangle inside a lighter
+// black - otherwise the mark shows up as a darker rectangle inside a lighter
 // square.
 const BLACK = '#000000';
 
@@ -122,8 +122,8 @@ function gapsIn(from, to) {
 const minGap = Math.max(4, Math.round(artHeight * 0.015));
 
 /* The artwork is separated into bands by the empty rows between its parts:
-   the monogram, then the wordmark, then the tagline. Every band is kept —
-   nothing is cropped off — and the parts are written out as they are. */
+   the monogram, then the wordmark, then the tagline. Every band is kept -
+   nothing is cropped off - and the parts are written out as they are. */
 const bands = [];
 {
   const gaps = gapsIn(artTop, artBottom).filter((g) => g.length >= minGap);
@@ -136,7 +136,7 @@ const bands = [];
 }
 
 // The monogram is the first band. The last two are the wordmark and the
-// tagline — in that order, and the wordmark is the larger of the two.
+// tagline - in that order, and the wordmark is the larger of the two.
 const markBand = bands[0];
 const nameBand = bands.length >= 3 ? bands[bands.length - 2] : bands[bands.length - 1];
 const tagBand = bands.length >= 3 ? bands[bands.length - 1] : null;
@@ -177,7 +177,7 @@ function xRangeOf(from, to) {
 /* ── Where does the ligature end and the brush stroke begin? ──────────────
    The stroke leaves the S and runs to the right edge of the artwork. It is
    recognisable because, for its whole length, a column through it holds a
-   single stroke of even height — whereas the letters hold several runs, or
+   single stroke of even height - whereas the letters hold several runs, or
    one that changes shape. So the stroke is found by walking left from the
    edge and stopping where that stops being true.
 
@@ -204,13 +204,13 @@ const strokeLeft = ligatureRight + 1;
 const strokeRight = markSpan.right;
 
 /* ── Where is the nib? ────────────────────────────────────────────────────
-   In the wordmark, the "I" of SUBWIKHA is not a letter — it is a fountain-pen
+   In the wordmark, the "I" of SUBWIKHA is not a letter - it is a fountain-pen
    nib, and it is taller than the letters around it, reaching past their
    cap-height and below their baseline. It is also a shape of its own, not
    joined to any letter, which is what makes it easy to pick out: it is the
    only thing in the band that reaches the top of it.
 
-   The nib is drawn in two pieces — the spearhead, and the shaft below it —
+   The nib is drawn in two pieces - the spearhead, and the shaft below it -
    with its own decoration between, so the pieces have to be gathered back
    together. The band is broken into its separate shapes, the one that
    reaches highest is taken as the spearhead, and everything that sits
@@ -276,7 +276,7 @@ function findNib(from, to) {
 /**
  * Turns a black canvas into transparency.
  *
- * The artwork is gold and cream on black, which is the brand — but a black
+ * The artwork is gold and cream on black, which is the brand - but a black
  * box cannot sit on a light surface, and it cannot be laid over a photograph
  * without a visible rectangle. So the black becomes transparent: the
  * brightness of each pixel decides how opaque it is, and the gold and the
@@ -412,7 +412,7 @@ fs.writeFileSync(pub('logo-name-gold.webp'), await toBrandGold(nameCut));
 
 /* ── The rule ──────────────────────────────────────────────────────────────
    The brush stroke that leaves the S is the brand's own gesture: it starts
-   heavy and lifts off to a point. Laid flat, it is a calligraphic rule — the
+   heavy and lifts off to a point. Laid flat, it is a calligraphic rule - the
    same stroke, running under the name, fading away at the far end instead of
    ending in a hard edge.
 
@@ -446,7 +446,7 @@ fs.writeFileSync(pub('logo-rule.webp'), rule);
 /* ── The square logo, for the schema and for anything that needs one ─────
    Search engines want a square logo for an organisation, and the master
    file is a square canvas with the whole drawing on it. So the drawing is
-   trimmed to its ink and centred on a black square — the same picture, just
+   trimmed to its ink and centred on a black square - the same picture, just
    with the dead margin taken off. */
 const fullSpan = xRangeOf(artTop, artBottom);
 const squareSide = 1000;
@@ -523,7 +523,7 @@ fs.writeFileSync(pub('favicon.ico'), packIco([
   { size: 48, png: icon48 },
 ]));
 
-/* favicon.svg — the ligature, embedded as a PNG inside an SVG so that it
+/* favicon.svg - the ligature, embedded as a PNG inside an SVG so that it
    stays crisp at whatever size the browser asks for. The PNG is palettised
    and kept small, because a favicon is fetched on every page. */
 const markBuf = await sharp(pub('logo-ligature-gold.webp')).png().toBuffer();
@@ -541,7 +541,7 @@ fs.writeFileSync(pub('favicon.svg'), Buffer.from(
   `width="${markSvgMeta.width}" height="${markSvgMeta.height}"/></svg>`
 ));
 
-/* safari-pinned-tab.svg — Safari's mask icon is painted as a flat shape, so
+/* safari-pinned-tab.svg - Safari's mask icon is painted as a flat shape, so
    the mark is turned into its silhouette: the ink becomes the alpha, the
    colour becomes black (Safari colours it itself). */
 const inkAlpha = await sharp(markBuf)

@@ -19,7 +19,7 @@ function dateNDaysFromNow(days) {
 // things: it sends a reminder email exactly 7 days before a saved gift date
 // (recurring reminders roll forward a year instead of being marked notified,
 // since there is no other scheduler in this project), it runs the checkout-lead
-// sweep — marking stale checkouts abandoned, purging old unconverted leads and
+// sweep - marking stale checkouts abandoned, purging old unconverted leads and
 // emailing the daily summary, and it sends the one-time review nudge to
 // customers whose order was delivered a few days ago and who have not reviewed
 // yet.
@@ -60,8 +60,8 @@ export default async function handler(req, res) {
             type: NOTIFICATION_TYPE.ORDER_FEEDBACK_REQUEST,
             to: request.customerEmail,
             subject: 'A gentle nudge about your Subwikha\'s Hub order 💝',
-            html: `<p>Hi ${firstName},</p><p>We would still love to hear what you thought of your gift. It takes less than a minute, and every word goes straight to the people who made it.</p><p><a href="${link}">Share your feedback</a></p><p>Thank you for shopping with Subwikha's Hub — Where Memories Become Gifts.</p>`,
-            text: `Hi ${firstName},\n\nWe would still love to hear what you thought of your gift. It takes less than a minute.\n\nShare your feedback: ${link}\n\nThank you for shopping with Subwikha's Hub — Where Memories Become Gifts.`,
+            html: `<p>Hi ${firstName},</p><p>We would still love to hear what you thought of your gift. It takes less than a minute, and every word goes straight to the people who made it.</p><p><a href="${link}">Share your feedback</a></p><p>Thank you for shopping with Subwikha's Hub - Where Memories Become Gifts.</p>`,
+            text: `Hi ${firstName},\n\nWe would still love to hear what you thought of your gift. It takes less than a minute.\n\nShare your feedback: ${link}\n\nThank you for shopping with Subwikha's Hub - Where Memories Become Gifts.`,
             orderId: request.orderId,
             useCustomerTemplate: true,
           });

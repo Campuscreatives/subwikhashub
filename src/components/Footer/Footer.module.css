@@ -28,7 +28,7 @@
 .brand {}
 
 /* The brand identity, in the footer's size.
-   Only the spacing belongs here — the lockup's own layout is set inside
+   Only the spacing belongs here - the lockup's own layout is set inside
    BrandLogo, and overriding `display` here would collapse it. */
 .logo {
   margin-bottom: 30px;

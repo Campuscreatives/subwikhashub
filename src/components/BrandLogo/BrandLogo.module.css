@@ -1,4 +1,4 @@
-/* The brand identity — one mark.
+/* The brand identity - one mark.
  *
  * Three pieces of the shop's own artwork, each doing one job:
  *   the ligature (the SH), the name (live type, with the artwork's pen-nib
@@ -25,7 +25,7 @@
   line-height: 1;
 }
 
-/* The monogram. Its own proportions are kept — the drawing is a tall
+/* The monogram. Its own proportions are kept - the drawing is a tall
    interlocked ligature, and squashing it would break the letters. */
 .mark {
   display: block;
@@ -75,7 +75,7 @@
   white-space: nowrap;
 }
 
-/* The rule — the ribbon, laid flat. It is drawn thick at the left and
+/* The rule - the ribbon, laid flat. It is drawn thick at the left and
    tapering to a point at the right, so it needs no gradient to fade it. */
 .rule {
   position: absolute;
@@ -106,8 +106,8 @@
    The way the artwork was drawn: the monogram on top, the name beneath it,
    the tagline below that, and the ribbon running under the whole thing.
 
-   This is the arrangement for a place with room to breathe — the footer, the
-   splash — where the identity is the subject rather than a label in the
+   This is the arrangement for a place with room to breathe - the footer, the
+   splash - where the identity is the subject rather than a label in the
    corner. Side by side it is the arrangement for a header, where the name
    has to sit beside other things and be read, not admired.
 
@@ -127,7 +127,7 @@
 .stacked .tag { font-size: 0.66rem; letter-spacing: 0.32em; }
 .stacked .rule { left: 0; right: 0; height: 9px; }
 
-/* ── On a phone the tagline goes — the monogram and the name are what
+/* ── On a phone the tagline goes - the monogram and the name are what
    identify the shop, and the tagline is one tap away on the homepage. ─── */
 @media (max-width: 560px) {
   .md .tag { display: none; }

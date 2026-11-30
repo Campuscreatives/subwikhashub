@@ -5,19 +5,19 @@ import styles from './PersonalizeModal.module.css';
 /**
  * The crop box.
  *
- * Performance notes — this is the one part of the modal that runs at 60fps, so
+ * Performance notes - this is the one part of the modal that runs at 60fps, so
  * it deliberately does NOT re-render React on every pointer move:
  *
  *  • While dragging, the transform is written straight to the DOM node
  *    (requestAnimationFrame → `style.transform`). React state is only touched
  *    when the drag ends (or when the zoom slider moves).
- *  • The photo is a single <img> moved with `transform` only — no width/height
+ *  • The photo is a single <img> moved with `transform` only - no width/height
  *    changes, no layout, so the browser keeps it on the GPU.
  *  • The zoom slider and the buttons are the accessible equivalents of pinch,
  *    so nothing here depends on a touch gesture.
  *
  * The crop is stored as a ZOOM plus an OFFSET IN FRACTIONS of the crop box, so
- * the same crop looks identical in the preview, in the cart and on the print —
+ * the same crop looks identical in the preview, in the cart and on the print -
  * whatever size it is drawn at.
  */
 export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
@@ -150,7 +150,7 @@ export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
   };
 
   // The wheel listener is attached by hand because React registers its own
-  // wheel handlers as passive — a passive listener cannot stop the page from
+  // wheel handlers as passive - a passive listener cannot stop the page from
   // scrolling behind the cropper.
   useEffect(() => {
     const el = canvasRef.current;
@@ -185,7 +185,7 @@ export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
           style={{ aspectRatio: `${aspect}` }}
           onPointerDown={onPointerDown}
         >
-          {/* The frame is always rendered — the photo has to be in the DOM to
+          {/* The frame is always rendered - the photo has to be in the DOM to
               report its own size, which is what makes the "cover" size
               possible. Until then it simply fills the box. */}
           <div

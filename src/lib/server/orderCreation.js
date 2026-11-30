@@ -2,12 +2,12 @@
 //
 // Lives in src/lib/server/ rather than api/ so it is never turned into a
 // serverless function of its own, and is only ever pulled into the client
-// bundle if some client file imports it — none do.
+// bundle if some client file imports it - none do.
 //
 // The order creation lives here (rather than inside api/verify-payment.js) so
 // that BOTH the browser's payment callback and the Razorpay webhook can run
 // exactly the same code. That matters: if a customer closes the browser right
-// after paying, the webhook is what saves the order — and both paths must
+// after paying, the webhook is what saves the order - and both paths must
 // produce the same order, exactly once.
 import admin from 'firebase-admin';
 import {
@@ -71,7 +71,7 @@ export function sanitizeRecipient(recipient) {
   };
 }
 
-/** "12 Main St, Coimbatore, Tamil Nadu - 641029" — the one-line address we store and show. */
+/** "12 Main St, Coimbatore, Tamil Nadu - 641029" - the one-line address we store and show. */
 export function formatAddressLine(parts) {
   if (!parts?.address) return '';
   const tail = [parts.city, parts.state].filter(Boolean).join(', ');
@@ -80,10 +80,10 @@ export function formatAddressLine(parts) {
 
 /**
  * The delivery details of a gift order must be complete before we take the
- * money — a parcel that can't be addressed is a parcel that can't be sent.
+ * money - a parcel that can't be addressed is a parcel that can't be sent.
  *
  * A pickup order is collected from the studio, so the recipient needs no
- * address — just who they are and how to reach them.
+ * address - just who they are and how to reach them.
  */
 export function recipientProblem(recipient, deliveryMethod) {
   if (!recipient?.name) return 'Recipient name is required.';
@@ -99,7 +99,7 @@ export function recipientProblem(recipient, deliveryMethod) {
 /**
  * Creates the paid order for a captured payment.
  *
- * Everything comes from the pending order — the document api/create-order.js
+ * Everything comes from the pending order - the document api/create-order.js
  * wrote when the customer pressed Pay, after validating their details and
  * pricing the delivery. Nothing the browser sends at this point is trusted.
  *
@@ -126,13 +126,13 @@ export async function createPaidOrder(db, { razorpayOrderId, razorpayPaymentId, 
       if (pending.consumed) {
         alreadyProcessed = true;
         existingGrandTotal = pending.grandTotal;
-        return; // no writes — nothing left to do, already processed by an earlier call
+        return; // no writes - nothing left to do, already processed by an earlier call
       }
 
       // ── Resolve the final buyer / recipient ───────────────────────────
       // The pending order holds the copy of these details that the server
       // validated when the order was created (before payment). It wins over
-      // whatever the browser sends now — a tampered request can't rewrite
+      // whatever the browser sends now - a tampered request can't rewrite
       // the recipient or the surprise flags after the money has moved.
       const pendingIsNewStyle = typeof pending.orderType === 'string';
       // Whether this pending order carries the delivery information added with
@@ -163,7 +163,7 @@ export async function createPaidOrder(db, { razorpayOrderId, razorpayPaymentId, 
       // ── Delivery ──────────────────────────────────────────────────────
       // The pending order already carries the delivery decision the server
       // made (method, zone, charge) after validating the pincode against the
-      // owner's zone configuration. We inherit it — the browser never gets a
+      // owner's zone configuration. We inherit it - the browser never gets a
       // say in the price, only in the method.
       const finalDeliveryMethod = pending.deliveryMethod === DELIVERY_METHOD.PICKUP
         ? DELIVERY_METHOD.PICKUP
@@ -205,7 +205,7 @@ export async function createPaidOrder(db, { razorpayOrderId, razorpayPaymentId, 
       });
 
       // Payment is already captured by Razorpay at this point, so an oversell is
-      // recorded rather than silently dropped — the order is still created so the
+      // recorded rather than silently dropped - the order is still created so the
       // money is accounted for, flagged for a human to resolve.
       snaps.forEach((snap, i) => {
         tx.update(refs[i], { stock: admin.firestore.FieldValue.increment(-targets[i].qty) });
@@ -245,7 +245,7 @@ export async function createPaidOrder(db, { razorpayOrderId, razorpayPaymentId, 
         // ── Recipient ──
         // The recipient's own details live in their own table (giftRecipients)
         // so they stay separable from the order and payment data. This is just
-        // the pointer — the document id is the order id, so reading it is a
+        // the pointer - the document id is the order id, so reading it is a
         // direct get, never a query. Null on a self order.
         recipientId: finalGiftOrder ? giftRecipientId(razorpayOrderId) : null,
         // ── Surprise handling ──
@@ -290,7 +290,7 @@ export async function createPaidOrder(db, { razorpayOrderId, razorpayPaymentId, 
 
       // ── The checkout lead ──
       // The lead was created BEFORE the payment started (that is the whole
-      // point of it — so an abandoned checkout is never lost). Now it is
+      // point of it - so an abandoned checkout is never lost). Now it is
       // converted: paid, completed, and linked to the order it became.
       if (pending.leadId) {
         tx.set(db.collection(CHECKOUT_LEADS_COLLECTION).doc(pending.leadId), {

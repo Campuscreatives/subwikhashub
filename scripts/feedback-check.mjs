@@ -18,7 +18,7 @@ function check(label, condition, detail = '') {
     console.log(`  ok   ${label}`);
   } else {
     failures++;
-    console.log(`  FAIL ${label}${detail ? ` — ${detail}` : ''}`);
+    console.log(`  FAIL ${label}${detail ? ` - ${detail}` : ''}`);
   }
 }
 

@@ -18,8 +18,8 @@ export default function WelcomePopup() {
     //
     // A full-screen overlay is the largest thing on screen, and Chrome records
     // the Largest Contentful Paint from whatever is visible. On the shop grid
-    // — where a couple of dozen product photographs are still arriving over a
-    // slow connection — the popup's own text was being recorded as the LCP
+    // - where a couple of dozen product photographs are still arriving over a
+    // slow connection - the popup's own text was being recorded as the LCP
     // instead of the products the visitor came for. Waiting for 'load' means
     // the photographs are on screen first and the popup is simply a welcome.
     let timer = null;
@@ -36,7 +36,7 @@ export default function WelcomePopup() {
   }, []);
 
   // If the mobile menu opens while this is already showing (or about to show), get out
-  // of the way instead of visually stacking on top of it / blocking the burger button —
+  // of the way instead of visually stacking on top of it / blocking the burger button -
   // see the matching event dispatch in Navbar.jsx.
   useEffect(() => {
     const onMobileMenu = (e) => {

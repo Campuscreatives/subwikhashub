@@ -3,11 +3,11 @@ import { getDb, createPaidOrder } from '../src/lib/server/orderCreation.js';
 import { sendOrderNotifications } from './verify-payment.js';
 
 /**
- * Razorpay webhook — the safety net for the order.
+ * Razorpay webhook - the safety net for the order.
  *
  * The browser calls api/verify-payment.js after the payment modal closes, but
  * a customer can close the tab the instant they press Pay. When that happens
- * Razorpay has captured the money and nobody told us — until this webhook
+ * Razorpay has captured the money and nobody told us - until this webhook
  * arrives. It creates the order from the same pending order the browser would
  * have used, so the two paths produce identical results.
  *
@@ -62,7 +62,7 @@ export default async function handler(req, res) {
   if (!secret) {
     // Without the secret we cannot tell a real webhook from a forged one, so
     // we do nothing at all. The browser's verify-payment path still works.
-    console.warn('razorpay-webhook: RAZORPAY_WEBHOOK_SECRET is not set — ignoring webhook.');
+    console.warn('razorpay-webhook: RAZORPAY_WEBHOOK_SECRET is not set - ignoring webhook.');
     res.status(503).json({ ok: false, error: 'Webhook not configured.' });
     return;
   }
@@ -83,7 +83,7 @@ export default async function handler(req, res) {
   const paymentId = payment?.id;
 
   if (!event || !orderId || !paymentId) {
-    // An event we don't act on (e.g. payment.failed, refund.created) — ack it
+    // An event we don't act on (e.g. payment.failed, refund.created) - ack it
     // so Razorpay stops retrying.
     res.status(200).json({ ok: true, ignored: event || 'unknown' });
     return;
@@ -117,7 +117,7 @@ export default async function handler(req, res) {
     res.status(200).json({ ok: true, orderId, alreadyProcessed: result.alreadyProcessed });
   } catch (err) {
     if (err.userMessage) {
-      // The pending order is missing or incomplete — nothing we can create.
+      // The pending order is missing or incomplete - nothing we can create.
       console.error('razorpay-webhook: could not create the order:', err.userMessage);
       res.status(200).json({ ok: false, error: err.userMessage });
       return;

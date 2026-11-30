@@ -103,7 +103,7 @@ export default function PatternEcho({ onComplete }) {
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '360px', lineHeight: '1.7' }}>
             Watch the emoji sequence, then repeat it by clicking. Sequence grows each round.
-            Only 2 mistakes allowed — it's game over after that. Go up to 10 rounds!
+            Only 2 mistakes allowed - it's game over after that. Go up to 10 rounds!
           </p>
           <button className="btn-gold" onClick={begin}>Start Game</button>
         </div>
@@ -163,7 +163,7 @@ export default function PatternEcho({ onComplete }) {
           </div>
 
           <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-            Sequence length: {sequence.length} &nbsp;|&nbsp; Step {phase === 'input' ? playerIndex + 1 : '—'} / {sequence.length}
+            Sequence length: {sequence.length} &nbsp;|&nbsp; Step {phase === 'input' ? playerIndex + 1 : '-'} / {sequence.length}
           </p>
         </>
       )}

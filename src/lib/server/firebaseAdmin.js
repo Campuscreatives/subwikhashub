@@ -2,10 +2,10 @@
 // function that reads or writes Firestore.
 //
 // Why this file exists: every one of those functions used to do the same three
-// lines —
+// lines -
 //     const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 //     admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-// — and every one of them failed in the same silent way. `JSON.parse(undefined)`
+// - and every one of them failed in the same silent way. `JSON.parse(undefined)`
 // throws "undefined is not valid JSON", the function's catch-all turns it into
 // a 500, and the customer sees "Something went wrong" while the real problem
 // (a missing or mangled environment variable) never leaves the log.
@@ -29,7 +29,7 @@ import admin from 'firebase-admin';
  *
  * The API handlers catch this separately, so the customer gets an honest
  * "we are having trouble taking orders right now" instead of a generic
- * apology — and the log gets the exact reason.
+ * apology - and the log gets the exact reason.
  */
 export class FirebaseNotConfiguredError extends Error {
   constructor(message) {
@@ -65,7 +65,7 @@ export function readServiceAccount(raw) {
     text = text.slice(1, -1).replace(/\\"/g, '"');
   }
 
-  // A single-line value is almost always base64 — it is the only way to keep
+  // A single-line value is almost always base64 - it is the only way to keep
   // the newlines intact through a dashboard that strips them.
   if (!text.startsWith('{')) {
     const decoded = Buffer.from(text, 'base64').toString('utf8').trim();

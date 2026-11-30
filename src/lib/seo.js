@@ -1,10 +1,10 @@
 // Head + structured-data builders shared by two consumers:
-//   1. scripts/prerender.mjs  — writes them into the static HTML of every route
-//   2. src/components/Seo     — renders the SAME object via react-helmet-async at runtime
+//   1. scripts/prerender.mjs  - writes them into the static HTML of every route
+//   2. src/components/Seo     - renders the SAME object via react-helmet-async at runtime
 // Because both come from one object, the crawler-visible <head> and the in-browser <head>
 // can't disagree (no duplicate/conflicting canonicals, titles or schema).
 //
-// Plain ES module, no browser APIs — importable from Node.
+// Plain ES module, no browser APIs - importable from Node.
 import { products, categories } from '../data/products.js';
 import {
   SITE, BASE, abs, rupee, priceOf, PRICE_RANGE, PRICE_MIN, PRICE_MAX, SUMMARY, CITY_LINE, DELIVERY_SUMMARY, goodImages,
@@ -80,7 +80,7 @@ export function orgAndStoreSchema() {
         // Coimbatore that people can collect from, and an online store that
         // takes orders and posts them anywhere in India. Saying so plainly is
         // what lets Google treat this as a business rather than just a
-        // website. Every fact here comes from SITE (the business brief) — no
+        // website. Every fact here comes from SITE (the business brief) - no
         // address, phone number or rating is invented.
         '@type': ['LocalBusiness', 'OnlineStore'],
         '@id': abs('/#store'),
@@ -118,7 +118,7 @@ export function orgAndStoreSchema() {
 }
 
 /**
- * The About page — it is a page *about the organisation*, so it says so.
+ * The About page - it is a page *about the organisation*, so it says so.
  * `about` points at the Organization, which is what connects the page to the
  * brand entity.
  */
@@ -139,7 +139,7 @@ export function aboutPageSchema() {
 }
 
 /**
- * The Contact page — a ContactPage, pointing at the organisation, with the
+ * The Contact page - a ContactPage, pointing at the organisation, with the
  * contact details that are actually published (email, Instagram, the city).
  * No phone number is invented: SITE.phone is null until the owner sets it.
  */
@@ -159,7 +159,7 @@ export function contactPageSchema() {
 }
 
 /**
- * The blog index — a Blog, with every guide it holds. This is what tells a
+ * The blog index - a Blog, with every guide it holds. This is what tells a
  * search engine that these are guides about gifting rather than nine
  * unrelated pages.
  */
@@ -219,7 +219,7 @@ export function breadcrumbSchema(items) {
 /**
  * The page itself.
  *
- * Every page on the site describes itself with this — its name, its URL, the
+ * Every page on the site describes itself with this - its name, its URL, the
  * site it belongs to, the business it is about, and its breadcrumb trail. It
  * is what tells an AI engine (or a rich result) "this URL is a page about
  * this shop", not just "a URL that happens to contain some text".
@@ -335,7 +335,7 @@ export function productSchema(p, { outOfStock, rating } = {}) {
     : { '@type': 'AggregateOffer', lowPrice: String(low), highPrice: String(high), offerCount: p.priceVariants.length, ...common };
 
   // What the buyer can change, stated where a machine can read it. The same
-  // facts are in the description and on the page — this is the same list, in
+  // facts are in the description and on the page - this is the same list, in
   // a form an answer engine can quote.
   const properties = [];
   (p.customOptions || []).forEach((o) => {
@@ -362,8 +362,8 @@ export function productSchema(p, { outOfStock, rating } = {}) {
 
   // The customer's own reviews, when there are any.
   //
-  // These come from the shop's published review list — the server returns
-  // approved reviews and nothing else — so the rating is the real one. At
+  // These come from the shop's published review list - the server returns
+  // approved reviews and nothing else - so the rating is the real one. At
   // build time there is no database to ask, so the static HTML carries the
   // product without a rating; the browser fills it in from the same reviews
   // the page is already showing. A product with no published reviews gets no
@@ -409,7 +409,7 @@ export function productSchema(p, { outOfStock, rating } = {}) {
     ...(goodImages(p).length ? { image: goodImages(p).map(abs) } : {}),
     brand: { '@type': 'Brand', name: SITE.name },
     // The catalogue's own category label ("Resin Coasters"), not its internal
-    // slug — this is what a shopper would call it.
+    // slug - this is what a shopper would call it.
     category: categoryLabel(p.category),
     ...(p.occasion?.length ? { disambiguatingDescription: `Best for ${p.occasion.join(', ')}.` } : {}),
     ...(properties.length ? { additionalProperty: properties } : {}),
@@ -436,7 +436,7 @@ export function articleSchema(post) {
     isPartOf: { '@id': abs('/#website') },
     // The guides are written by the shop itself, so the shop is the author.
     // There is no separate named author with a profile page, and inventing one
-    // would be a fake author profile — so the Organization is named instead.
+    // would be a fake author profile - so the Organization is named instead.
     author: { '@id': abs('/#organization') },
     publisher: { '@id': abs('/#organization') },
   };
@@ -448,11 +448,11 @@ function head({
   datePublished, dateModified, breadcrumb, pageSchema,
 }) {
   // Every page describes itself. The WebPage object is added here rather than in
-  // each caller, so no page can forget it — and because both the prerender and
+  // each caller, so no page can forget it - and because both the prerender and
   // the runtime <Seo> component render this same object, the two can't disagree.
   //
-  // A page that IS something more specific — an AboutPage, a CollectionPage, a
-  // product — passes that schema in as `pageSchema` instead, so one URL never
+  // A page that IS something more specific - an AboutPage, a CollectionPage, a
+  // product - passes that schema in as `pageSchema` instead, so one URL never
   // ends up with two page-level schemas describing it.
   const webPage = pageSchema || webPageSchema({
     name: title,
@@ -471,7 +471,7 @@ function head({
     path,
     canonical: abs(path === '/' ? '/' : path),
     image: abs(image || SITE.ogImage),
-    imageAlt: imageAlt || `${SITE.name} — ${SITE.tagline}`,
+    imageAlt: imageAlt || `${SITE.name} - ${SITE.tagline}`,
     isDefaultImage: !image,
     type,
     robots,
@@ -486,8 +486,8 @@ const HOME = crumb('Home', '/');
 /**
  * The shop's own word for a product's category.
  *
- * The catalogue stores an internal slug ("coasters", "pipe"); a shopper — or a
- * search engine — calls it "Resin Coasters". Falls back to the slug if the
+ * The catalogue stores an internal slug ("coasters", "pipe"); a shopper - or a
+ * search engine - calls it "Resin Coasters". Falls back to the slug if the
  * catalogue ever holds a category the list here does not know.
  */
 function categoryLabel(slug) {
@@ -551,7 +551,7 @@ export const staticHeads = {
   }),
   shipping: () => head({
     title: `Shipping, Delivery Time & Charges in India${suffix}`,
-    description: `How shipping works at ${SITE.name}: making time by product, ${SITE.transitTime} courier delivery, and charges from your PIN code — ${rupee(SITE.deliveryChargeFrom)} local, ${rupee(SITE.deliveryChargeIndia)} rest of India.`,
+    description: `How shipping works at ${SITE.name}: making time by product, ${SITE.transitTime} courier delivery, and charges from your PIN code - ${rupee(SITE.deliveryChargeFrom)} local, ${rupee(SITE.deliveryChargeIndia)} rest of India.`,
     path: '/shipping',
     jsonLd: [breadcrumbSchema([HOME, crumb('Shipping', '/shipping')])],
   }),
@@ -642,7 +642,7 @@ export function productHead(p, opts = {}) {
     image: goodImages(p)[0],
     imageAlt: productImageAlt(p, 0),
     type: 'product',
-    // The product IS this page, so the Product schema is the page schema —
+    // The product IS this page, so the Product schema is the page schema -
     // there is no second, generic WebPage describing the same URL.
     //
     // Every product gets one, including the Custom Fridge Magnet, whose
@@ -685,7 +685,7 @@ export function giftHead(g, list) {
 }
 
 /**
- * The local landing page — /gift-shops-in-coimbatore.
+ * The local landing page - /gift-shops-in-coimbatore.
  *
  * It carries the same schema the other pages do, plus the shop's local
  * details, so a search engine can match it to "gift shops in Coimbatore"
@@ -714,7 +714,7 @@ export function blogHead(post) {
     image: post.image,
     imageAlt: post.imageAlt,
     type: 'article',
-    // The real publication date of the guide — an AI engine deciding whether a
+    // The real publication date of the guide - an AI engine deciding whether a
     // page is current reads this, so it must be the actual date, never today's.
     datePublished: post.date,
     dateModified: post.updatedDate || post.date,
@@ -728,9 +728,9 @@ export function blogHead(post) {
 // Descriptive alt text, built from real product fields (name + what it is + where it's
 // made) rather than "image1". Image 0 is the hero shot; later ones say which view they are.
 export function productImageAlt(p, i = 0) {
-  const what = p.tagline ? ` — ${p.tagline.toLowerCase()}` : '';
+  const what = p.tagline ? ` - ${p.tagline.toLowerCase()}` : '';
   const base = `${p.name}${what}, handmade in ${SITE.city}`;
-  return i === 0 ? base : `${base} — another view of the same handmade gift`;
+  return i === 0 ? base : `${base} - another view of the same handmade gift`;
 }
 
 // ───────────────────────── <head> HTML for prerender ─────────────────────────

@@ -7,9 +7,9 @@ import styles from './AdminLogin.module.css';
 
 // Real auth: this account must already exist in Firebase Console → Authentication →
 // Users (Email/Password provider), and it must be the account allow-listed in
-// firestore.rules / storage.rules — matched by its email OR by its user id (UID).
+// firestore.rules / storage.rules - matched by its email OR by its user id (UID).
 // There is no self-registration path anywhere in this app, so knowing the address
-// alone doesn't grant access — only that account's password does.
+// alone doesn't grant access - only that account's password does.
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,7 +25,7 @@ export default function AdminLogin() {
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
       // The password was right, but this is not the shop's admin account. Say
-      // so and sign out again — otherwise the panel would open empty and look
+      // so and sign out again - otherwise the panel would open empty and look
       // like the data had gone missing.
       if (!isAdminUser(cred.user)) {
         await signOut(auth);
@@ -45,7 +45,7 @@ export default function AdminLogin() {
       <div className={styles.card}>
         <img src="/logo.png" alt="Subwikha's Hub" className={styles.logo} />
         <h1 className={styles.title}>Admin Panel</h1>
-        <p className={styles.sub}>Subwikha's Hub — Order Management</p>
+        <p className={styles.sub}>Subwikha's Hub - Order Management</p>
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={styles.field}>

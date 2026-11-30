@@ -4,7 +4,7 @@ import styles from './Cursor.module.css';
 /**
  * The custom cursor.
  *
- * Performance notes — this effect runs on EVERY page, so it has to be quiet:
+ * Performance notes - this effect runs on EVERY page, so it has to be quiet:
  *
  *  • It only runs on devices with a real pointer. On a phone the cursor is
  *    hidden by the CSS anyway, so there is no reason to keep a rAF loop alive.
@@ -14,7 +14,7 @@ import styles from './Cursor.module.css';
  *  • It stops completely while the tab is in the background, so a hidden tab
  *    never burns battery.
  *
- * The transform is written straight to the DOM — the component never
+ * The transform is written straight to the DOM - the component never
  * re-renders while the pointer moves.
  */
 export default function Cursor() {
@@ -24,7 +24,7 @@ export default function Cursor() {
   const ring = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    // No mouse, no cursor — and definitely no animation loop.
+    // No mouse, no cursor - and definitely no animation loop.
     if (!window.matchMedia?.('(pointer: fine)').matches) return undefined;
 
     let raf = 0;
@@ -37,7 +37,7 @@ export default function Cursor() {
       if (ringRef.current) {
         ringRef.current.style.transform = `translate(${ring.current.x}px, ${ring.current.y}px)`;
       }
-      // Close enough — stop until the pointer moves again.
+      // Close enough - stop until the pointer moves again.
       const settled =
         Math.abs(pos.current.x - ring.current.x) < 0.1 &&
         Math.abs(pos.current.y - ring.current.y) < 0.1;

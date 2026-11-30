@@ -2,7 +2,7 @@
 //
 // Importing 'firebase/firestore' statically puts 162 KB of SDK into the
 // initial bundle. Because the app shell imports the storefront modules, that
-// SDK was downloaded and parsed BEFORE React could paint anything — which is
+// SDK was downloaded and parsed BEFORE React could paint anything - which is
 // why the LCP element's resource had loaded in 70ms but did not paint until
 // 8.6 seconds later on a throttled phone.
 //
@@ -11,7 +11,7 @@
 // actually needs it, and the shop's own content is already in the HTML long
 // before that.
 //
-// The admin pages keep their direct imports — they are already in their own
+// The admin pages keep their direct imports - they are already in their own
 // lazy chunks, so nothing is gained by changing them.
 //
 //   const { getDocs, collection } = await loadFirestore();

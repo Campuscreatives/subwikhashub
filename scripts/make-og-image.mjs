@@ -1,4 +1,4 @@
-// Generates public/og-image.jpg — the 1200×630 social/link-preview card (product collage +
+// Generates public/og-image.jpg - the 1200×630 social/link-preview card (product collage +
 // brand identity) used as og:image / twitter:image on every page. The logo stays a logo (Organization
 // schema); this is the share image. Re-run after changing product photos:  node scripts/make-og-image.mjs
 import sharp from 'sharp';
@@ -87,7 +87,7 @@ if (name) {
   });
 }
 
-// The ribbon, laid flat as the rule beneath — the same stroke that leaves
+// The ribbon, laid flat as the rule beneath - the same stroke that leaves
 // the S on the site.
 const rulePath = pub('logo-rule.webp');
 if (fs.existsSync(rulePath)) {

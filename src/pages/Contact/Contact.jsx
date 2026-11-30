@@ -101,7 +101,7 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* The number the shop can actually be reached on — a call or a
+          {/* The number the shop can actually be reached on - a call or a
               WhatsApp message, both of which reach a person. */}
           {SITE.phone && (
             <div className={styles.infoCard}>

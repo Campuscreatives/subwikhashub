@@ -7,7 +7,7 @@ function isValidPhone(phone) {
 
 // Looks up a single order by orderId + phone using the trusted Admin SDK (server-side,
 // bypasses Firestore client rules entirely) so the browser never has to read the full
-// `orders` collection — see src/pages/TrackOrder/TrackOrder.jsx for the caller.
+// `orders` collection - see src/pages/TrackOrder/TrackOrder.jsx for the caller.
 // Only the fields a customer needs to see their delivery status are returned; no PII
 // belonging to *other* customers, and no PII at all beyond what this customer already
 // knows (their own order id + phone), leaves this function.
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
       orderId: order.orderId,
       items: (order.items || []).map(i => ({ name: i.name, qty: i.qty })),
       grandTotal: order.grandTotal,
-      // Only the order TYPE is exposed — never the recipient's name, address or
+      // Only the order TYPE is exposed - never the recipient's name, address or
       // phone number, and never the buyer's details.
       orderType: normalizeOrderType(order.orderType),
       isGift: normalizeOrderType(order.orderType) === ORDER_TYPE.GIFT,

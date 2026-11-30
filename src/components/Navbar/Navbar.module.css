@@ -40,7 +40,7 @@
 }
 
 /* A utility link (Track Order) sits with the icons rather than in the main
-   list — it is something a returning customer wants, not something a first
+   list - it is something a returning customer wants, not something a first
    visitor browses for. */
 .utilLink {
   font-size: 0.7rem;
@@ -355,7 +355,7 @@
 }
 
 /* Eight links plus the logo plus three icons is a full row. On a narrower
-   desktop the row tightens up rather than dropping anything — the utility
+   desktop the row tightens up rather than dropping anything - the utility
    link goes, because Track Order is in the mobile menu too. */
 @media (max-width: 1240px) {
   .links { gap: 16px; }

@@ -8,8 +8,8 @@ import styles from './HowToOrder.module.css';
 /**
  * How to order, in the order it actually happens.
  *
- * Every number on this page comes from src/data/site.js — the delivery
- * charges are the same ones the checkout computes from the PIN code — so the
+ * Every number on this page comes from src/data/site.js - the delivery
+ * charges are the same ones the checkout computes from the PIN code - so the
  * page cannot drift away from what a customer is actually charged.
  */
 const STEPS = [
@@ -22,19 +22,19 @@ const STEPS = [
   {
     n: '02',
     title: 'Pay securely on the website',
-    body: 'Pay by UPI, card, net banking or any wallet through Razorpay. The order is confirmed the moment the payment goes through — no waiting for a reply, and no cash on delivery.',
+    body: 'Pay by UPI, card, net banking or any wallet through Razorpay. The order is confirmed the moment the payment goes through - no waiting for a reply, and no cash on delivery.',
     cta: { to: '/faq', label: 'Payment questions' },
   },
   {
     n: '03',
     title: 'Share your customization',
-    body: 'For anything personalized — a photo, a name, a date, a message — send it to us on Instagram. We send you a draft of the design back, and we only start making it once you have said yes.',
+    body: 'For anything personalized - a photo, a name, a date, a message - send it to us on Instagram. We send you a draft of the design back, and we only start making it once you have said yes.',
     cta: { to: SITE.instagramUrl, label: `Message ${SITE.instagramHandle}`, external: true },
   },
   {
     n: '04',
     title: 'We make it by hand',
-    body: `Your gift is made to order in our ${SITE.city} studio — resin poured and cured, photos printed and framed, bouquets assembled and wrapped. Most pieces take 3–5 business days; the photo pieces take 5–7 because the photograph has to be printed and the resin has to cure.`,
+    body: `Your gift is made to order in our ${SITE.city} studio - resin poured and cured, photos printed and framed, bouquets assembled and wrapped. Most pieces take 3–5 business days; the photo pieces take 5–7 because the photograph has to be printed and the resin has to cure.`,
     cta: { to: '/shop', label: 'See what we make' },
   },
   {
@@ -64,7 +64,7 @@ export default function HowToOrder() {
         <h1 className={styles.heroTitle}>From our studio to their hands</h1>
         <p className={styles.heroText}>
           Five steps, none of them complicated. You choose the gift, you tell us what to put on
-          it, and we do the rest — made by hand, wrapped properly, and delivered anywhere in India.
+          it, and we do the rest - made by hand, wrapped properly, and delivered anywhere in India.
         </p>
         <div className={styles.heroBtns}>
           <Link to="/shop" className="btn-gold">Start with the shop</Link>
@@ -102,7 +102,7 @@ export default function HowToOrder() {
         </div>
         <div className={styles.needGrid}>
           {[
-            ['Your photo', 'The one you want printed. The more pixels, the better — send the original file, not a screenshot of a screenshot.'],
+            ['Your photo', 'The one you want printed. The more pixels, the better - send the original file, not a screenshot of a screenshot.'],
             ['The words', 'Names, dates, a message, a quote, a song title. Tell us exactly what should be written.'],
             ['The delivery PIN code', 'This decides the delivery charge, and it is shown before you pay.'],
           ].map(([title, body]) => (
@@ -161,9 +161,9 @@ export default function HowToOrder() {
         </div>
         <div className={styles.qaList}>
           {[
-            ['Can I change the design after ordering?', 'Yes — that is what the draft is for. Tell us what you would like changed on Instagram and we will revise it before anything is made.'],
+            ['Can I change the design after ordering?', 'Yes - that is what the draft is for. Tell us what you would like changed on Instagram and we will revise it before anything is made.'],
             ['How long will my order take?', `Most gifts are ready in 3–5 business days and personalized photo pieces in 5–7. Courier delivery across India then takes about ${SITE.transitTime}.`],
-            ['Can I cancel or return a customized gift?', 'You can cancel within 12 hours of ordering. Because customized pieces are made for one person, we cannot take them back — but a damaged or incorrect item is replaced or refunded if you tell us within 48 hours of delivery.'],
+            ['Can I cancel or return a customized gift?', 'You can cancel within 12 hours of ordering. Because customized pieces are made for one person, we cannot take them back - but a damaged or incorrect item is replaced or refunded if you tell us within 48 hours of delivery.'],
           ].map(([q, a]) => (
             <div key={q} className={styles.qaItem}>
               <h3 className={styles.qaQ}>{q}</h3>

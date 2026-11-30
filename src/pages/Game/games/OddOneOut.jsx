@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { scoreToDiscount } from '../Game';
 
-// Odd emoji is less obvious — all from similar category, one subtle intruder
+// Odd emoji is less obvious - all from similar category, one subtle intruder
 const BASE_ROUNDS = [
   { emojis: ['🌸','🌺','🌻','🌹','🌷','🏵️','💮','🌼'], odd: 4 },   // all flowers, rose is different shape
   { emojis: ['🎁','🎀','🎊','🎉','🎈','🎏','🎐','🛍️'], odd: 7 },   // shopping bag sneaks in

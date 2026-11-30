@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <!-- The tab icon is the real logo. Every file here is cut from
-         public/logo.png by scripts/make-brand-assets.mjs — the monogram on
+         public/logo.png by scripts/make-brand-assets.mjs - the monogram on
          black, at the sizes browsers actually ask for. -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -19,8 +19,8 @@
     <!-- Default (dev-server / unknown-route) head. In production scripts/prerender.mjs replaces
          everything between the SEO markers with each route's own title, description, canonical,
          Open Graph/Twitter tags and JSON-LD, and fills #root with the page's real content.
-         The site-wide schema (Organization, Store, WebSite) is generated there too — see
-         src/lib/seo.js — so it no longer lives in this file. -->
+         The site-wide schema (Organization, Store, WebSite) is generated there too - see
+         src/lib/seo.js - so it no longer lives in this file. -->
     <title data-rh="true">Subwikha Hub | Where Memories Become Gifts</title>
     <meta data-rh="true" name="description" content="Discover beautiful handmade and customized gifts in Coimbatore at Subwikha's Hub. Explore chocolate bouquets, resin art, personalized photo frames, keychains and unique gifts for birthdays, anniversaries and special occasions." />
     <link data-rh="true" rel="canonical" href="https://subwikha.campuscreatives.in/" />
@@ -30,7 +30,7 @@
 
     <!-- The brand fonts are hosted here (public/fonts/) instead of being pulled
          from fonts.googleapis.com. Two reasons: the third-party connection cost
-         the first paint a round trip, and — more importantly — a font arriving
+         the first paint a round trip, and - more importantly - a font arriving
          late swaps in and pushes the hero down, which was the largest layout
          shift on the site. These are preloaded so they are usually in place
          before the first paint, and the @font-face rules live in the
@@ -39,15 +39,15 @@
     <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-display-normal-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/nunito-normal-latin.woff2" crossorigin />
 
-    <!-- Razorpay's checkout.js was previously loaded here in <head> on every single page —
+    <!-- Razorpay's checkout.js was previously loaded here in <head> on every single page -
          it's now loaded on-demand only on /checkout (see src/pages/Checkout/Checkout.jsx),
          so Home/Shop/About/etc. don't pay for a third-party payment script they never use. -->
 
     <!-- Google Analytics 4 (measurement ID matches the one already configured on this
-         Firebase project — see src/firebase.js).
+         Firebase project - see src/firebase.js).
 
          The gtag script is 160 KB, and with its own sign-in iframe it was nearly
-         290 KB of third-party JavaScript landing on the critical path — and
+         290 KB of third-party JavaScript landing on the critical path - and
          685ms of long tasks while it executed. It is now fetched only after the
          visitor has actually used the page (a scroll, a tap, a keypress) or
          after a few seconds, whichever comes first. The measurement calls are
@@ -75,7 +75,7 @@
             window.removeEventListener(evt, loadGA);
           });
         }
-        // The first sign of a real visit — a click, a tap or a keypress.
+        // The first sign of a real visit - a click, a tap or a keypress.
         // Deliberately NOT on scroll: scrolling is exactly when the 3D scene
         // and the shop's own data are also being fetched, and the analytics
         // script has no business competing with them.
@@ -87,7 +87,7 @@
       })();
     </script>
 
-    <!-- Microsoft Clarity — session recordings and heatmaps, so we can see how
+    <!-- Microsoft Clarity - session recordings and heatmaps, so we can see how
          people actually use the shop and fix the pages that get in their way.
          Project ID: zl8e9qkrae
 
@@ -97,7 +97,7 @@
             and this site was just rebuilt to load fast on a phone. It is
             fetched on the visitor's first interaction (a tap, a keypress, a
             scroll) or twelve seconds after the page has loaded, whichever
-            comes first — exactly how the GA4 tag above is treated. The
+            comes first - exactly how the GA4 tag above is treated. The
             snippet Microsoft gives you is used unchanged once it is triggered.
 
          2. Customer details are never recorded. The checkout asks for a
@@ -111,7 +111,7 @@
                 built (the observer catches fields React adds later). This
                 one works even if the privacy API is ignored.
 
-            Card details never reach the site at all — the card is typed into
+            Card details never reach the site at all - the card is typed into
             Razorpay's own secure frame, not ours. -->
     <script>
       (function () {
@@ -134,7 +134,7 @@
           masked = true;
           // Applied straight away, before any recording can begin.
           maskFields(document);
-          // React adds fields later (the checkout steps, the feedback form) —
+          // React adds fields later (the checkout steps, the feedback form) -
           // this keeps them masked as they appear. The sweep is throttled to
           // one per frame, so a busy page does not pay for it repeatedly.
           if (window.MutationObserver && window.requestAnimationFrame) {

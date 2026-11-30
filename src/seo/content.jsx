@@ -6,7 +6,7 @@ import { productImageAlt } from '../lib/seo.js';
 
 // Presentational blocks shared by the SPA's landing pages and the build-time prerender.
 // `LinkComp` lets the SPA pass react-router's <Link> (client-side navigation) while the
-// static render falls back to a plain <a href> — either way the DOM contains a real
+// static render falls back to a plain <a href> - either way the DOM contains a real
 // <a href="/…">, which is what crawlers follow.
 function A({ href, LinkComp, children, ...rest }) {
   return LinkComp ? <LinkComp to={href} {...rest}>{children}</LinkComp> : <a href={href} {...rest}>{children}</a>;
@@ -77,7 +77,7 @@ export function DetailBlocks({ details }) {
   ));
 }
 
-// Static product grid — used only by the prerendered HTML (the SPA pages use the real
+// Static product grid - used only by the prerendered HTML (the SPA pages use the real
 // ProductCard grid, which is interactive).
 export function ProductGridStatic({ list }) {
   return (
@@ -98,7 +98,7 @@ export function ProductGridStatic({ list }) {
   );
 }
 
-// Real internal links to every landing page — keeps each one reachable in one click
+// Real internal links to every landing page - keeps each one reachable in one click
 // from any page, which is what lets crawlers (and answer engines) find them.
 export function ExploreLinks({ LinkComp, heading = 'Explore more gifts' }) {
   return (
@@ -143,7 +143,7 @@ export function BlogArticleBody({ post, LinkComp }) {
                 if (!p) return null;
                 return (
                   <li key={slug}>
-                    <A href={`/product/${slug}`} LinkComp={LinkComp}>{p.name}</A> ({priceText(p)}) — {note}
+                    <A href={`/product/${slug}`} LinkComp={LinkComp}>{p.name}</A> ({priceText(p)}) - {note}
                   </li>
                 );
               })}

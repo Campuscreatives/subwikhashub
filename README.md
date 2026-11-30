@@ -27,7 +27,7 @@ It also generates `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, `404
 invalid schema, duplicate titles, or a product image that doesn't exist in `public/`. Title (50–60) and meta
 description (140–160) length problems are printed as warnings.
 
-Where to edit things (one source each — everything else derives from it):
+Where to edit things (one source each - everything else derives from it):
 
 | To change… | Edit |
 |---|---|
@@ -62,49 +62,49 @@ another host, a public page carrying `noindex`, invalid or duplicated JSON-LD, a
 `alt`, an internal link to a page that was never built, a sitemap URL that is private or was never
 built, a sitemap/llms.txt link to a missing page, or a `robots.txt` that disallows the whole site.
 
-### Performance — what is already done, and how to measure it
+### Performance - what is already done, and how to measure it
 
 Already in the code:
 
 | Change | Where | Why |
 |---|---|---|
 | Every route is code-split (`React.lazy`) | `src/App.jsx` | a visitor to `/shop` never downloads the checkout, admin or game bundles |
-| **three.js has been removed entirely.** The scroll-pinned gift reveal is now pure CSS: one scroll listener writes one custom property (`--p`) and the compositor does the rest | `src/components/CraftShowcase/` | Three.js was 182 KB gzipped, held a WebGL context and ran a 60 fps loop, to draw an abstract box that looked nothing like the photographs of the gifts for sale — and it was built in pink, which is not the brand |
+| **three.js has been removed entirely.** The scroll-pinned gift reveal is now pure CSS: one scroll listener writes one custom property (`--p`) and the compositor does the rest | `src/components/CraftShowcase/` | Three.js was 182 KB gzipped, held a WebGL context and ran a 60 fps loop, to draw an abstract box that looked nothing like the photographs of the gifts for sale - and it was built in pink, which is not the brand |
 | The custom cursor does not run at all without a mouse, and stops when the pointer is idle | `src/components/Cursor/` | it was running a rAF loop on every page, phones included |
 | The splash screen opens as soon as the page is ready (700ms minimum) instead of blocking for a fixed 2.6s | `src/components/Loader/` | the site was waiting on a timer, not on the network |
 | Webfonts use `display=swap` and load asynchronously | `index.html` | without `swap` the text is invisible until the font arrives (LCP + CLS) |
 | The LCP image on a product page is `fetchpriority="high"` and eager; every other image is lazy | `src/pages/ProductDetail/` | the main photo is the Largest Contentful Paint |
 | Images carry `width`/`height` so the layout is reserved before they load | `ProductCard`, `ProductDetail`, `Home` | Cumulative Layout Shift |
-| Photos uploaded in the personalization studio are resized in the browser before upload | `src/lib/cloudinary.js` | 8MB phone photos become ~200KB — much faster upload, far less memory |
+| Photos uploaded in the personalization studio are resized in the browser before upload | `src/lib/cloudinary.js` | 8MB phone photos become ~200KB - much faster upload, far less memory |
 | Hashed assets are cached for a year; HTML and crawl files revalidate | `vercel.json` | repeat visits are instant |
 
-**To measure it (don't trust the code — measure):**
+**To measure it (don't trust the code - measure):**
 
-1. **Vercel Speed Insights** — Vercel dashboard → project → **Speed Insights** → Enable. It installs a
+1. **Vercel Speed Insights** - Vercel dashboard → project → **Speed Insights** → Enable. It installs a
    small script and shows **real-user** LCP, INP and CLS as they happen, which is the number Google
    actually uses. No npm dependency needed; it asks you to paste one `<script>` into `index.html`.
-2. **PageSpeed Insights** — <https://pagespeed.web.dev/> → paste the URL → *Mobile* and *Desktop*.
+2. **PageSpeed Insights** - <https://pagespeed.web.dev/> → paste the URL → *Mobile* and *Desktop*.
 3. **Lighthouse from a terminal** (needs Chrome installed):
    `npx lighthouse https://subwikha.campuscreatives.in --preset=desktop --view`
 4. **In Chrome DevTools** → *Performance* → record → *Lighthouse* panel; use *4× CPU slowdown* and
    *Slow 4G* to see what a mid-range phone on mobile data actually experiences.
 
 Targets: **LCP ≤ 2.5s**, **INP ≤ 200ms**, **CLS ≤ 0.1** (75th percentile of real visits).
-Note that LCP on this site is dominated by the hero image and the webfont — check those first.
+Note that LCP on this site is dominated by the hero image and the webfont - check those first.
 
 ### The brand identity
 
-The master artwork is `public/logo.png` — one drawing. It is worth being precise about what is
+The master artwork is `public/logo.png` - one drawing. It is worth being precise about what is
 in it, because everything else is cut along its own lines:
 
-- an interlocked **SH ligature** — the shop's initials, in one letterform;
-- a **brush stroke** that leaves the S and sweeps right, tapering to a point — the gesture of
+- an interlocked **SH ligature** - the shop's initials, in one letterform;
+- a **brush stroke** that leaves the S and sweeps right, tapering to a point - the gesture of
   something being written by hand and then given away;
 - the artwork's own lettering, `SUBW⟨nib⟩KHA'S HUB`, in which the **I** is not a letter but a
   fountain-pen nib;
 - the tagline, `WHERE MEMORIES BECOME GIFTS`.
 
-The site does not use the master file directly — it is a 2000×2000 canvas with a lot of empty
+The site does not use the master file directly - it is a 2000×2000 canvas with a lot of empty
 margin, so dropping it into a header gives either a blurry smudge or a picture with half of it
 cut off. `scripts/make-brand-assets.mjs` takes the drawing apart and gives each part one job:
 
@@ -121,7 +121,7 @@ are the gaps between the parts, and the artwork is split at those gaps. Replace 
 run `npm run assets` and every asset follows it.
 
 One thing happens along the way. The master is champagne gold (`#c9a872`); the site is gold
-`#d4af37`. Close enough to be friends, far enough apart to be strangers — as they were, the mark
+`#d4af37`. Close enough to be friends, far enough apart to be strangers - as they were, the mark
 looked like it belonged somewhere else. So the gold is **restated** in the site's colour, keeping
 the artwork's shading and its white keyline. Nothing is redrawn; only the colour is restated, so
 the mark and the type are finally the same material.
@@ -134,31 +134,31 @@ The lockup itself lives in `src/components/BrandLogo/`:
 WHERE MEMORIES BECOME GIFTS
 ```
 
-The name is live text, not a picture of text — it stays crisp at every size, it can be selected
+The name is live text, not a picture of text - it stays crisp at every size, it can be selected
 and searched, and a screen reader reads the brand name instead of an image description. Only the
 nib is an image, because it is a drawing of a nib and no typeface holds one.
 
 ### Search console, analytics and verification (manual steps)
 
-Nothing below is automatic — each needs an account you own. No tokens are committed to the repo.
+Nothing below is automatic - each needs an account you own. No tokens are committed to the repo.
 
 | What | Where | What to do |
 |---|---|---|
 | Google Search Console | search.google.com/search-console | *Add property* → **Domain** → verify with DNS TXT (or URL prefix with a file). Then **Sitemaps** → paste `sitemap.xml` |
 | Bing Webmaster Tools | bing.com/webmasters | *Add site* → import from GSC or verify with a meta tag. Submit `sitemap.xml` under **Sitemaps** |
-| Google Analytics 4 | analytics.google.com | The property ID already in `index.html` is `G-1C7MSJXVCN` — confirm it is the right property, or replace it in `index.html` |
+| Google Analytics 4 | analytics.google.com | The property ID already in `index.html` is `G-1C7MSJXVCN` - confirm it is the right property, or replace it in `index.html` |
 | Microsoft Clarity | clarity.microsoft.com | Optional. Add the project, then paste its snippet into `index.html` next to the GA4 tag |
 | Core Web Vitals | PageSpeed Insights / GSC | CrUX data appears in GSC → *Experience* once the site has real visitors |
 
 **To verify the site with a file** (works for both GSC and Bing without DNS access): create
 `public/google-verification.html` (and/or `public/bing-verification.html`) containing the meta tag
-the console gives you, then rebuild — the file is served at `/google-verification.html`.
+the console gives you, then rebuild - the file is served at `/google-verification.html`.
 
 **Domain verification via DNS** (recommended once a real domain is added): the console gives a TXT
 record; add it at the domain registrar. This survives the site moving and covers every subdomain.
 
-**The official domain is `https://subwikha.campuscreatives.in`.** It is set in exactly one place —
-`SITE.url` in `src/data/site.js` — and every canonical link, sitemap entry, robots.txt line,
+**The official domain is `https://subwikha.campuscreatives.in`.** It is set in exactly one place -
+`SITE.url` in `src/data/site.js` - and every canonical link, sitemap entry, robots.txt line,
 `og:url`, Twitter tag, JSON-LD `@id` and llms.txt entry derives from it. To move the site again,
 change that one value and rebuild.
 
@@ -180,7 +180,7 @@ itself (no loop) and the preview deployments keep working. The path is preserved
 
 > Vercel's configuration redirects return **308**, not 301. If you want a literal 301, set it in
 > the dashboard instead: **Vercel → Settings → Domains → the three dots next to the old domain →
-> "Redirect to another domain"** (a domain redirect can be a 301). Do both if you like — they
+> "Redirect to another domain"** (a domain redirect can be a 301). Do both if you like - they
 > point at the same place.
 
 **To check the migration after deploying:**
@@ -191,25 +191,25 @@ npm run check:seo:live     # the live site: the same, plus the live canonical
 npm run check:redirect     # the old hostname really does redirect to the new one
 ```
 
-**Environment variables** (Vercel → Settings → Environment Variables — never in the repo):
+**Environment variables** (Vercel → Settings → Environment Variables - never in the repo):
 
 | Variable | Used by | Required? |
 |---|---|---|
 | `FIREBASE_SERVICE_ACCOUNT` | every `api/` function (Admin SDK) | **yes** |
 | `RAZORPAY_KEY_SECRET` | `create-order`, `verify-payment`, `razorpay-webhook` | **yes** (live key before launch) |
-| `RAZORPAY_WEBHOOK_SECRET` | `razorpay-webhook` — without it the webhook refuses to act | recommended |
+| `RAZORPAY_WEBHOOK_SECRET` | `razorpay-webhook` - without it the webhook refuses to act | recommended |
 | `ADMIN_NOTIFICATION_EMAIL` | fallback address for notifications | or set it in `/admin/settings` |
 | `EMAIL_PROVIDER` | `emailjs` (default) or `resend` | optional |
 | `EMAIL_FROM` | the sender address for Resend | with Resend |
 | `RESEND_API_KEY` | Resend sending | with Resend |
 | `EMAILJS_BUYER_TEMPLATE_ID` | customer emails (order confirmation, feedback request) | for customer email via EmailJS |
-| `CRON_SECRET` | locks down `/api/send-reminders` — if set, the caller must send the same value in an `x-cron-secret` header | optional but recommended |
+| `CRON_SECRET` | locks down `/api/send-reminders` - if set, the caller must send the same value in an `x-cron-secret` header | optional but recommended |
 
-### `FIREBASE_SERVICE_ACCOUNT` — the one that breaks the shop if it is wrong
+### `FIREBASE_SERVICE_ACCOUNT` - the one that breaks the shop if it is wrong
 
 Every `api/` function reads Firestore through the Admin SDK, and every one of them
 initialises it in `src/lib/server/firebaseAdmin.js`. If that variable is missing or
-mangled, **all of them fail at once** — the checkout returns "Something went wrong
+mangled, **all of them fail at once** - the checkout returns "Something went wrong
 starting your order", the feedback form says "We could not save your feedback", order
 tracking fails, the reviews are empty and the chatbot says it is unavailable. The shop
 still looks fine in the browser, because the front end talks to Firestore directly.
@@ -219,7 +219,7 @@ Generate new private key**, then set the variable on Vercel (Production **and** 
 
 | How you paste it | What happens |
 |---|---|
-| The whole JSON, as one line | **Works.** The newlines inside `private_key` must be real newlines or `\n` escapes — see below. |
+| The whole JSON, as one line | **Works.** The newlines inside `private_key` must be real newlines or `\n` escapes - see below. |
 | The whole JSON, with the newlines escaped as `\n` | **Works.** The newlines are put back automatically. |
 | A base64 copy of the JSON | **Works.** This is the safest option for a dashboard that mangles multi-line values. |
 
@@ -236,14 +236,14 @@ Paste that single line into the variable. The code detects it and decodes it.
 
 If the variable is missing or unreadable, the API now answers with an honest message
 ("We are having trouble taking orders at the moment…") and the log says exactly which
-of the three problems it was — not set, not JSON, or missing `project_id` /
+of the three problems it was - not set, not JSON, or missing `project_id` /
 `client_email` / `private_key`.
 
-## Domain migration — the official address
+## Domain migration - the official address
 
 The official website is **`https://subwikha.campuscreatives.in`**. The old address
 (`subwikhahub.vercel.app`) was what Google had indexed, because every canonical link, sitemap
-entry and `og:url` on the site pointed at it — one value in `src/data/site.js`.
+entry and `og:url` on the site pointed at it - one value in `src/data/site.js`.
 
 **What was changed**
 
@@ -258,10 +258,10 @@ entry and `og:url` on the site pointed at it — one value in `src/data/site.js`
 | `src/lib/seo.js` | the homepage title/description, and `LocalBusiness` added to the store schema |
 | `package.json` | `check:seo:live` and the new `check:redirect` script |
 
-**What did NOT change** — the checkout, the payment flow, the order records, the delivery zones
+**What did NOT change** - the checkout, the payment flow, the order records, the delivery zones
 and every customer-facing feature. The domain is metadata and routing, not behaviour.
 
-**Deploying it** — push, then let Vercel build. The redirect only starts working once the
+**Deploying it** - push, then let Vercel build. The redirect only starts working once the
 deployment that contains it is live, and only for the Vercel hostnames that are actually attached
 to the project.
 
@@ -271,25 +271,25 @@ time, and speed it up:
 1. Google Search Console → **Sitemaps** → add `https://subwikha.campuscreatives.in/sitemap.xml`.
 2. Google Search Console → **URL Inspection** → paste a few old URLs (one product, one category,
    the homepage) → **Request Indexing**. This is the step that moves them fastest.
-3. Wait for the crawl — the canonical and the redirect then do the rest.
+3. Wait for the crawl - the canonical and the redirect then do the rest.
 
 ## Gift orders / surprise delivery
 
 Customers can send a gift to somebody else instead of ordering for themselves. The checkout keeps
-**two separate sets of details** — the *buyer* (who pays and is contacted) and the *recipient* (where
-the parcel goes) — and never mixes them.
+**two separate sets of details** - the *buyer* (who pays and is contacted) and the *recipient* (where
+the parcel goes) - and never mixes them.
 
 Each of the two lives in its own place:
 
 | Who | Where it lives |
 |---|---|
-| **Buyer** | `orders.customer` on the order itself — `{ name, email, phone, address }`. `address` is empty on a gift order (the buyer isn't the recipient). |
+| **Buyer** | `orders.customer` on the order itself - `{ name, email, phone, address }`. `address` is empty on a gift order (the buyer isn't the recipient). |
 | **Recipient** | Its own table: the **`giftRecipients`** collection. |
 
 ### The `giftRecipients` table
 
 One document per gift order. **The document id *is* the order id**, so an order finds its recipient
-record with a direct `get` — never a query, never an index.
+record with a direct `get` - never a query, never an index.
 
 ```js
 {
@@ -305,7 +305,7 @@ Why a separate table rather than a field on the order:
 
 - The recipient's contact details are PII that only exists to get one parcel to one door. Keeping
   them separate means they can be listed, audited and **erased on their own** once the gift is
-  delivered — the order, the payment and the fact that a gift was sent all stay intact.
+  delivered - the order, the payment and the fact that a gift was sent all stay intact.
 - The recipient's phone is used *only* for delivery coordination, so it never has to sit next to
   the buyer's payment details.
 
@@ -314,7 +314,7 @@ order can never exist without its recipient record, or the other way round. The 
 directly (admin-only in `firestore.rules`).
 
 > ⚠️ **Deploy the Firestore rules before going live with this feature.** The admin panel can only
-> read `giftRecipients` once the current `firestore.rules` are published — run
+> read `giftRecipients` once the current `firestore.rules` are published - run
 > `firebase deploy --only firestore:rules`, or paste the file into Firebase Console → Firestore →
 > Rules → Publish. Without them the admin panel shows a clear "recipient record could not be loaded"
 > warning on gift orders instead of the delivery address.
@@ -335,9 +335,9 @@ directly (admin-only in `firestore.rules`).
 
 - The recipient is never emailed, and never sees the amount, the products or the order id.
   Recipient-facing delivery messages are neutral and live in `src/lib/giftOrders.js`
-  (`RECIPIENT_DELIVERY_MESSAGES`) — the admin's "🎀 Notify Recipient" button only ever sends those.
+  (`RECIPIENT_DELIVERY_MESSAGES`) - the admin's "🎀 Notify Recipient" button only ever sends those.
 - The buyer's contact details never appear on the recipient's side, and the recipient's phone is only
-  used for delivery coordination (never for order updates — those go to the buyer).
+  used for delivery coordination (never for order updates - those go to the buyer).
 - Loyalty free-shipping is keyed on the **buyer's** phone, so a gift order neither inherits nor
   leaks the recipient's order history.
 - `api/create-order.js` captures and validates the buyer + recipient details before payment and
@@ -356,14 +356,14 @@ EMAILJS_BUYER_TEMPLATE_ID=template_xxxxxxx
 ```
 
 in the Vercel environment. With it set, every paid order emails the **buyer** (never the recipient)
-a confirmation with the items, the total and — for a gift order — the recipient's name, the
+a confirmation with the items, the total and - for a gift order - the recipient's name, the
 surprise status and the preferred delivery date. Without it, nothing changes and the admin order
 alert email works exactly as before.
 
-## Delivery zones — PIN-code based charges
+## Delivery zones - PIN-code based charges
 
 The delivery charge is worked out from the customer's **PIN code** at checkout. The zone
-configuration lives in Firestore and is managed from **/admin/delivery** — no PIN code or charge
+configuration lives in Firestore and is managed from **/admin/delivery** - no PIN code or charge
 is hardcoded in the frontend, and a customer can never change what they are charged.
 
 | Zone | Areas | Charge |
@@ -378,7 +378,7 @@ is hardcoded in the frontend, and a customer can never change what they are char
 
 Collection from the studio is offered **only to customers whose PIN code is in the main area**
 (Thondamuthur, Vadavalli, Selvapuram, Perur, Vedapatti and the surrounding pockets). Somebody
-further out can still have an order delivered — the studio is just out of their way — but they
+further out can still have an order delivered - the studio is just out of their way - but they
 can't collect it.
 
 That list is a separate, editable list in `/admin/delivery` (**PIN codes allowed to collect**), so
@@ -386,31 +386,31 @@ it can differ from the local delivery zone if you want.
 
 ### How it works
 
-1. The customer enters their address and **PIN code** first — that is what decides the delivery
+1. The customer enters their address and **PIN code** first - that is what decides the delivery
    zone, the charge, and whether collection is available.
 2. The matching zone appears immediately: `📍 641029 · 🚚 Local Delivery · Delivery Charge: ₹45`.
-3. Then the customer picks **🚚 Home Delivery** or — if their PIN code is in the main area —
+3. Then the customer picks **🚚 Home Delivery** or - if their PIN code is in the main area -
    **🏠 Direct Pickup**. The pickup card is shown greyed out with the reason for anyone outside it.
 4. On pickup the street address, city, state and landmark fields are hidden (the PIN code stays,
    because that is what proved they were eligible) and the studio's location and instructions appear.
 5. A PIN code in no zone at all shows *"Sorry! We currently don't deliver to this location…"* with a
    WhatsApp button.
 
-**For a gift order the charge always follows the RECIPIENT's PIN code**, never the buyer's — a
+**For a gift order the charge always follows the RECIPIENT's PIN code**, never the buyer's - a
 gift sent to someone else is priced on where it is delivered.
 
 ### Who calculates the price
 
 `api/create-order.js` reads the owner's zone configuration from Firestore and works out the charge
 itself. The browser only ever sends the delivery **method** and the PIN code that is already part
-of the validated address — it can never send a price. The checkout shows the same number because
+of the validated address - it can never send a price. The checkout shows the same number because
 both sides call the same `resolveDelivery()` helper in `src/lib/delivery.js`.
 
 ### Managing the zones
 
 **/admin/delivery** lets you create zones, rename them, change the charge, add and remove PIN codes
 (chips), enable/disable a zone, and edit the pickup location and instructions. The **"Create
-starter zones"** button writes the built-in starter zones into the database — after that the
+starter zones"** button writes the built-in starter zones into the database - after that the
 database is the only source of truth.
 
 A zone can match PIN codes three ways, and they combine:
@@ -422,14 +422,14 @@ A zone can match PIN codes three ways, and they combine:
 | **Catch-all** | every PIN code no earlier zone matched | the "Rest of India" zone |
 
 Zones are matched **in order** (the *Priority* number, lowest first), so the specific zones are
-always found before the wider ones — a Vedapatti PIN code hits Local Delivery (₹45), not the
+always found before the wider ones - a Vedapatti PIN code hits Local Delivery (₹45), not the
 Tamil Nadu zone.
 
 Two things make this easy to check:
 
-- **Check a PIN code** (bottom of /admin/delivery) — type any PIN code and see exactly which zone
+- **Check a PIN code** (bottom of /admin/delivery) - type any PIN code and see exactly which zone
   it falls in and what the customer is charged.
-- **Reset starter zones** — puts the four built-in zones back to the shop's own list and charges.
+- **Reset starter zones** - puts the four built-in zones back to the shop's own list and charges.
   Use it when a PIN code has drifted into the wrong zone (for example after an old list was saved).
 
 > ⚠️ **The starter PIN code lists are a starting point, not verified truth.** Edit them in
@@ -439,15 +439,15 @@ Two things make this easy to check:
 
 ### Other settings
 
-- **Free delivery above ₹X** — off by default (0). Set it in /admin/delivery to run a
+- **Free delivery above ₹X** - off by default (0). Set it in /admin/delivery to run a
   free-delivery offer; the referral perk and the returning-customer perk can also waive the charge.
 - The **public site copy** (SEO text, shipping page) quotes these charges from `src/data/site.js`
   (`deliveryChargeFrom` / `deliveryChargeOuter` / `deliveryChargeState` / `deliveryChargeIndia`).
   Update those numbers if you change a charge.
 
-## Checkout leads — abandoned checkout recovery
+## Checkout leads - abandoned checkout recovery
 
-A **checkout lead** is saved the moment the customer presses Pay — *before* the payment gateway
+A **checkout lead** is saved the moment the customer presses Pay - *before* the payment gateway
 opens. If they abandon, fail, or close the tab, their details are still in the database.
 
 **`checkoutLeads` collection** (one document per lead, id = the readable lead reference, e.g.
@@ -465,24 +465,24 @@ payment reference, the linked order id and the timestamps.
 - A lead is created **before** the Razorpay order, and linked to it afterwards.
 - Re-using the same cart updates the **same** lead rather than creating near-duplicates.
 - A lead that becomes an order is converted **inside the same transaction** that creates the
-  order — so a lead can never point at an order that doesn't exist.
+  order - so a lead can never point at an order that doesn't exist.
 - Nothing is marked *abandoned* just because a payment is pending: a checkout only counts as
   abandoned once it has been untouched for longer than the inactivity window (default 180 minutes,
   configurable in /admin/leads).
-- Only the server can write the payment/checkout status — the Firestore rules let the admin change
+- Only the server can write the payment/checkout status - the Firestore rules let the admin change
   **only** the follow-up fields.
 
-**/admin/leads** — the table, the filters (All / Payment Pending / Abandoned / Payment Failed /
+**/admin/leads** - the table, the filters (All / Payment Pending / Abandoned / Payment Failed /
 Completed / Follow-up Required / Contacted / Lost), the search, the analytics (total leads, pending,
 abandoned, failed, converted, conversion rate, potential revenue, recovered revenue, a 30-day
 trend), and the detail drawer with the WhatsApp button, a call button, the follow-up status
 buttons, scheduling a follow-up date, private notes and mark-as-lost/converted/reopen.
 
-**Retention** — the nightly cron (`/api/send-reminders`, which also runs the lead sweep) marks stale checkouts abandoned and deletes
+**Retention** - the nightly cron (`/api/send-reminders`, which also runs the lead sweep) marks stale checkouts abandoned and deletes
 leads that never converted once they are older than the retention window (default 90 days,
 configurable in /admin/leads). Set the retention to 0 to keep leads forever.
 
-**Webhook (recommended)** — set `RAZORPAY_WEBHOOK_SECRET` in the environment and add a Razorpay
+**Webhook (recommended)** - set `RAZORPAY_WEBHOOK_SECRET` in the environment and add a Razorpay
 webhook for `payment.captured` pointing at `/api/razorpay-webhook`. That way an order is created
 even if the customer's browser closes the instant they pay: the webhook and the browser's
 `/api/verify-payment` run the *same* order-creation code, and the pending order's `consumed` flag
@@ -496,11 +496,11 @@ used from the footer, `/feedback`, the order-confirmation page, the product page
 page. It takes its shape from props (`category`, `productId`, `orderId`, `sourcePage`, `allowAnonymous`),
 so no page has its own form.
 
-**The category registry** is one list — `src/lib/feedback.js` — which drives the form's category
+**The category registry** is one list - `src/lib/feedback.js` - which drives the form's category
 picker, the extra fields each category shows, the admin filters and the server-side validation.
 Adding a category means adding an entry there, not editing a dozen components.
 
-**`feedbacks` collection** — the server creates these (the browser never writes to Firestore
+**`feedbacks` collection** - the server creates these (the browser never writes to Firestore
 directly, so validation, sanitisation and rate limiting can't be bypassed). Fields: the reference
 (`FB-XXXXXX`), customer name / phone / email, the category and type, the four ratings (overall,
 product quality, packaging, delivery), the recommendation, the message, the category details, the
@@ -508,7 +508,7 @@ product id(s), the order id, the source page, the anonymous flag, the verified-p
 featured flag, the attachment URLs, the status, the admin reply, the internal notes and the
 timestamps.
 
-**The API** — every endpoint lives in one serverless function,
+**The API** - every endpoint lives in one serverless function,
 [`api/feedback.js`](api/feedback.js), because Vercel's Hobby plan allows only
 12 functions per deployment. The action is a query parameter, so there is exactly one route and
 nothing depends on catch-all routing:
@@ -525,7 +525,7 @@ nothing depends on catch-all routing:
 | `GET /api/feedback?action=admin.export` | The CSV export (admin) |
 | `POST /api/feedback?action=admin.reminders` | Run the one-time nudge now (admin) |
 | `POST /api/feedback?action=admin.request&orderId=…` | Invite a customer to review (admin) |
-| `POST /api/feedback?action=admin.resend&orderId=…` | Re-issue a link — the token is rotated (admin) |
+| `POST /api/feedback?action=admin.resend&orderId=…` | Re-issue a link - the token is rotated (admin) |
 | `PATCH /api/feedback?action=admin.status\|featured\|reply\|notes&ref=…` | Moderate one review (admin) |
 | `DELETE /api/feedback?action=admin.delete&ref=…` | Delete one review (admin) |
 
@@ -534,23 +534,23 @@ like the other admin endpoints.
 
 **Sending the link by hand.** The order page and the admin panel's **Invitations** tab both show
 the personal link after an invitation is created, with a **📋 Copy link** button and a
-**💬 Send on WhatsApp** button — so you can invite a customer over WhatsApp or Instagram DM
+**💬 Send on WhatsApp** button - so you can invite a customer over WhatsApp or Instagram DM
 instead of by email. The link is only ever shown to you, at the moment you create it: it is not
-stored (only a hash of its token is), so if you lose it, press **Re-send** to make a new one —
+stored (only a hash of its token is), so if you lose it, press **Re-send** to make a new one -
 which retires the old link.
 
-**/admin/feedback** — three tabs:
+**/admin/feedback** - three tabs:
 
-- **Reviews** — the totals (total, average rating, approved, rejected, pending, featured, verified,
+- **Reviews** - the totals (total, average rating, approved, rejected, pending, featured, verified,
   positive, negative, resolved complaints), the category / status / rating filters, the search, the
   CSV export, and the detail drawer with the status buttons, the *feature this review* toggle, the
   reply, the private internal notes and delete.
-- **Invitations** — who was invited, when, whether it was delivered, when the link expires,
+- **Invitations** - who was invited, when, whether it was delivered, when the link expires,
   whether the reminder went out, and a **Re-send** button (which rotates the token).
-- **Settings** — how many days after delivery the reminder goes out, whether verified reviews are
+- **Settings** - how many days after delivery the reminder goes out, whether verified reviews are
   published automatically, and how long a link stays valid.
 
-**The public pages** — the homepage section ("What Our Customers Say ❤️"), `/reviews` (the full
+**The public pages** - the homepage section ("What Our Customers Say ❤️"), `/reviews` (the full
 list with the rating distribution, the filters, the sort and *load more*) and the product pages
 (each product's own reviews) all read from the same approved list, through
 [`src/lib/reviewsApi.js`](src/lib/reviewsApi.js). There is no hardcoded review or rating anywhere:
@@ -560,18 +560,18 @@ The customer gets *"Thank you for sharing your experience with Subwikha's Hub! Y
 us make every gift more special. 💝"*, and the shop gets an email with the category, rating,
 message and reference.
 
-**Privacy** — only the details needed for the reply are stored, no card/UPI/CVV data ever reaches
+**Privacy** - only the details needed for the reply are stored, no card/UPI/CVV data ever reaches
 the site (Razorpay handles all of it), anonymous feedback stores no name or contact details,
 internal notes are never shown to customers, and feedback is readable by admins only.
 
-**Checking it** — `npm run check:feedback` runs the routing and token rules without needing
+**Checking it** - `npm run check:feedback` runs the routing and token rules without needing
 Firebase: the admin routes must refuse a request without a token, a revoked / submitted / expired
 token must be refused, and the hash must never be the token itself.
 
-## Email notifications — the shop's inbox
+## Email notifications - the shop's inbox
 
 Every notification is sent **by the server**, after the event has actually happened, and **exactly
-once** per order — no matter how many times the payment gateway tells us about it.
+once** per order - no matter how many times the payment gateway tells us about it.
 
 ### What is sent
 
@@ -587,9 +587,9 @@ The order email carries everything needed to start making the gift: the order id
 name / phone / email, the products and quantities, the subtotal, the delivery charge, the delivery
 zone, the final amount paid, the payment status and transaction id, the order date and time, the
 delivery address, whether it is a gift order, the recipient's details and gift message, whether it
-is a pickup or a delivery — and a button that opens the order in the admin dashboard.
+is a pickup or a delivery - and a button that opens the order in the admin dashboard.
 
-### The review invitation goes to the customer — after delivery
+### The review invitation goes to the customer - after delivery
 
 Nobody can rate the packaging of a gift they have not received yet. So the review invitation is
 sent when the order is marked **delivered**: in the admin panel, changing the status to *Delivered*
@@ -603,30 +603,30 @@ The link carries a **token**, not the order id:
 ```
 
 - The token is 32 random bytes, base64url-encoded. **Only its SHA-256 hash is stored** (in the
-  `feedbackRequests` collection) — the raw token exists in the email and nowhere else, so a leaked
+  `feedbackRequests` collection) - the raw token exists in the email and nowhere else, so a leaked
   database cannot be turned back into working links.
 - The link opens the review form for **that order only**: the server looks the token up, finds the
   order, and uses **its own copy** of the customer's name and email. The browser cannot name a
   different order or a different person.
 - One review per order. The second attempt is refused with *"You have already reviewed this
   order."*
-- **Re-sending rotates the token** — the old link stops working immediately and a new one goes
+- **Re-sending rotates the token** - the old link stops working immediately and a new one goes
   out. That is the only way to re-send without ever storing the raw token.
 - Links expire (30 days by default, changeable in the admin panel).
-- Only the **buyer** is ever emailed — the recipient of a surprise gift is never contacted, and
+- Only the **buyer** is ever emailed - the recipient of a surprise gift is never contacted, and
   never learns that a review exists.
 - Once per order (the notification key is the order id), and the send is recorded on the order as
   `feedbackRequestSentAt`.
 - Switch it off in `/admin/settings` (**"The feedback form, after delivery"**).
 
-> With the EmailJS provider this needs `EMAILJS_BUYER_TEMPLATE_ID` — a template of your own for
+> With the EmailJS provider this needs `EMAILJS_BUYER_TEMPLATE_ID` - a template of your own for
 > customer emails. With Resend the branded email is sent as it is, to any address.
 
 ### The one-time reminder
 
 The daily cron (`/api/send-reminders`) sends **one** follow-up email to a customer whose order was
 delivered a few days ago and who has not reviewed yet. The customer gets a **fresh** link (the
-token is rotated again), and it is the only nudge they ever get — never twice, never before the
+token is rotated again), and it is the only nudge they ever get - never twice, never before the
 gift was delivered, never after they have reviewed.
 
 - How many days later: **Settings** in `/admin/feedback` (default 3).
@@ -638,9 +638,9 @@ gift was delivered, never after they have reviewed.
 A review is published only when its status is **APPROVED**.
 
 - A review that arrives with a valid order token is a real purchase, so it is **published
-  automatically** (this can be switched off in the admin panel — then every review waits for you).
+  automatically** (this can be switched off in the admin panel - then every review waits for you).
 - General feedback from the site (`/feedback`, the product page) waits for approval, like always.
-- The **public** pages — the homepage section, `/reviews` and the product pages — read from the
+- The **public** pages - the homepage section, `/reviews` and the product pages - read from the
   approved list and nothing else. There is no query a visitor can make that shows a pending,
   rejected or private review.
 - Public review data never contains a phone number, an email address, the internal notes or the
@@ -659,16 +659,16 @@ A review is published only when its status is **APPROVED**.
 | Sender name / address | `/admin/settings`, or `EMAIL_FROM` | |
 | Which notifications are on | `/admin/settings` | order / feedback / payment-failure / daily summary |
 | Retry limit | `/admin/settings` | how often a failed notification may be re-sent |
-| Provider credentials | **environment only** | `RESEND_API_KEY`, `EMAILJS_*` — never in the browser or in Git |
+| Provider credentials | **environment only** | `RESEND_API_KEY`, `EMAILJS_*` - never in the browser or in Git |
 
-`emailSettings/main` in Firestore holds the settings; the **API key is never stored there** — only
+`emailSettings/main` in Firestore holds the settings; the **API key is never stored there** - only
 in the server environment, so it cannot be read from the site.
 
 ### How "exactly once" is guaranteed
 
 Every notification has a **key** (`order_<razorpayOrderId>`, `feedback_<reference>`,
 `leads_summary_<date>`, `payfail_<id>`, `test_<random>`). The key is the document id of the
-`emailNotifications` log, and it is **claimed atomically** before anything is sent — so a webhook
+`emailNotifications` log, and it is **claimed atomically** before anything is sent - so a webhook
 that fires three times sends one email, and the other two skip.
 
 The log (`emailNotifications`) records every attempt: `SENDING`, `SENT`, `FAILED` or `SKIPPED`, the
@@ -679,25 +679,25 @@ Sending is **fire-and-forget**: a slow or broken mail provider can never fail a 
 order from being created.
 
 > ⚠️ **Why orders used to arrive without an email:** EmailJS answers **HTTP 200 even when the send
-> itself failed** — the error is only in the body. The old code only checked `res.ok`, so failures
+> itself failed** - the error is only in the body. The old code only checked `res.ok`, so failures
 > were silent. The new service checks the body as well, and every attempt is written to the log.
 
 ### Admin-only endpoints
 
-- `POST /api/admin-email` — `{ action: 'test' }` sends the test email, `{ action: 'retry', key }`
+- `POST /api/admin-email` - `{ action: 'test' }` sends the test email, `{ action: 'retry', key }`
   re-sends a logged notification (admin token required).
-- `POST /api/feedback?action=admin.*` — the review invitation, the re-send, the reminder run, the settings
+- `POST /api/feedback?action=admin.*` - the review invitation, the re-send, the reminder run, the settings
   and the CSV export (see the feedback section above).
 
 Both check the Firebase ID token server-side and only accept the admin account.
 
-## The AI chat assistant — Groq free tier
+## The AI chat assistant - Groq free tier
 
 The floating gold button on every page. It answers questions about the shop
 using the site's **real** product data, keeps the conversation, and hands over
 to a human when the customer asks.
 
-**The provider is Groq's free tier** — `llama-3.1-8b-instant`, reached through
+**The provider is Groq's free tier** - `llama-3.1-8b-instant`, reached through
 Groq's OpenAI-compatible endpoint. There is no paid provider anywhere in this
 code, no card, and no automatic upgrade. The key lives in the Vercel
 environment and never reaches the browser.
@@ -712,43 +712,43 @@ environment and never reaches the browser.
 Two guards protect the free quota: **8 messages per IP per minute**, and a
 **daily budget of 800 answers for the whole site** (`CHAT_DAILY_BUDGET`). When
 either is reached the customer gets a friendly "our assistant is taking a
-short break" message with the shop's contact details — never a made-up answer.
+short break" message with the shop's contact details - never a made-up answer.
 
-**The data** — `chatConversations` and `chatMessages`, in Firestore next to
+**The data** - `chatConversations` and `chatMessages`, in Firestore next to
 everything else. The customer can read their own conversation and their own
 messages, and only by querying on their own random session id; they cannot
 write to Firestore at all (every write goes through `api/chat.js`). The admin
 can read everything and reply.
 
-**The assistant's knowledge** is built from the site's own data — the FAQ
-list, the live product catalogue and the delivery charges — so it cannot quote
+**The assistant's knowledge** is built from the site's own data - the FAQ
+list, the live product catalogue and the delivery charges - so it cannot quote
 a price the shop does not show. It is told to reply in English, Tamil or
 Tanglish, to send order-status questions to /track-order, and never to invent
 a price, a delivery date or an availability.
 
-**`/admin/chat`** — the conversations, filtered by status and searchable, with
+**`/admin/chat`** - the conversations, filtered by status and searchable, with
 a reply box. A reply reaches the customer's open chat straight away.
 
 Full setup, the free-tier limits and the testing steps: **[docs/CHATBOT.md](docs/CHATBOT.md)**.
 
-## The personalization studio — "make it yours"
+## The personalization studio - "make it yours"
 
 The photo frames can be personalized on the product page: the customer uploads their photos, sees
 them in the frame straight away, frames them (drag to reposition, scroll or pinch to zoom) and adds
 a name, a message and a Spotify link.
 
-**One table drives it** — `src/lib/personalization.js` holds the presets (photo slots, their shape
+**One table drives it** - `src/lib/personalization.js` holds the presets (photo slots, their shape
 and how many photos each takes, and the text fields). Adding a field or a product means editing
 that table, not the modal.
 
 **Nothing is slow:**
-- the studio is **lazy-loaded** — an ordinary product page never downloads it;
+- the studio is **lazy-loaded** - an ordinary product page never downloads it;
 - a picked photo appears **instantly** (a local object URL) while the upload happens in the
-  background — the customer never waits on the network to see their own picture;
+  background - the customer never waits on the network to see their own picture;
 - photos are **resized in the browser** before upload (1600px on the long edge), so the upload is
   small and quick;
 - while dragging, the crop is moved with a CSS `transform` written straight to the DOM
-  (`requestAnimationFrame`) — React only re-renders when the drag ends, so it stays smooth.
+  (`requestAnimationFrame`) - React only re-renders when the drag ends, so it stays smooth.
 
 **The crop is resolution-independent** (a zoom plus an offset in fractions of the frame), so the
 preview and the print match whatever size the frame is.
@@ -759,7 +759,7 @@ order page under **🎨 Personalization** so the maker can see exactly what to p
 
 ## Deployment checklist
 
-1. **Publish the Firestore rules** — `firebase deploy --only firestore:rules` (or paste
+1. **Publish the Firestore rules** - `firebase deploy --only firestore:rules` (or paste
    `firestore.rules` into Firebase Console → Firestore → Rules → Publish). This is required for the
    admin panel to read the new collections (`giftRecipients`, `deliveryZones`, `deliverySettings`,
    `checkoutLeads`, `checkoutSettings`, `feedbacks`, `feedbackRequests`, `feedbackSettings`,
@@ -768,10 +768,10 @@ order page under **🎨 Personalization** so the maker can see exactly what to p
    buttons (delivery enquiries and lead follow-ups).
 3. **Set `RAZORPAY_WEBHOOK_SECRET`** and add the Razorpay webhook for `payment.captured`.
 4. **Optional:** `EMAILJS_BUYER_TEMPLATE_ID` for buyer order confirmations.
-5. **Set the email notification address** — `/admin/settings` → *Send notifications to*, or the
+5. **Set the email notification address** - `/admin/settings` → *Send notifications to*, or the
    `ADMIN_NOTIFICATION_EMAIL` environment variable. Choose a provider and set its credentials
    (`RESEND_API_KEY` for Resend, or the EmailJS keys). Send a test email from the same page.
-6. **Review the starter delivery zones** in /admin/delivery — press **Check a PIN code** to confirm
+6. **Review the starter delivery zones** in /admin/delivery - press **Check a PIN code** to confirm
    each area lands in the right zone, and edit the lists to match the areas you deliver to.
 7. **Optional:** set the lead inactivity window / retention period in /admin/leads.
 8. **Optional:** set the review settings in `/admin/feedback` → **Settings** (how many days before

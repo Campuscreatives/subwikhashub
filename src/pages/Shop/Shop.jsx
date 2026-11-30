@@ -281,7 +281,7 @@ export default function Shop() {
         )}
       </div>
 
-      {/* Real <a href> links to every category / occasion / budget landing page — the filter
+      {/* Real <a href> links to every category / occasion / budget landing page - the filter
           chips above are buttons (client-side state), which crawlers can't follow. */}
       <div className="seo-frame seo-page">
         <ExploreLinks LinkComp={Link} heading="Browse by category and occasion" />

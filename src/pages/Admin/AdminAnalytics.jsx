@@ -349,7 +349,7 @@ export default function AdminAnalytics() {
                   <div className={styles.productMeta}>
                     <span className={styles.productRevenue}>{p.count} saves</span>
                     <span className={styles.productQty} style={{ color: p.everOrdered ? '#4ade80' : '#f5a623' }}>
-                      {p.everOrdered ? 'Has been ordered' : 'Never ordered — consider a promo'}
+                      {p.everOrdered ? 'Has been ordered' : 'Never ordered - consider a promo'}
                     </span>
                   </div>
                 </div>

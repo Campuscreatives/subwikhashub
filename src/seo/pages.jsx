@@ -26,14 +26,14 @@ import {
 // The crawler-visible page for every public route. Rendered to static HTML by
 // scripts/prerender.mjs and written INSIDE <div id="root">; when the SPA boots, React
 // replaces it (createRoot, not hydrate), so this never has to match the SPA's markup
-// exactly — but it does carry the same headings, copy, prices and links.
+// exactly - but it does carry the same headings, copy, prices and links.
 //
-// Each entry: { path, head, body, files } — `files` are the source files whose git date
+// Each entry: { path, head, body, files } - `files` are the source files whose git date
 // drives that URL's sitemap <lastmod>.
 
 const HOME_CRUMB = { name: 'Home', path: '/' };
 
-// The product's name for a slug — used in the local landing page's links.
+// The product's name for a slug - used in the local landing page's links.
 const bySlugName = (slug) => products.find((p) => p.slug === slug)?.name || slug;
 
 function Shell({ children }) {
@@ -99,7 +99,7 @@ const withShell = (el) => <Shell>{el}</Shell>;
 function HomeBody() {
   return (
     <>
-      <h1>Customized &amp; Handmade Gifts in Coimbatore — Chocolate Bouquets &amp; Resin Art</h1>
+      <h1>Customized &amp; Handmade Gifts in Coimbatore - Chocolate Bouquets &amp; Resin Art</h1>
       <AnswerBox>{SUMMARY}</AnswerBox>
       <p><a href="/shop">Shop all handmade gifts</a> · <a href="/about">Our story</a></p>
       <ExploreLinks heading="Shop by category and occasion" />
@@ -107,16 +107,16 @@ function HomeBody() {
       <ProductGridStatic list={liveProducts} />
       <h2>Why customers choose {SITE.name}</h2>
       <ul>
-        <li>Made by hand, to order, in {SITE.city} — nothing bought in and repackaged.</li>
-        <li>Fully personalized — custom names, photos, colours and messages.</li>
-        <li>Delivery charges worked out from your PIN code — {rupee(SITE.deliveryChargeFrom)} for local areas around {SITE.city}, {rupee(SITE.deliveryChargeOuter)} for outer {SITE.city}, {rupee(SITE.deliveryChargeState)} elsewhere in {SITE.region}, {rupee(SITE.deliveryChargeIndia)} elsewhere in India, or free collection from our studio.</li>
+        <li>Made by hand, to order, in {SITE.city} - nothing bought in and repackaged.</li>
+        <li>Fully personalized - custom names, photos, colours and messages.</li>
+        <li>Delivery charges worked out from your PIN code - {rupee(SITE.deliveryChargeFrom)} for local areas around {SITE.city}, {rupee(SITE.deliveryChargeOuter)} for outer {SITE.city}, {rupee(SITE.deliveryChargeState)} elsewhere in {SITE.region}, {rupee(SITE.deliveryChargeIndia)} elsewhere in India, or free collection from our studio.</li>
         <li>Gift-ready packaging on every order.</li>
       </ul>
       <h2>What customers say</h2>
       {testimonials.map((t) => (
         <blockquote key={t.id}>
           <p>“{t.text}”</p>
-          <p>— {t.name}, {t.gift}</p>
+          <p>- {t.name}, {t.gift}</p>
         </blockquote>
       ))}
       <h2>Delivery</h2>
@@ -134,13 +134,13 @@ function CategoriesBody() {
       <h2>By occasion</h2>
       <ul>
         {giftPages.map(g => (
-          <li key={g.slug}><a href={`/gifts/${g.slug}`}>{g.name}</a> — {g.metaDescription}</li>
+          <li key={g.slug}><a href={`/gifts/${g.slug}`}>{g.name}</a> - {g.metaDescription}</li>
         ))}
       </ul>
       <h2>By gift type</h2>
       <ul>
         {categoryPages.map(c => (
-          <li key={c.slug}><a href={`/category/${c.slug}`}>{c.name}</a> — {c.metaDescription}</li>
+          <li key={c.slug}><a href={`/category/${c.slug}`}>{c.name}</a> - {c.metaDescription}</li>
         ))}
       </ul>
       <p><a href="/shop">See every gift</a> · <a href="/gift-finder">Not sure? Take the gift finder</a> · <a href="/how-to-order">How to order</a></p>
@@ -159,7 +159,7 @@ function HowToOrderBody() {
       <h2>2. Pay securely on the website</h2>
       <p>Pay by UPI, card, net banking or any wallet through Razorpay. The order is confirmed the moment the payment goes through. Cash on delivery is not available.</p>
       <h2>3. Share your customization</h2>
-      <p>For anything personalized — a photo, a name, a date, a message — send it to us on {SITE.instagramHandle}. We send a draft of the design back and only start making it once you have said yes.</p>
+      <p>For anything personalized - a photo, a name, a date, a message - send it to us on {SITE.instagramHandle}. We send a draft of the design back and only start making it once you have said yes.</p>
       <h2>4. We make it by hand</h2>
       <p>Your gift is made to order in our {SITE.city} studio. Most pieces take 3–5 business days; photo pieces take 5–7 because the photograph has to be printed and the resin has to cure.</p>
       <h2>5. Wrapped, and on its way</h2>
@@ -271,7 +271,7 @@ function ProductBody({ p }) {
       <h2>Delivery</h2>
       <p>{DELIVERY_SUMMARY}</p>
       <p>Best for: {p.occasion.join(', ')}.</p>
-      <FaqList faqs={faqs} heading={`${p.name} — frequently asked questions`} />
+      <FaqList faqs={faqs} heading={`${p.name} - frequently asked questions`} />
       {related.length > 0 && (<><h2>You may also like</h2><ProductGridStatic list={related} /></>)}
       <ExploreLinks />
     </>
@@ -299,7 +299,7 @@ function AboutBody() {
       <h2>How our gifts are made</h2>
       {howItsMade.map((x) => <div key={x.h}><h3>{x.h}</h3><p>{x.t}</p></div>)}
       <h2>Our milestones</h2>
-      <ol className="seo-list">{milestones.map((m) => <li key={m.year}><strong>{m.year} — {m.label}:</strong> {m.text}</li>)}</ol>
+      <ol className="seo-list">{milestones.map((m) => <li key={m.year}><strong>{m.year} - {m.label}:</strong> {m.text}</li>)}</ol>
       <h2>What we stand for</h2>
       <ul>{values.map((v) => <li key={v.title}><strong>{v.title}:</strong> {v.text}</li>)}</ul>
       <p><a href="/shop">Shop our collection</a></p>
@@ -315,7 +315,7 @@ function ContactBody() {
       <AnswerBox>{`The fastest way to reach ${SITE.name} is an Instagram DM to ${SITE.instagramHandle} or an email to ${SITE.email}. We reply within 24 hours, ${SITE.supportHours}. For custom orders, share your photo, names and preferences and we will confirm the details.`}</AnswerBox>
       <h2>Ways to reach us</h2>
       <ul>
-        <li>Instagram: <a href={SITE.instagramUrl}>{SITE.instagramHandle}</a> — DM us for custom orders and enquiries.</li>
+        <li>Instagram: <a href={SITE.instagramUrl}>{SITE.instagramHandle}</a> - DM us for custom orders and enquiries.</li>
         <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
         {SITE.phone && <li>Phone: {SITE.phoneDisplay || SITE.phone}</li>}
         <li>Location: {CITY_LINE}</li>
@@ -430,7 +430,7 @@ function LocalLandingBody() {
       <h2>Gift categories we make in {SITE.city}</h2>
       <ul className="seo-list">
         {localLanding.families.map((f) => (
-          <li key={f.href}><a href={f.href}>{f.name}</a> — {f.text}</li>
+          <li key={f.href}><a href={f.href}>{f.name}</a> - {f.text}</li>
         ))}
       </ul>
 
@@ -438,7 +438,7 @@ function LocalLandingBody() {
       <ProductGridStatic list={picks} />
       <ul className="seo-list">
         {localLanding.featured.map((f) => (
-          <li key={f.slug}><a href={`/product/${f.slug}`}>{bySlugName(f.slug)}</a> — {f.why}</li>
+          <li key={f.slug}><a href={`/product/${f.slug}`}>{bySlugName(f.slug)}</a> - {f.why}</li>
         ))}
       </ul>
 
@@ -495,7 +495,7 @@ function ReviewsBody() {  // The reviews themselves are loaded from the server w
       <h2>How our reviews work</h2>
       <ul>
         <li>Every order is asked for a review by email, a few days after the gift is delivered.</li>
-        <li>The link in that email opens the review form for that order only — it cannot be used to review anything else.</li>
+        <li>The link in that email opens the review form for that order only - it cannot be used to review anything else.</li>
         <li>Each review carries an overall rating out of five, plus separate ratings for the product, the packaging and the delivery.</li>
         <li>Reviews are read by our team before they appear here.</li>
       </ul>
@@ -528,9 +528,9 @@ export function buildRoutes() {
   giftPages.forEach((g) => add(`/gifts/${g.slug}`, giftHead(g, productsForPage(g)), <GiftBody g={g} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
   products.forEach((p) => add(`/product/${p.slug}`, productHead(p), <ProductBody p={p} />, ['src/data/products.js'], {
     priority: 0.8,
-    // The product's real photos, so they can be listed in the image sitemap —
+    // The product's real photos, so they can be listed in the image sitemap -
     // image search is a genuine source of traffic for a gift shop.
-    images: goodImages(p).map((src) => ({ loc: abs(src), title: `${p.name} — handmade in ${SITE.city}` })),
+    images: goodImages(p).map((src) => ({ loc: abs(src), title: `${p.name} - handmade in ${SITE.city}` })),
   }));
   add('/blog', staticHeads.blog(), <BlogIndexBody />, ['src/data/seoContent.js'], { priority: 0.6 });
   blogPosts.forEach((b) => add(`/blog/${b.slug}`, blogHead(b), <BlogPostBody post={b} />, ['src/data/seoContent.js'], { priority: 0.6, lastmod: b.date }));

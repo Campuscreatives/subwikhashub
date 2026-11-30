@@ -15,9 +15,9 @@
      Body Text       #333333
 
    The identity is split deliberately. The chrome and the moments that sell
-   the work — the header, the footer, the hero, the premium panels — are
-   black with gold. The areas where people browse and read — the shop grid,
-   the product pages, the guides, the forms — are warm ivory and white, so
+   the work - the header, the footer, the hero, the premium panels - are
+   black with gold. The areas where people browse and read - the shop grid,
+   the product pages, the guides, the forms - are warm ivory and white, so
    the photography is the brightest thing on screen.
 
    How the tokens are arranged:
@@ -34,7 +34,7 @@
       text on the black ones.
    ─────────────────────────────────────────────────────────────────────────── */
 :root {
-  /* The brand palette — the same values everywhere. */
+  /* The brand palette - the same values everywhere. */
   --brand-black: #0b0b0b;
   --brand-black-soft: #171717;
   --brand-gold: #d4af37;
@@ -106,7 +106,7 @@
   --on-dark-muted: rgba(255, 255, 255, 0.72);
   --on-dark-faint: rgba(255, 255, 255, 0.45);
 
-  /* Royal gold is 2.1:1 on white — decorative, never small text. This deeper
+  /* Royal gold is 2.1:1 on white - decorative, never small text. This deeper
      gold is what small gold text on a light surface uses (4.9:1, AA). */
   --gold-ink: #8a6e1f;
 
@@ -205,7 +205,7 @@ img { max-width: 100%; display: block; }
 .serif { font-family: var(--font-serif); }
 
 /* ── Buttons ───────────────────────────────────────────────────────────────
-   The primary is a solid gold fill with black on it (9.1:1 — very
+   The primary is a solid gold fill with black on it (9.1:1 - very
    comfortable). The secondary is a hairline gold outline that fills on
    hover. Both are the same size and radius so a row of them lines up.
    The class names are the old ones, kept so no page has to change. */
@@ -243,7 +243,7 @@ img { max-width: 100%; display: block; }
   background: transparent;
   /* Royal gold is 2.1:1 on ivory, so on a light surface the outline button
      uses the deeper gold (#8A6E1F, 4.9:1) for both its text and its
-     border. The bright gold is for black surfaces — see .on-dark below. */
+     border. The bright gold is for black surfaces - see .on-dark below. */
   color: var(--gold-ink);
   font-family: var(--font-sans);
   font-size: 0.74rem;
@@ -262,7 +262,7 @@ img { max-width: 100%; display: block; }
   transform: translateY(-2px);
 }
 
-/* On a black surface the bright gold is the right one — it is 9.1:1. */
+/* On a black surface the bright gold is the right one - it is 9.1:1. */
 .on-dark .btn-outline {
   color: var(--gold);
   border-color: var(--gold);

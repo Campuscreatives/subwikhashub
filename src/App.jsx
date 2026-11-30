@@ -60,7 +60,7 @@ function PageFallback() {
   return (
     // A full-height placeholder, not a short one: the footer sits below the
     // route, so a short fallback leaves the footer on screen while the page is
-    // still arriving — and the footer then jumps down the page as the real
+    // still arriving - and the footer then jumps down the page as the real
     // content lands in. A full-height fallback keeps it below the fold.
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ width: 36, height: 36, border: '2px solid rgba(201,168,76,0.25)', borderTopColor: 'var(--gold)', borderRadius: '50%', animation: 'rotate 0.8s linear infinite' }} />
@@ -72,7 +72,7 @@ function PageFallback() {
 //
 // It used to be framer-motion's AnimatePresence, and that cost more than it
 // was worth: the framer-motion chunk was 43 KB and its first animation frame
-// produced two long tasks of 366ms and 357ms — more blocking time than the
+// produced two long tasks of 366ms and 357ms - more blocking time than the
 // whole rest of the page put together. A CSS animation costs nothing, is not
 // on the main thread at all, and has no exit-wait: the next page appears
 // immediately instead of after the old one fades out.
@@ -93,7 +93,7 @@ function ScrollToTop() {
     resetScroll();
     // Lazy-loaded route chunks (Suspense) can finish loading and change the
     // page height a moment after this effect runs, which re-triggers Lenis's
-    // scroll clamping — re-assert once more on the next frame to be safe.
+    // scroll clamping - re-assert once more on the next frame to be safe.
     const raf = requestAnimationFrame(resetScroll);
     return () => cancelAnimationFrame(raf);
   }, [pathname]);

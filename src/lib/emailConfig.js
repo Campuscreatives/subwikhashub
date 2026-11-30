@@ -33,7 +33,7 @@ export const EMAIL_SETTINGS_COLLECTION = 'emailSettings';
 export const EMAIL_SETTINGS_DOC = 'main';
 
 /**
- * Firestore collection holding one document per notification — the delivery
+ * Firestore collection holding one document per notification - the delivery
  * log. The document id IS the notification key, which is what makes sending
  * idempotent: the same key can never produce two emails.
  */
@@ -49,7 +49,7 @@ export const EMAIL_DELIVERY_STATUS = {
 /**
  * The defaults. `adminEmail` and `senderEmail` are deliberately empty: the
  * owner's real address comes from the admin settings page or from the
- * environment — it is never hardcoded here.
+ * environment - it is never hardcoded here.
  */
 export const DEFAULT_EMAIL_SETTINGS = {
   provider: EMAIL_PROVIDER.EMAILJS,

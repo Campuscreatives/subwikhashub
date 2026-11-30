@@ -253,7 +253,7 @@
 }
 
 /* Mirrors slideIn on the way out instead of the row just vanishing when the item
-   leaves `items` — dispatched only after this finishes, see Cart.jsx handleRemove. */
+   leaves `items` - dispatched only after this finishes, see Cart.jsx handleRemove. */
 .itemRemoving {
   animation: none;
   max-height: 0;

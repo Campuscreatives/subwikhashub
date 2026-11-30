@@ -1,4 +1,4 @@
-// The email templates — server-only.
+// The email templates - server-only.
 //
 // A single branded HTML layout (Subwikha's Hub: black & gold) used for every
 // notification, so a new order, a failed payment, an abandoned-checkout summary
@@ -131,7 +131,7 @@ export function renderOrderEmail(data, { adminUrl } = {}) {
   const subject = `🎁 New Order Received – Subwikha's Hub (#${orderId})`;
 
   const html = layout({
-    heading: `🎁 New order received${isGift ? ' — a gift!' : ''}`,
+    heading: `🎁 New order received${isGift ? ' - a gift!' : ''}`,
     intro: `Order #${orderId} · ${createdAt}`,
     blocks: [
       panel('Customer', detailRows([
@@ -143,7 +143,7 @@ export function renderOrderEmail(data, { adminUrl } = {}) {
       panel('Items', itemRows || ''),
       panel('Payment', detailRows([
         ['Subtotal', money(subtotal)],
-        ['Discount', discount > 0 ? `− ${money(discount)}` : '—'],
+        ['Discount', discount > 0 ? `− ${money(discount)}` : '-'],
         ['Delivery charge', deliveryCharge > 0 ? money(deliveryCharge) : 'FREE'],
         ['Total paid', money(grandTotal)],
         ['Payment status', paymentStatus],
@@ -159,7 +159,7 @@ export function renderOrderEmail(data, { adminUrl } = {}) {
         ['Recipient', recipient?.name],
         ['Recipient phone', recipient?.phone],
         ['Recipient address', recipient?.address],
-        ['Surprise gift', isSurpriseGift ? 'Yes — keep it a surprise' : 'No'],
+        ['Surprise gift', isSurpriseGift ? 'Yes - keep it a surprise' : 'No'],
         ['Sender identity', hideSenderIdentity ? 'Hidden from the recipient' : 'Visible to the recipient'],
         ['Gift message', giftMessage],
       ])) : '',
@@ -170,7 +170,7 @@ export function renderOrderEmail(data, { adminUrl } = {}) {
   });
 
   const text = [
-    `🎁 New order received${isGift ? ' — a gift!' : ''}`,
+    `🎁 New order received${isGift ? ' - a gift!' : ''}`,
     `Order #${orderId} · ${createdAt}`,
     '',
     'CUSTOMER',
@@ -180,11 +180,11 @@ export function renderOrderEmail(data, { adminUrl } = {}) {
     `Address: ${customer.address || ''}`,
     '',
     'ITEMS',
-    ...items.map(i => `• ${i.name}${i.variant ? ` (${i.variant})` : ''} × ${i.qty} — ${money((i.price || 0) * (i.qty || 1))}`),
+    ...items.map(i => `• ${i.name}${i.variant ? ` (${i.variant})` : ''} × ${i.qty} - ${money((i.price || 0) * (i.qty || 1))}`),
     '',
     'PAYMENT',
     `Subtotal: ${money(subtotal)}`,
-    `Discount: ${discount > 0 ? `− ${money(discount)}` : '—'}`,
+    `Discount: ${discount > 0 ? `− ${money(discount)}` : '-'}`,
     `Delivery charge: ${deliveryCharge > 0 ? money(deliveryCharge) : 'FREE'}`,
     `Total paid: ${money(grandTotal)}`,
     `Payment status: ${paymentStatus || ''}`,
@@ -200,7 +200,7 @@ export function renderOrderEmail(data, { adminUrl } = {}) {
       `Recipient phone: ${recipient?.phone || ''}`,
       `Surprise gift: ${isSurpriseGift ? 'Yes' : 'No'}`,
       `Sender identity: ${hideSenderIdentity ? 'Hidden' : 'Visible'}`,
-      `Gift message: ${giftMessage || '—'}`,
+      `Gift message: ${giftMessage || '-'}`,
     ] : []),
     '',
     adminUrl ? `View the order: ${adminUrl}` : '',
@@ -220,11 +220,11 @@ export function renderLeadsSummaryEmail(data, { adminUrl } = {}) {
                 <td style="padding:7px 0;border-bottom:1px solid #242424;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:${TEXT};text-align:right;width:110px;">${escapeHtml(money(l.value))}</td>
               </tr>`).join('');
 
-  const subject = `🧾 ${leads.length} abandoned checkout${leads.length === 1 ? '' : 's'} — Subwikha's Hub (${date})`;
+  const subject = `🧾 ${leads.length} abandoned checkout${leads.length === 1 ? '' : 's'} - Subwikha's Hub (${date})`;
 
   const html = layout({
     heading: `🧾 ${leads.length} checkout${leads.length === 1 ? '' : 's'} waiting for a nudge`,
-    intro: `Checkouts started in the last ${window || 'day'} that were never completed — worth ${money(totalValue)}.`,
+    intro: `Checkouts started in the last ${window || 'day'} that were never completed - worth ${money(totalValue)}.`,
     blocks: [
       panel('Leads', rows || `<tr><td style="padding:8px 0;font-size:13px;color:${MUTED};">No abandoned checkouts in this period.</td></tr>`),
     ],
@@ -252,7 +252,7 @@ export function renderPaymentFailedEmail(data, { adminUrl } = {}) {
 
   const html = layout({
     heading: '⚠️ A payment did not go through',
-    intro: `The customer filled in their details but the payment did not complete. Their checkout is saved — a follow-up might win the order.`,
+    intro: `The customer filled in their details but the payment did not complete. Their checkout is saved - a follow-up might win the order.`,
     blocks: [
       panel('Details', detailRows([
         ['Order reference', orderId],
@@ -315,7 +315,7 @@ export function renderFeedbackEmail(data, { adminUrl } = {}) {
     `Category: ${category || ''}`,
     `Rating: ${rating ? `${rating}/5` : 'not given'}`,
     `Customer: ${customer.name || ''} · ${customer.email || ''} · ${customer.phone || ''}`,
-    `Order: ${orderId || '—'}`,
+    `Order: ${orderId || '-'}`,
     '',
     message || '',
     '',
@@ -329,7 +329,7 @@ export function renderFeedbackEmail(data, { adminUrl } = {}) {
  * The feedback form, sent to the BUYER after their order.
  *
  * The link carries the order id (and the product, when there is only one), so
- * the form opens already knowing which gift the customer is talking about —
+ * the form opens already knowing which gift the customer is talking about -
  * they only have to write the comment.
  */
 export function renderFeedbackRequestEmail(data) {
@@ -338,7 +338,7 @@ export function renderFeedbackRequestEmail(data) {
 
   const html = layout({
     heading: '💝 How did we do?',
-    intro: `Hi ${name || 'there'}, your gift has arrived — and we would love to hear what you think of it.`,
+    intro: `Hi ${name || 'there'}, your gift has arrived - and we would love to hear what you think of it.`,
     blocks: [
       panel('Your order', detailRows([
         ['Order reference', orderId],
@@ -347,7 +347,7 @@ export function renderFeedbackRequestEmail(data) {
       panel('Tell us', `
               <tr><td style="padding:12px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:${TEXT};line-height:1.8;">
                 It takes less than a minute, and every word goes straight to the people who made your
-                gift — the makers, the packing team and us. You can rate the
+                gift - the makers, the packing team and us. You can rate the
                 <strong style="color:${GOLD};">product</strong>, the
                 <strong style="color:${GOLD};">packaging</strong> and the
                 <strong style="color:${GOLD};">delivery</strong>, tell us whether you would
@@ -371,7 +371,7 @@ export function renderFeedbackRequestEmail(data) {
     '',
     `Hi ${name || 'there'},`,
     '',
-    'Your gift has arrived — and we would love to hear what you think of it.',
+    'Your gift has arrived - and we would love to hear what you think of it.',
     productName ? `Your gift: ${productName}` : '',
     '',
     'It takes less than a minute. You can rate the product, the packaging and the delivery, tell us whether you would recommend us, and you can stay anonymous if you would rather.',
@@ -387,7 +387,7 @@ export function renderFeedbackRequestEmail(data) {
 /** The "is it working?" email from the admin settings page. */
 export function renderTestEmail(data = {}) {
   const { to } = data;
-  const subject = "✅ Test email — Subwikha's Hub notifications are working";
+  const subject = "✅ Test email - Subwikha's Hub notifications are working";
 
   const html = layout({
     heading: '✅ Notifications are working',

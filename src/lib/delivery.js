@@ -6,7 +6,7 @@
 // free of browser-only and Node-only APIs.
 //
 // The authoritative configuration lives in Firestore (the `deliveryZones` and
-// `deliverySettings` collections) and is managed from /admin/delivery — no
+// `deliverySettings` collections) and is managed from /admin/delivery - no
 // pincode or charge is hardcoded in the frontend. The constants below are
 // only the STARTER configuration, used until the owner creates their own
 // zones in the admin panel (and by the "Create starter zones" button there).
@@ -17,7 +17,7 @@
 import { isValidPincode } from './validators.js';
 export { isValidPincode };
 // The shop's phone number, for the messages a customer sees when delivery
-// cannot be completed — "contact us" is only useful if they are told how.
+// cannot be completed - "contact us" is only useful if they are told how.
 import { SITE } from '../data/site.js';
 
 const CONTACT = SITE.phoneDisplay || SITE.phone || 'our contact page';
@@ -47,21 +47,21 @@ export function normalizePincode(pincode) {
 /**
  * The starter zones.
  *
- * ⚠️ These are STARTING VALUES, not verified truth — the owner should edit the
+ * ⚠️ These are STARTING VALUES, not verified truth - the owner should edit the
  * pincode lists in /admin/delivery to match the areas they actually deliver
  * to. Until the first zone is created in the admin panel, these are what both
  * the checkout and the server use, so the site works from day one.
  *
- * The "main area" — Thondamuthur, Vadavalli, Selvapuram, Perur, Vedapatti and
- * the surrounding pockets — is both the local delivery zone AND the list of
+ * The "main area" - Thondamuthur, Vadavalli, Selvapuram, Perur, Vedapatti and
+ * the surrounding pockets - is both the local delivery zone AND the list of
  * PIN codes allowed to collect from the studio. Customers outside it can still
  * get home delivery (at the outer-zone charge) but not collect, because the
  * studio is out of their way.
  *
  * Beyond Coimbatore we deliver across Tamil Nadu and across India. A whole
  * state is far too many PIN codes to list, so a zone can also carry PIN-code
- * PREFIXES — the Tamil Nadu zone matches every PIN code starting with 6, which
- * is the whole state (600001–643999) — and a zone can be a CATCH-ALL, which
+ * PREFIXES - the Tamil Nadu zone matches every PIN code starting with 6, which
+ * is the whole state (600001–643999) - and a zone can be a CATCH-ALL, which
  * covers every PIN code no earlier zone matched (the rest of India). Zones are
  * matched in order, so the specific Coimbatore zones are always found before
  * the state-wide one.
@@ -77,7 +77,7 @@ const MAIN_AREA_PINCODES = [
   '641032', // Vadavalli
 ];
 // Every PIN code in the Coimbatore district starts with 641, so the outer zone
-// is matched with a prefix instead of a hand-written list — that way no PIN
+// is matched with a prefix instead of a hand-written list - that way no PIN
 // code in the district can fall through to the state-wide charge by accident.
 export const COIMBATORE_PINCODE_PREFIXES = ['641'];
 
@@ -149,7 +149,7 @@ export const DEFAULT_DELIVERY_ZONES = [
     pickupPincodes: MAIN_AREA_PINCODES,
     location: "Subwikha's Hub, Thondamuthur, Coimbatore, Tamil Nadu",
     instructions:
-      'Place your order online and choose Direct Pickup. We will have it ready within your product\'s making time — message us on WhatsApp with your order ID once it is ready, and we will share the exact pickup timing and directions.',
+      'Place your order online and choose Direct Pickup. We will have it ready within your product\'s making time - message us on WhatsApp with your order ID once it is ready, and we will share the exact pickup timing and directions.',
     enabled: true,
     sortOrder: 5,
   },
@@ -157,7 +157,7 @@ export const DEFAULT_DELIVERY_ZONES = [
 
 /** The starter delivery settings. `freeDeliveryAbove: 0` means "never free automatically". */
 export const DEFAULT_DELIVERY_SETTINGS = {
-  // Rupees. 0 = delivery is never free automatically — the zone charge always
+  // Rupees. 0 = delivery is never free automatically - the zone charge always
   // applies (the referral perk and returning-customer perk can still waive it).
   freeDeliveryAbove: 0,
   // Set to true once the owner manages their own zones, so an empty zone
@@ -194,7 +194,7 @@ export function normalizeZones(rawZones) {
       type: z?.type === ZONE_TYPE.PICKUP ? ZONE_TYPE.PICKUP : ZONE_TYPE.DELIVERY,
       name: (z?.name || 'Delivery Zone').toString().slice(0, 60),
       areas: (z?.areas || '').toString().slice(0, 200),
-      // A pickup zone is always free — the customer collects it themselves.
+      // A pickup zone is always free - the customer collects it themselves.
       charge: z?.type === ZONE_TYPE.PICKUP ? 0 : Math.max(0, parseInt(z?.charge, 10) || 0),
       pincodes: Array.isArray(z?.pincodes)
         ? z.pincodes.map(normalizePincode).filter(p => p.length === 6)
@@ -227,7 +227,7 @@ export function findPickupZone(zones) {
 }
 
 /**
- * Does this zone cover the pincode — either because the PIN code is listed
+ * Does this zone cover the pincode - either because the PIN code is listed
  * outright, or because it starts with one of the zone's prefixes?
  */
 export function zoneCoversPincode(zone, pincode) {
@@ -253,7 +253,7 @@ export function findZoneForPincode(zones, pincode) {
   ) || null;
 }
 
-/** Every pincode that appears in more than one zone — a misconfiguration. */
+/** Every pincode that appears in more than one zone - a misconfiguration. */
 export function duplicatePincodes(zones) {
   const seen = new Map();
   const dupes = new Set();
@@ -282,7 +282,7 @@ export function pincodeCountLabel(count) {
  * Can this customer collect from the studio?
  *
  * Collection is only offered to customers whose PIN code is in the pickup
- * zone's eligible list — the main area around the studio. Somebody further out
+ * zone's eligible list - the main area around the studio. Somebody further out
  * can still have the gift delivered, but the studio is out of their way.
  */
 export function isPickupEligible(zones, pincode) {
@@ -298,7 +298,7 @@ export function isPickupEligible(zones, pincode) {
  *
  * This is the single decision point for delivery pricing, and BOTH the
  * checkout (to show the customer) and api/create-order.js (to actually charge
- * them) call it with the same zone list — so the price on screen is the price
+ * them) call it with the same zone list - so the price on screen is the price
  * on the payment.
  *
  * `pincode` must be the pincode the parcel is going TO: the recipient's for a

@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { scoreToDiscount } from '../Game';
 
-// The Stroop effect — a genuinely hard, well-studied cognitive-interference test.
+// The Stroop effect - a genuinely hard, well-studied cognitive-interference test.
 // Sounds trivial ("just click the ink color"), but the word's meaning fights your
 // brain's instinct to read it, and error rates climb fast once the clock is on.
-// Nothing else in the Game Zone tests this — the closest is OddOneOut, which is
+// Nothing else in the Game Zone tests this - the closest is OddOneOut, which is
 // pure visual scanning with no interference component.
 const COLORS = [
   { name: 'Red',    hex: '#f87171' },
@@ -24,7 +24,7 @@ function randOf(arr) {
 
 function generateRound() {
   const word = randOf(COLORS);
-  // Ink color deliberately differs from the word's meaning most of the time —
+  // Ink color deliberately differs from the word's meaning most of the time -
   // that mismatch is the entire source of difficulty.
   let ink = randOf(COLORS);
   if (Math.random() < 0.85) {
@@ -121,7 +121,7 @@ export default function ColorTrap({ onComplete }) {
       {!started ? (
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '380px', lineHeight: '1.7' }}>
-            A word will appear — but you're not reading it. Click the button matching the
+            A word will appear - but you're not reading it. Click the button matching the
             <strong style={{ color: 'var(--white)' }}> ink color</strong> it's printed in, not what it says.
             Sounds easy. It isn't. 10 rounds, getting faster each time.
           </p>

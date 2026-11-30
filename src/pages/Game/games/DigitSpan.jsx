@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { scoreToDiscount } from '../Game';
 
-// A real "digit span" test — the classic cognitive-psychology working-memory
+// A real "digit span" test - the classic cognitive-psychology working-memory
 // benchmark. Most adults can reliably hold 6-7 digits; going further takes
 // genuine focus. Unlike PatternEcho (which repeats a spatial click sequence
 // from memory), this is pure numeric working memory with no visual anchor to
@@ -99,7 +99,7 @@ export default function DigitSpan({ onComplete }) {
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '360px', lineHeight: '1.7' }}>
             Watch the digits flash one at a time, then type them back in the exact order.
-            The sequence grows every round — most people top out around 6 or 7. How far can you go?
+            The sequence grows every round - most people top out around 6 or 7. How far can you go?
           </p>
           <button className="btn-gold" onClick={begin}>Start Game</button>
         </div>

@@ -7,11 +7,11 @@
 //
 // Design rules (from the brief):
 //   • the backend sends, never the browser;
-//   • a notification key makes sending idempotent — the same key can never
+//   • a notification key makes sending idempotent - the same key can never
 //     produce two emails, no matter how many times a webhook fires;
 //   • a failure never breaks a paid order: every error is caught, logged and
 //     written to the delivery log;
-//   • the recipient, the provider and the sender are all configurable — nothing
+//   • the recipient, the provider and the sender are all configurable - nothing
 //     personal is hardcoded.
 import admin from 'firebase-admin';
 import { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY } from '../emailjsConfig.js';
@@ -32,7 +32,7 @@ import { SITE } from '../../data/site.js';
  *
  * Order of precedence: the admin panel's saved settings win, then the
  * environment, then the built-in defaults. The API key is never readable from
- * the admin panel — it comes from the environment only.
+ * the admin panel - it comes from the environment only.
  */
 export async function resolveEmailSettings(db) {
   let saved = {};
@@ -89,7 +89,7 @@ export function publicEmailSettings(settings) {
     paymentFailureNotificationsEnabled: settings.paymentFailureNotificationsEnabled,
     abandonedSummaryEnabled: settings.abandonedSummaryEnabled,
     retryLimit: settings.retryLimit,
-    // Whether a provider is actually usable — the admin page shows a warning
+    // Whether a provider is actually usable - the admin page shows a warning
     // when it is not, instead of silently failing.
     ready: isProviderReady(settings),
   };
@@ -108,7 +108,7 @@ export function isProviderReady(settings) {
 /**
  * Sends one email, exactly once per `key`.
  *
- * `key` is the idempotency key — for an order it is derived from the order
+ * `key` is the idempotency key - for an order it is derived from the order
  * id, so a webhook that fires three times still produces one email.
  *
  * Returns { sent, skipped, error } and never throws: a notification problem
@@ -167,7 +167,7 @@ export async function sendNotification(db, {
     const snap = await logRef.get();
     const previous = snap.data() || {};
     if (previous.status === EMAIL_DELIVERY_STATUS.SENT) {
-      // Already sent — this is the webhook firing again. Nothing to do.
+      // Already sent - this is the webhook firing again. Nothing to do.
       return { sent: false, skipped: true, reason: 'Already sent' };
     }
     if (!allowRetry) {
@@ -216,7 +216,7 @@ export async function sendNotification(db, {
  *
  * Resend is the one that can render our own branded HTML and take a
  * configurable recipient. EmailJS uses the template already set up on the
- * account — its recipient is whichever address that template is configured
+ * account - its recipient is whichever address that template is configured
  * with, unless it carries a `{{to_email}}` merge tag.
  */
 async function dispatch({ settings, recipient, subject, html, text, useCustomerTemplate = false }) {
@@ -249,7 +249,7 @@ async function dispatch({ settings, recipient, subject, html, text, useCustomerT
   }
 
   // EmailJS
-  // A customer email uses its own template (EMAILJS_BUYER_TEMPLATE_ID) — the
+  // A customer email uses its own template (EMAILJS_BUYER_TEMPLATE_ID) - the
   // admin template is built for the shop's own inbox.
   const templateId = useCustomerTemplate
     ? (process.env.EMAILJS_BUYER_TEMPLATE_ID || '')
@@ -279,7 +279,7 @@ async function dispatch({ settings, recipient, subject, html, text, useCustomerT
   if (!res.ok) {
     throw new Error(body?.message || `EmailJS responded ${res.status}`);
   }
-  // ⚠️ EmailJS answers HTTP 200 even when the send itself failed — the error
+  // ⚠️ EmailJS answers HTTP 200 even when the send itself failed - the error
   // is only in the body. Checking `res.ok` alone is why notifications used to
   // disappear without a trace.
   if (body && (body.status === 'error' || body.error)) {
@@ -291,7 +291,7 @@ async function dispatch({ settings, recipient, subject, html, text, useCustomerT
 /**
  * The feedback form, sent to the buyer once their order is in.
  *
- * Only the BUYER ever receives it — the recipient of a gift is never emailed,
+ * Only the BUYER ever receives it - the recipient of a gift is never emailed,
  * and never told that a feedback form exists. The link carries the order id
  * (and the product, when the order has a single one), so the form opens
  * already knowing what it is about.

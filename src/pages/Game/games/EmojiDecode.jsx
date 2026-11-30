@@ -4,7 +4,7 @@ import { scoreToDiscount } from '../Game';
 const TIME_PER_ROUND = 8;
 const ROUNDS_PER_GAME = 8;
 
-// A larger pool than what's actually played each round — rounds are picked and
+// A larger pool than what's actually played each round - rounds are picked and
 // shuffled per playthrough (and each round's options are shuffled too) so the
 // game can't be memorized by position, and near-identical decoys raise difficulty.
 const ROUND_POOL = [

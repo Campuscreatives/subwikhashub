@@ -6,7 +6,7 @@ import { DELIVERY_SUMMARY } from '../../data/site';
 import { giftHead } from '../../lib/seo';
 import { Breadcrumbs, AnswerBox, PriceTable, ExploreLinks } from '../../seo/content';
 
-// Occasion / recipient / budget landing page (/gifts/:slug) — birthday, anniversary,
+// Occasion / recipient / budget landing page (/gifts/:slug) - birthday, anniversary,
 // for-couples, for-him, for-her, under-500, under-1000. Prerendered to static HTML too.
 export default function GiftsPage() {
   const { slug } = useParams();

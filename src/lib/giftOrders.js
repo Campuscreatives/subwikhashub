@@ -23,7 +23,7 @@ export const MAX_ADDRESS_LENGTH = 400;
 /**
  * Orders placed before the gift feature existed have no `orderType` field at all.
  * Normalising every read through this helper keeps those old records working
- * exactly as before — they are simply self orders.
+ * exactly as before - they are simply self orders.
  */
 export function normalizeOrderType(value) {
   return value === ORDER_TYPE.GIFT ? ORDER_TYPE.GIFT : ORDER_TYPE.SELF;
@@ -44,7 +44,7 @@ export function isSurpriseGiftOrder(order) {
 
 /**
  * True when the buyer asked us to keep their identity hidden. Only meaningful
- * for a surprise gift — a non-surprise gift always reveals the sender.
+ * for a surprise gift - a non-surprise gift always reveals the sender.
  */
 export function hidesSenderIdentity(order) {
   return isSurpriseGiftOrder(order) && order?.hideSenderIdentity === true;
@@ -53,10 +53,10 @@ export function hidesSenderIdentity(order) {
 /* ══════════════════════════════════════════════════════════════
    The gift-recipient table
    ══════════════════════════════════════════════════════════════
-   A gift order has two people in it: the buyer (who pays, who we talk to —
+   A gift order has two people in it: the buyer (who pays, who we talk to -
    stored on the order as `customer`) and the recipient (where the parcel goes).
    The recipient's own details live in a separate collection so they stay
-   separable from the order and payment data — they can be listed on their own,
+   separable from the order and payment data - they can be listed on their own,
    audited on their own, and erased on their own once the gift has been
    delivered, without touching the order record or the money.
    ══════════════════════════════════════════════════════════════════════ */
@@ -66,7 +66,7 @@ export const GIFT_RECIPIENTS_COLLECTION = 'giftRecipients';
 
 /**
  * The recipient document id IS the order id, so joining an order to its
- * recipient record is a direct document read — no query, no index, no
+ * recipient record is a direct document read - no query, no index, no
  * ambiguity.
  */
 export function giftRecipientId(orderId) {
@@ -119,12 +119,12 @@ export function buildGiftRecipientRecord({ orderId, recipient, createdAt }) {
  * names, no order id. A surprise gift must not be spoiled by the courier's
  * WhatsApp message, and a gift recipient has no business knowing what the
  * parcel cost. The wording is identical whether or not the sender's identity is
- * hidden — that way the courier never has to make a judgement call.
+ * hidden - that way the courier never has to make a judgement call.
  */
 export const RECIPIENT_DELIVERY_MESSAGES = {
   paid: "Hi! You have a special delivery arriving soon from Subwikha's Hub. 🎁",
   processing: "A special delivery for you is being handcrafted and will be on its way soon! 🎀",
-  shipped: 'Good news — a special delivery is on its way to you! 🚚',
+  shipped: 'Good news - a special delivery is on its way to you! 🚚',
   delivered: 'Your special delivery has arrived. We hope it makes your day! ✨',
 };
 
@@ -140,7 +140,7 @@ export function formatDeliveryDate(value) {
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
-/** Today in local time as "YYYY-MM-DD" — used as the minimum for the date input. */
+/** Today in local time as "YYYY-MM-DD" - used as the minimum for the date input. */
 export function todayIsoDate() {
   const now = new Date();
   const off = now.getTimezoneOffset();

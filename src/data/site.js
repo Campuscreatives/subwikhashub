@@ -1,5 +1,5 @@
 // Single source of truth for business facts. Everything that states a fact about the
-// business — the homepage summary, llms.txt, JSON-LD, the footer NAP block, FAQ answers —
+// business - the homepage summary, llms.txt, JSON-LD, the footer NAP block, FAQ answers -
 // imports from here, so the wording can never drift between pages.
 //
 // Plain ES module with no browser APIs, so scripts/prerender.mjs can import it in Node.
@@ -10,7 +10,7 @@ export const SITE = {
   tagline: 'Where Memories Become Gifts',
   // THE OFFICIAL DOMAIN. Every canonical link, sitemap URL, robots.txt line,
   // og:url, Twitter tag, JSON-LD @id and llms.txt entry derives from this one
-  // value — change it here and the whole site follows.
+  // value - change it here and the whole site follows.
   //
   // The old address (subwikhahub.vercel.app) is still what Google had indexed,
   // which is why it kept showing up in the results. vercel.json now sends a
@@ -21,7 +21,7 @@ export const SITE = {
   country: 'IN',
   countryName: 'India',
   // Founder named in the business brief. TODO(owner): add a one-line founder story in
-  // `founderStory` below (real details only) — About page and Organization schema use it
+  // `founderStory` below (real details only) - About page and Organization schema use it
   // automatically once it's filled in.
   founder: 'Hema',
   founderStory: '',
@@ -36,7 +36,7 @@ export const SITE = {
   // the schema use.
   phoneDisplay: '+91 63748 52487',
   // The shop's WhatsApp number, digits only with the country code (wa.me
-  // links need no + and no spaces). Powers the "Chat on WhatsApp" buttons —
+  // links need no + and no spaces). Powers the "Chat on WhatsApp" buttons -
   // the chatbot's fallback, the checkout-lead follow-ups and the admin's
   // lead follow-ups.
   whatsapp: '916374852487',
@@ -47,7 +47,7 @@ export const SITE = {
   // Order channel: website checkout (Razorpay) + Instagram DM for customization details.
   //
   // Delivery pricing is PIN-code based and is configured in the admin panel
-  // (/admin/delivery) — ₹45 for local areas, ₹90 for outer Coimbatore, ₹150 for
+  // (/admin/delivery) - ₹45 for local areas, ₹90 for outer Coimbatore, ₹150 for
   // the rest of Tamil Nadu, ₹200 for the rest of India, and free collection from
   // the studio. These numbers are used ONLY for the public copy ("from ₹X"); the
   // checkout and the server always read the real, admin-configured charges. If
@@ -72,7 +72,7 @@ export const abs = (path = '/') => `${BASE}${path.startsWith('/') ? path : `/${p
 
 export const rupee = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
-// Real catalog price range, computed — the business brief quoted ₹99–₹1099 but the live
+// Real catalog price range, computed - the business brief quoted ₹99–₹1099 but the live
 // catalog runs ₹49 to ₹699 (Large chocolate bouquet), so the site states what it really sells.
 const allPrices = products.flatMap((p) => [p.price, ...(p.priceVariants || []).map((v) => v.price)]);
 export const PRICE_MIN = Math.min(...allPrices);
@@ -84,7 +84,7 @@ export const liveProducts = products.filter((p) => p.inStock !== false);
 // Image files referenced in products.js that don't exist in public/images yet (see the note on
 // the Custom Fridge Magnet in products.js). Static pages skip these instead of shipping a broken
 // <img>/og:image; scripts/prerender.mjs verifies this list against the disk on every build, so it
-// can't silently go stale — delete an entry once the photo is uploaded.
+// can't silently go stale - delete an entry once the photo is uploaded.
 export const MISSING_IMAGES = new Set(['/images/magnet-1.webp']);
 export const goodImages = (p) => [...new Set((p.images || []).filter((src) => !MISSING_IMAGES.has(src)))];
 
@@ -110,7 +110,7 @@ export const CITY_LINE = `${SITE.city}, ${SITE.region}, ${SITE.countryName}`;
  * Kept here so every page says the same thing.
  */
 export const DELIVERY_COST_SENTENCE =
-  `Delivery charges are worked out from your PIN code at checkout — `
+  `Delivery charges are worked out from your PIN code at checkout - `
   + `${rupee(SITE.deliveryChargeFrom)} for local areas around ${SITE.city}, `
   + `${rupee(SITE.deliveryChargeOuter)} for outer ${SITE.city}, `
   + `${rupee(SITE.deliveryChargeState)} elsewhere in ${SITE.region}, `

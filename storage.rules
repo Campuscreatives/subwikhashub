@@ -6,7 +6,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // The admin account, matched by its email OR its user id (UID) — the same
+    // The admin account, matched by its email OR its user id (UID) - the same
     // check as firestore.rules. The values are mirrored from
     // src/lib/adminIdentity.js, because a rule cannot import JavaScript.
     function isAdmin() {
@@ -15,14 +15,14 @@ service firebase.storage {
             || request.auth.uid == 'rEJHReTBKEaXKatiee0J09ZDffK2');
     }
 
-    // Product photos — public read (storefront images), admin-only upload/replace.
+    // Product photos - public read (storefront images), admin-only upload/replace.
     match /products/{allPaths=**} {
       allow read: if true;
       allow write: if isAdmin() && request.resource.size < 15 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }
 
-    // UGC/testimonial gallery photos — same shape as products.
+    // UGC/testimonial gallery photos - same shape as products.
     match /gallery/{allPaths=**} {
       allow read: if true;
       allow write: if isAdmin() && request.resource.size < 15 * 1024 * 1024
@@ -31,11 +31,11 @@ service firebase.storage {
 
     // Customer personalization photos uploaded during checkout. Unauthenticated
     // shoppers can only write into a folder for an order the server already created
-    // (api/create-order.js writes the matching pendingOrders doc first) — this stops
+    // (api/create-order.js writes the matching pendingOrders doc first) - this stops
     // someone uploading arbitrary files under a made-up path. Note: once a URL is
     // handed back by getDownloadURL(), that specific URL keeps working via its
     // embedded token regardless of the `read` rule below (this is a Firebase Storage
-    // platform behavior, not something these rules control) — `read: isAdmin()` here
+    // platform behavior, not something these rules control) - `read: isAdmin()` here
     // exists to stop *listing/enumerating* the bucket, not to revoke already-issued URLs.
     match /orders/{orderId}/{allPaths=**} {
       allow read: if isAdmin();

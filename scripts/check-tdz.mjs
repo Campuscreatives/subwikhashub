@@ -3,7 +3,7 @@
 //
 // This is not a style rule. Reading a `const` before its declaration is a
 // temporal-dead-zone error, and the browser throws it as
-// "Cannot access 'x' before initialization" — the whole page dies, with an
+// "Cannot access 'x' before initialization" - the whole page dies, with an
 // error message that names a minified variable and says nothing about the
 // component that caused it.
 //
@@ -13,7 +13,7 @@
 //
 // The lint rule that catches it (react-hooks/immutability) reports it on a
 // few admin and game files as well, where the access happens inside an effect
-// callback and is therefore harmless. Those are excluded here on purpose —
+// callback and is therefore harmless. Those are excluded here on purpose -
 // this gate is about the code every customer loads.
 //
 //   npm run check:tdz
@@ -56,12 +56,12 @@ const TARGETS = [
 
 let output = '';
 try {
-  // eslint's own binary, run with node — `npx` is a shell script on Windows
+  // eslint's own binary, run with node - `npx` is a shell script on Windows
   // and does not survive execFileSync.
   //
   // The rule that matters is `no-use-before-define` with `variables: true`.
   // The React Compiler's own rule (react-hooks/immutability) reports this
-  // pattern for functions used inside effects, which is harmless — and, more
+  // pattern for functions used inside effects, which is harmless - and, more
   // importantly, it did NOT report the real bug: a const read during render
   // before its own declaration, which is the one that crashes the page.
   output = execFileSync(
@@ -75,7 +75,7 @@ try {
     { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
   );
 } catch (err) {
-  // eslint exits non-zero when it finds problems — that is expected here, so
+  // eslint exits non-zero when it finds problems - that is expected here, so
   // its JSON output on stdout is what matters.
   if (err.stdout) output = err.stdout;
   else {

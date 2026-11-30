@@ -11,7 +11,7 @@ export default function Feedback() {
 
   // The link we email the customer after their order carries a TOKEN, not the
   // order id. The token is the only thing that proves the review belongs to
-  // that order — the server checks it, and only the server knows what is
+  // that order - the server checks it, and only the server knows what is
   // behind it.
   const token = params.get('token') || '';
   const linkedOrder = params.get('order') || '';
@@ -43,7 +43,7 @@ export default function Feedback() {
   }, [token]);
 
   // A customer arriving from their order is almost certainly talking about
-  // the product — so it is pre-selected, and they can still change it.
+  // the product - so it is pre-selected, and they can still change it.
   const [category, setCategory] = useState(() => (linkedOrder || token ? 'product' : ''));
 
   const feedbackSource = useMemo(() => {
@@ -62,7 +62,7 @@ export default function Feedback() {
       <div className={`page-container ${styles.page}`}>
         <Helmet>
           <title>Share Your Review | Subwikha's Hub</title>
-          <meta name="description" content="Tell us about your Subwikha's Hub gift — rate the product, the packaging and the delivery. It takes less than a minute." />
+          <meta name="description" content="Tell us about your Subwikha's Hub gift - rate the product, the packaging and the delivery. It takes less than a minute." />
           <meta name="robots" content="noindex, nofollow" />
         </Helmet>
 
@@ -73,10 +73,10 @@ export default function Feedback() {
             {tokenState.status === 'checking' ? 'Checking your link…' : 'How did we do?'}
           </h1>
           <p className={styles.subtitle}>
-            {tokenState.status === 'checking' && 'One moment — we are opening your review form.'}
+            {tokenState.status === 'checking' && 'One moment - we are opening your review form.'}
             {tokenState.status === 'valid' && (
               <>
-                Thank you for your order{review.orderId ? ` ${review.orderId}` : ''} — your gift has arrived, and
+                Thank you for your order{review.orderId ? ` ${review.orderId}` : ''} - your gift has arrived, and
                 we would love to hear what you think of it.
               </>
             )}
@@ -112,7 +112,7 @@ export default function Feedback() {
                   lockedName={review.customerName}
                   initialDetails={reviewProductName ? { productName: reviewProductName } : null}
                   title="Rate your experience"
-                  subtitle="Your name and email come from your order — you can still tell us anything else you would like to."
+                  subtitle="Your name and email come from your order - you can still tell us anything else you would like to."
                 />
               </>
             )}
@@ -127,7 +127,7 @@ export default function Feedback() {
                 </p>
                 <p className={styles.stateText}>
                   If you would still like to tell us about your order, write to us from the{' '}
-                  <Link to="/contact">contact page</Link> — we read every message.
+                  <Link to="/contact">contact page</Link> - we read every message.
                 </p>
               </div>
             )}
@@ -162,7 +162,7 @@ export default function Feedback() {
     <div className={`page-container ${styles.page}`}>
       <Helmet>
         <title>Share Your Feedback | Subwikha's Hub</title>
-        <meta name="description" content="Tell us what you think — your feedback helps us make every Subwikha's Hub gift more special. Product, delivery, packaging, website or a complaint — we read everything." />
+        <meta name="description" content="Tell us what you think - your feedback helps us make every Subwikha's Hub gift more special. Product, delivery, packaging, website or a complaint - we read everything." />
       </Helmet>
 
       <div className={styles.header}>
@@ -171,8 +171,8 @@ export default function Feedback() {
         <h1 className={styles.title}>Share Your Feedback</h1>
         <p className={styles.subtitle}>
           {linkedOrder
-            ? `Thank you for your order ${linkedOrder}${linkedName ? ` (${linkedName})` : ''} — we'd love to hear what you think of it.`
-            : 'Whether you loved the gift, spotted a problem, or just had an idea — we read every single message. It helps us make every gift more special.'}
+            ? `Thank you for your order ${linkedOrder}${linkedName ? ` (${linkedName})` : ''} - we'd love to hear what you think of it.`
+            : 'Whether you loved the gift, spotted a problem, or just had an idea - we read every single message. It helps us make every gift more special.'}
         </p>
       </div>
 
@@ -212,7 +212,7 @@ export default function Feedback() {
           <div className={styles.privacyNote}>
             <h3 className={styles.privacyTitle}>🔒 Your privacy</h3>
             <p>
-              We only ask for your name and contact details so we can get back to you — and you can
+              We only ask for your name and contact details so we can get back to you - and you can
               send feedback completely anonymously instead. We never share anything you tell us with
               anyone else.
             </p>

@@ -3,14 +3,14 @@ import { srcFor, srcsetFor } from '../../lib/imageSrcset';
 import styles from './CraftShowcase.module.css';
 
 /**
- * The craft interlude — a gift that opens as you scroll.
+ * The craft interlude - a gift that opens as you scroll.
  *
  * This used to be a WebGL scene built with Three.js: an abstract gift box that
  * opened, spun and blew itself apart with 180 confetti particles.
  *
  * It was the most expensive thing on the site for the least value:
  *
- *   • Three.js is 182 KB gzipped — the single largest JavaScript download the
+ *   • Three.js is 182 KB gzipped - the single largest JavaScript download the
  *     shop asked a visitor to make, to draw a box that looks nothing like the
  *     photographs of the gifts actually for sale.
  *   • A WebGL scene holds a rendering context, a 60 fps loop and the GPU. On a
@@ -19,8 +19,8 @@ import styles from './CraftShowcase.module.css';
  *
  * What replaces it is the same idea with none of that: a CSS gift box that
  * opens as the section scrolls, revealing a REAL product photograph from the
- * catalogue. One scroll listener writes a single CSS variable — `--p`, the
- * scroll progress from 0 to 1 — and the compositor does the rest. No canvas,
+ * catalogue. One scroll listener writes a single CSS variable - `--p`, the
+ * scroll progress from 0 to 1 - and the compositor does the rest. No canvas,
  * no WebGL, no dependency, no download.
  *
  * The scroll story is the same: the section pins, the lid opens, and the gift
@@ -50,7 +50,7 @@ export default function CraftShowcase({
   taglines = DEFAULT_TAGLINES,
   label = '✦ Every Gift, An Experience ✦',
   title = 'Unwrap Something Special',
-  subtitle = 'Scroll to see it come together — just like every order does, by hand.',
+  subtitle = 'Scroll to see it come together - just like every order does, by hand.',
 }) {
   const wrapRef = useRef(null);
   const [reveal] = useState(() => pickReveal(products, taglines));

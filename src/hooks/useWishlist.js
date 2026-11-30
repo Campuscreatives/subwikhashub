@@ -45,7 +45,7 @@ export function useWishlist() {
             createdAt: serverTimestamp(),
           });
         } catch {
-          // The wishlist itself is already saved locally — this is only an
+          // The wishlist itself is already saved locally - this is only an
           // analytics event.
         }
       })();

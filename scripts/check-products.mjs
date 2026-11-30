@@ -7,7 +7,7 @@
 //
 //   • exactly one Product schema (two would be a duplicate)
 //   • the name, description, sku, category and image match the catalogue
-//   • the price matches — and for a product with size variants, the low and
+//   • the price matches - and for a product with size variants, the low and
 //     high prices match the variants rather than one of them
 //   • the currency is INR and the availability follows the stock flag
 //   • the canonical is the product's own URL
@@ -26,7 +26,7 @@ const dist = path.join(root, 'dist');
 const SITE_URL = 'https://subwikha.campuscreatives.in';
 
 if (!fs.existsSync(dist)) {
-  console.error('check-products: dist/ not found — run "npm run build" first.');
+  console.error('check-products: dist/ not found - run "npm run build" first.');
   process.exit(1);
 }
 
@@ -87,7 +87,7 @@ for (const p of products) {
 
   // The schema carries the images that actually exist. A product whose photo
   // has not been uploaded yet (see MISSING_IMAGES) is listed as a gap below
-  // and simply has no `image` in its schema — pointing a search engine at a
+  // and simply has no `image` in its schema - pointing a search engine at a
   // file that is not there would be worse than pointing it at nothing.
   const images = (schema.image || []).map(String);
   const expected = goodImages(p).map((src) => `${SITE_URL}${src}`);

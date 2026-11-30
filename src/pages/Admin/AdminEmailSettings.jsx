@@ -19,7 +19,7 @@ import styles from './AdminEmailSettings.module.css';
 const PROVIDER_LABELS = {
   [EMAIL_PROVIDER.EMAILJS]: 'EmailJS (the template already on the account)',
   [EMAIL_PROVIDER.RESEND]: 'Resend (full HTML emails, any recipient)',
-  [EMAIL_PROVIDER.NONE]: 'Off — no emails at all',
+  [EMAIL_PROVIDER.NONE]: 'Off - no emails at all',
 };
 
 const STATUS_COLORS = {
@@ -178,7 +178,7 @@ export default function AdminEmailSettings() {
         <div className={styles.sectionCard}>
           <h3 className={styles.sectionTitle}>📬 What you get emailed about</h3>
           <p className={styles.sectionText}>
-            Every email below is sent by the server after the event has actually happened — never
+            Every email below is sent by the server after the event has actually happened - never
             because a page said so.
           </p>
           <Toggle
@@ -195,13 +195,13 @@ export default function AdminEmailSettings() {
           />
           <Toggle
             label="The feedback form, after delivery"
-            hint="When you mark an order delivered, the buyer is emailed a link to the feedback form with their order and gift already filled in — so they can rate the product, the packaging and the delivery. The recipient of a gift is never emailed."
+            hint="When you mark an order delivered, the buyer is emailed a link to the feedback form with their order and gift already filled in - so they can rate the product, the packaging and the delivery. The recipient of a gift is never emailed."
             checked={settings.feedbackRequestEnabled}
             onChange={v => setSettings(s => ({ ...s, feedbackRequestEnabled: v }))}
           />
           <Toggle
             label="Payment failed or cancelled"
-            hint="Off by default — a failed payment is usually not worth an email."
+            hint="Off by default - a failed payment is usually not worth an email."
             checked={settings.paymentFailureNotificationsEnabled}
             onChange={v => setSettings(s => ({ ...s, paymentFailureNotificationsEnabled: v }))}
           />
@@ -230,12 +230,12 @@ export default function AdminEmailSettings() {
               ))}
             </select>
             <span className={styles.fieldHint}>
-              {settings.provider === EMAIL_PROVIDER.EMAILJS && 'Uses the EmailJS template already connected to this project. The recipient is whichever address that template is set to — put {{to_email}} in the template’s To field to make it follow the address below.'}
+              {settings.provider === EMAIL_PROVIDER.EMAILJS && 'Uses the EmailJS template already connected to this project. The recipient is whichever address that template is set to - put {{to_email}} in the template’s To field to make it follow the address below.'}
               {settings.provider === EMAIL_PROVIDER.RESEND && 'Sends our own branded HTML email to any address. Needs RESEND_API_KEY in the environment, and EMAIL_FROM for the sender.'}
               {settings.provider === EMAIL_PROVIDER.NONE && 'No emails will be sent at all.'}
             </span>
             <span className={styles.fieldHint}>
-              The API key is never stored here or in the browser — it lives in the server
+              The API key is never stored here or in the browser - it lives in the server
               environment, so it can’t be read from the site.
             </span>
           </div>
@@ -298,7 +298,7 @@ export default function AdminEmailSettings() {
           {!settings.adminEmail && (
             <div className={styles.warningBanner}>
               ⚠ No notification address yet. Set one above, or add the ADMIN_NOTIFICATION_EMAIL
-              environment variable — until then, no notifications are sent.
+              environment variable - until then, no notifications are sent.
             </div>
           )}
 
@@ -316,7 +316,7 @@ export default function AdminEmailSettings() {
         <div className={styles.sectionCard}>
           <h3 className={styles.sectionTitle}>📮 Delivery log</h3>
           <p className={styles.sectionText}>
-            Every notification that was attempted, and what happened to it. One row per order —
+            Every notification that was attempted, and what happened to it. One row per order -
             a webhook that fires twice still only produces one email.
           </p>
           {loading ? (
@@ -352,7 +352,7 @@ export default function AdminEmailSettings() {
                       </td>
                       <td><span className={styles.attemptsCell}>{entry.attempts || 1}</span></td>
                       <td><span className={styles.dateCell}>{formatDate(entry.updatedAt || entry.createdAt)}</span></td>
-                      <td><span className={styles.errorCell}>{entry.lastError || '—'}</span></td>
+                      <td><span className={styles.errorCell}>{entry.lastError || '-'}</span></td>
                       <td>
                         {entry.status === EMAIL_DELIVERY_STATUS.FAILED && (
                           <button
@@ -389,7 +389,7 @@ function Toggle({ label, hint, checked, onChange }) {
 }
 
 function formatDate(ts) {
-  if (!ts) return '—';
+  if (!ts) return '-';
   const d = ts.toDate ? ts.toDate() : new Date(ts);
   return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }

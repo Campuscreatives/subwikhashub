@@ -22,7 +22,7 @@ function makeId() {
 export default function HamperBuilder() {
   const products = useAllProducts();
   const { dispatch } = useCart();
-  // Tracked by slug, not id — admin-added products (created via AdminProducts.jsx) never
+  // Tracked by slug, not id - admin-added products (created via AdminProducts.jsx) never
   // get a numeric `id` field, only `firestoreId` (and only once fetched back from
   // Firestore). Using `id` here meant every admin product shared the same `undefined`
   // "identity": selecting one made all of them appear selected, toggling was ambiguous,
@@ -79,7 +79,7 @@ export default function HamperBuilder() {
         <span className="section-label">Mix &amp; Match</span>
         <h1 className={styles.title}>Build a Hamper</h1>
         <p className={styles.subtitle}>
-          Pick {MIN_ITEMS}–{MAX_ITEMS} handmade gifts and combine them into one hamper —
+          Pick {MIN_ITEMS}–{MAX_ITEMS} handmade gifts and combine them into one hamper -
           get <strong style={{ color: 'var(--gold)' }}>{BUNDLE_DISCOUNT * 100}% off</strong> the bundle automatically.
         </p>
       </div>

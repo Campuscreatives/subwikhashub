@@ -13,7 +13,7 @@ import { SITE } from '../src/data/site.js';
  * closes the payment window, so the lead shows the truth in the admin panel
  * instead of sitting on "payment pending" forever.
  *
- * This can only move a lead to FAILED or CANCELLED — it can never mark a
+ * This can only move a lead to FAILED or CANCELLED - it can never mark a
  * payment as successful. Only the verified payment callback and the
  * Razorpay webhook can do that.
  */
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
       reason,
     });
 
-    // Optional admin notification for a failed payment. Off by default — a
+    // Optional admin notification for a failed payment. Off by default - a
     // payment failing is not usually news, but the shop can turn it on.
     if (result.ok && !result.alreadySucceeded) {
       try {

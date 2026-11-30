@@ -10,7 +10,7 @@
 //   • a token expires (default 30 days) and can be revoked by the admin;
 //   • one request per order (the document id IS the order id), so a customer
 //     can never be asked twice by the same mechanism;
-//   • "resend" rotates the token — the old link stops working, a new one is
+//   • "resend" rotates the token - the old link stops working, a new one is
 //     emailed. That is the only way to resend without storing the raw token.
 //
 // Lives in src/lib/server/ so it is never pulled into the browser bundle.
@@ -77,7 +77,7 @@ export async function setFeedbackSettings(db, patch) {
 /**
  * Creates (or re-arms) the request for an order.
  *
- * `token` is the RAW token — it goes into the email link and is hashed here.
+ * `token` is the RAW token - it goes into the email link and is hashed here.
  * The raw value is never written to the database.
  */
 export async function createFeedbackRequest(db, { order, token, channel = FEEDBACK_CHANNEL.EMAIL }) {
@@ -115,7 +115,7 @@ export async function createFeedbackRequest(db, { order, token, channel = FEEDBA
     updatedAt: now,
   };
 
-  // The document id is the order id — one request per order, ever.
+  // The document id is the order id - one request per order, ever.
   await db.collection(FEEDBACK_REQUESTS_COLLECTION).doc(order.orderId).set(record, { merge: true });
 
   return { requestId: order.orderId, token: raw, expiresAt, settings, attempts };
@@ -148,7 +148,7 @@ export function checkRequest(request, now = Date.now()) {
   }
   const expires = request.expiresAt?.toDate?.() || (request.expiresAt ? new Date(request.expiresAt) : null);
   if (expires && expires.getTime() < now) {
-    return { valid: false, reason: 'This link has expired — please contact us and we will send a new one.' };
+    return { valid: false, reason: 'This link has expired - please contact us and we will send a new one.' };
   }
   return { valid: true, request };
 }
@@ -166,7 +166,7 @@ export async function markRequestSubmitted(db, requestId) {
  * The one-time reminder.
  *
  * A customer who has not reviewed gets ONE email, `reminderDays` after the
- * order was delivered — never for a cancelled or undelivered order, never
+ * order was delivered - never for a cancelled or undelivered order, never
  * twice, and never once they have already reviewed.
  *
  * Runs from the daily cron (api/send-reminders.js), not from a timer that
@@ -216,7 +216,7 @@ export async function sweepFeedbackReminders(db, { sendReminder } = {}) {
 
     // The raw token was never stored, so the reminder carries a FRESH link:
     // the token is rotated here and the new one goes out in the email. The
-    // customer's old link stops working, which is exactly what we want —
+    // customer's old link stops working, which is exactly what we want -
     // there is only ever one live link per order.
     let link;
     try {

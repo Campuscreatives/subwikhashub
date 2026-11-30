@@ -5,7 +5,7 @@ import { auth } from '../firebaseAuth';
 
 // Replaces the old `sessionStorage.getItem('subwikha_admin') === '1'` check (settable
 // by anyone from the browser console with zero credentials) with real Firebase
-// Authentication. Every admin page calls this instead of hand-rolling its own guard —
+// Authentication. Every admin page calls this instead of hand-rolling its own guard -
 // see src/pages/Admin/AdminLogin.jsx for where the sign-in itself happens, and
 // firestore.rules for where this identity is actually enforced server-side (the React
 // guard below is a UX convenience, not the security boundary).

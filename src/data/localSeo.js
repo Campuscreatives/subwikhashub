@@ -1,12 +1,12 @@
 // The local landing page: /gift-shops-in-coimbatore
 //
-// A local search landing page is only worth having if it is genuinely useful —
+// A local search landing page is only worth having if it is genuinely useful -
 // so this one answers the questions a real person in Coimbatore asks (what can
 // I buy, can you customize it, how do I order, what does delivery cost, can I
 // pick it up) and links to the products that answer them.
 //
 // Everything factual here is pulled from products.js and site.js at render
-// time — prices, making times and delivery charges are never retyped, so they
+// time - prices, making times and delivery charges are never retyped, so they
 // cannot go stale. Nothing is invented: there is no street address, no
 // storefront claim and no rating, because the studio has not published those.
 //
@@ -21,7 +21,7 @@ const bySlug = (slug) => live.find((p) => p.slug === slug);
 export const featuredPicks = [
   {
     slug: 'chocolate-bouquet',
-    why: 'Roses and chocolates in one bouquet — the size can be ₹299, ₹499 or ₹699, and the message card is written for the person receiving it.',
+    why: 'Roses and chocolates in one bouquet - the size can be ₹299, ₹499 or ₹699, and the message card is written for the person receiving it.',
   },
   {
     slug: 'pipe-cleaner-flower-bouquet',
@@ -29,7 +29,7 @@ export const featuredPicks = [
   },
   {
     slug: 'custom-photo-frame',
-    why: 'Polaroid-style photos, a calligraphy title, a quote and a Spotify code for "your song" — the most personalized frame we make.',
+    why: 'Polaroid-style photos, a calligraphy title, a quote and a Spotify code for "your song" - the most personalized frame we make.',
   },
   {
     slug: 'resin-photo-keychain',
@@ -37,7 +37,7 @@ export const featuredPicks = [
   },
   {
     slug: 'custom-fridge-magnet',
-    why: 'A fridge magnet with a custom photo — the cheapest way to put a face somewhere they see every day.',
+    why: 'A fridge magnet with a custom photo - the cheapest way to put a face somewhere they see every day.',
   },
   {
     slug: 'panda-colour-changing-lamp',
@@ -74,10 +74,10 @@ export const giftFamilies = [
   },
   {
     name: 'Fridge magnets',
-    // There is no magnet category page — the fridge magnet is a single product,
+    // There is no magnet category page - the fridge magnet is a single product,
     // and a one-product landing page would be thin. So it links to the gift.
     href: '/product/custom-fridge-magnet',
-    text: 'Custom photo fridge magnets — small, quick to make and surprisingly personal.',
+    text: 'Custom photo fridge magnets - small, quick to make and surprisingly personal.',
   },
 ];
 
@@ -89,7 +89,7 @@ export const customizationOptions = [
   },
   {
     h: 'Names, messages and quotes',
-    text: 'A title in calligraphy, a quote, a date, or a few words on the message card that comes with a bouquet — written exactly the way you type them.',
+    text: 'A title in calligraphy, a quote, a date, or a few words on the message card that comes with a bouquet - written exactly the way you type them.',
   },
   {
     h: 'Colours and finishes',
@@ -105,7 +105,7 @@ export const customizationOptions = [
 export const orderingSteps = [
   { h: '1. Choose your gift and personalize it', text: 'Pick from the shop, upload your photo, and see the finished piece in the preview before you add it to the cart.' },
   { h: '2. Pay online', text: 'UPI, cards, net banking and wallets through Razorpay. There is no cash-on-delivery, so nothing is dispatched until the payment clears.' },
-  { h: '3. We make it', text: 'Everything is handmade to order — 3–5 business days for keychains, bouquets and magnets, 5–7 business days for photo frames and resin pieces.' },
+  { h: '3. We make it', text: 'Everything is handmade to order - 3–5 business days for keychains, bouquets and magnets, 5–7 business days for photo frames and resin pieces.' },
   { h: '4. It is packed and couriered', text: 'Gift-wrapped in our black and gold paper, then couriered. Delivery across India takes about 3–4 days after dispatch.' },
   { h: '5. You get asked how it went', text: 'A few days after delivery we email you a personal link to rate the product, the packaging and the delivery.' },
 ];
@@ -134,7 +134,7 @@ export const localFaqs = [
   },
   {
     q: 'Can I get a gift personalized?',
-    a: 'Yes — that is most of what we make. You can upload a photo, add names, a message, a quote, a date or a Spotify code, and preview the result before you order.',
+    a: 'Yes - that is most of what we make. You can upload a photo, add names, a message, a quote, a date or a Spotify code, and preview the result before you order.',
   },
   {
     q: 'How long does delivery take in Coimbatore?',
@@ -154,7 +154,7 @@ export const localFaqs = [
   },
   {
     q: 'How do I pay?',
-    a: 'Online only, through Razorpay — UPI, credit and debit cards, net banking and wallets. There is no cash-on-delivery.',
+    a: 'Online only, through Razorpay - UPI, credit and debit cards, net banking and wallets. There is no cash-on-delivery.',
   },
 ];
 
@@ -163,11 +163,11 @@ export const localLanding = {
   h1: 'Handmade and Customized Gifts in Coimbatore',
   metaTitle: 'Gift Shops in Coimbatore | Handmade Gifts | Subwikha\'s Hub',
   metaDescription:
-    'Looking for a gift shop in Coimbatore? Subwikha\'s Hub makes handmade, personalized gifts to order — chocolate bouquets, resin art, photo frames and keychains. Delivered across India.',
+    'Looking for a gift shop in Coimbatore? Subwikha\'s Hub makes handmade, personalized gifts to order - chocolate bouquets, resin art, photo frames and keychains. Delivered across India.',
   answer:
-    `Subwikha's Hub is a handmade gift studio in ${SITE.city}. Everything is made to order — chocolate bouquets from ${rupee(299)}, pipe cleaner bouquets from ${rupee(179)}, personalized photo frames from ${rupee(179)} and resin art from ${rupee(99)} — and delivered across ${SITE.countryName}. Delivery is ${rupee(SITE.deliveryChargeFrom)} in the main Coimbatore areas, ${rupee(SITE.deliveryChargeOuter)} in outer Coimbatore and ${rupee(SITE.deliveryChargeIndia)} elsewhere in India.`,
+    `Subwikha's Hub is a handmade gift studio in ${SITE.city}. Everything is made to order - chocolate bouquets from ${rupee(299)}, pipe cleaner bouquets from ${rupee(179)}, personalized photo frames from ${rupee(179)} and resin art from ${rupee(99)} - and delivered across ${SITE.countryName}. Delivery is ${rupee(SITE.deliveryChargeFrom)} in the main Coimbatore areas, ${rupee(SITE.deliveryChargeOuter)} in outer Coimbatore and ${rupee(SITE.deliveryChargeIndia)} elsewhere in India.`,
   intro: [
-    `Subwikha's Hub — "Where Memories Become Gifts" — is a handmade gift studio in ${SITE.city}, ${SITE.region}. Nothing on this site comes off a shelf: every bouquet, frame, keychain and coaster is made to order, one at a time, for one person.`,
+    `Subwikha's Hub - "Where Memories Become Gifts" - is a handmade gift studio in ${SITE.city}, ${SITE.region}. Nothing on this site comes off a shelf: every bouquet, frame, keychain and coaster is made to order, one at a time, for one person.`,
     `That is what makes a gift from here worth giving. A bouquet that carries the message you actually wanted to send. A frame with one photograph in it rather than a hundred. A keychain with a letter or a date set inside it.`,
     `We deliver across all of ${SITE.region} and all of ${SITE.countryName}, and customers in the main Coimbatore areas can collect from the studio for free.`,
   ],

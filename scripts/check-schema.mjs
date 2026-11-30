@@ -12,7 +12,7 @@
 //   • a price in the schema that disagrees with the price on the page
 //   • a canonical that points somewhere other than the page's own URL
 //
-// It reads dist/ — the real built HTML — because that is what a crawler sees.
+// It reads dist/ - the real built HTML - because that is what a crawler sees.
 //
 //   npm run check:schema
 import fs from 'node:fs';
@@ -24,7 +24,7 @@ const dist = path.join(root, 'dist');
 const SITE_URL = 'https://subwikha.campuscreatives.in';
 
 if (!fs.existsSync(dist)) {
-  console.error('check-schema: dist/ not found — run "npm run build" first.');
+  console.error('check-schema: dist/ not found - run "npm run build" first.');
   process.exit(1);
 }
 
@@ -55,7 +55,7 @@ function jsonLdIn(html) {
 function nodesOf(schema) {
   if (Array.isArray(schema)) return schema.flatMap(nodesOf);
   if (schema && typeof schema === 'object') {
-    // A wrapper that only holds a @graph is not an entity in itself — its
+    // A wrapper that only holds a @graph is not an entity in itself - its
     // children are.
     const here = schema['@type'] ? [schema] : [];
     if (Array.isArray(schema['@graph'])) here.push(...schema['@graph'].flatMap(nodesOf));
@@ -122,7 +122,7 @@ function checkFile(file) {
         ids.set(node['@id'], label);
       }
 
-      // No empty values anywhere — an empty string is worse than a missing
+      // No empty values anywhere - an empty string is worse than a missing
       // one, because it claims the page says something when it says nothing.
       for (const [key, value] of Object.entries(node)) {
         if (typeof value === 'string' && value.trim() === '') {
@@ -138,7 +138,7 @@ function checkFile(file) {
       if (types.includes('Product')) {
         if (!node.name) problems.push(`${label}: a Product needs a name`);
         if (!node.image || !node.image.length) {
-          warnings.push(`${label}: no image — Google needs one for a product result`);
+          warnings.push(`${label}: no image - Google needs one for a product result`);
         }
         if (!node.offers) problems.push(`${label}: a Product needs an offer`);
       }
@@ -215,7 +215,7 @@ function checkFile(file) {
     problems.push(`${rel}: the canonical points at ${canonical[1]} instead of itself`);
   }
 
-  // One H1 per page — the same rule the prerender applies.
+  // One H1 per page - the same rule the prerender applies.
   const h1s = (html.match(/<h1[\s>]/g) || []).length;
   if (h1s !== 1) problems.push(`${rel}: ${h1s} <h1> tags (need exactly 1)`);
 }

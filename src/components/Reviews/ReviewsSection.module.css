@@ -204,7 +204,7 @@
 }
 
 /* The loading skeleton. It is the same shape as a real review card, so the
-   section does not change height when the reviews arrive — which would move
+   section does not change height when the reviews arrive - which would move
    the footer and everything else below it. */
 .skeleton {
   min-height: 186px;

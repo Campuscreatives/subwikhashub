@@ -26,7 +26,7 @@ export default function Reviews() {
   const listKey = `${ratingFilter}|${sort}`;
   const [list, setList] = useState({ key: listKey, loading: true, failed: false, reviews: [], total: 0, hasMore: false });
 
-  // The summary always describes EVERY published review — it must not change
+  // The summary always describes EVERY published review - it must not change
   // when the list is filtered, or the average would lie.
   useEffect(() => {
     let cancelled = false;
@@ -106,7 +106,7 @@ export default function Reviews() {
         <span className="section-label">Customer Reviews</span>
         <h1 className={styles.title}>What Our Customers Say ❤️</h1>
         <p className={styles.subtitle}>
-          Every review here comes from a real order — the person rated the product, the packaging and
+          Every review here comes from a real order - the person rated the product, the packaging and
           the delivery after their gift actually arrived.
         </p>
       </div>
@@ -114,7 +114,7 @@ export default function Reviews() {
       {summary && reviewTotal > 0 && (
         <div className={styles.summary}>
           <div className={styles.scoreBox}>
-            <span className={styles.score}>{average ? average.toFixed(1) : '—'}</span>
+            <span className={styles.score}>{average ? average.toFixed(1) : '-'}</span>
             <Stars rating={Math.round(average)} />
             <span className={styles.scoreCount}>
               {reviewTotal} review{reviewTotal === 1 ? '' : 's'}
@@ -177,7 +177,7 @@ export default function Reviews() {
         <div className={styles.state}>Loading reviews…</div>
       ) : failed ? (
         <div className={styles.state}>
-          We could not load the reviews just now. Please try again in a moment — or{' '}
+          We could not load the reviews just now. Please try again in a moment - or{' '}
           <Link to="/contact">tell us what happened</Link>.
         </div>
       ) : reviews.length === 0 ? (
@@ -205,7 +205,7 @@ export default function Reviews() {
       <div className={styles.cta}>
         <h2 className={styles.ctaTitle}>Bought something from us?</h2>
         <p className={styles.ctaText}>
-          Your review helps the next person choose their gift — and it helps us make the next one
+          Your review helps the next person choose their gift - and it helps us make the next one
           better.
         </p>
         <Link to="/feedback" className="btn-gold">Share your feedback</Link>

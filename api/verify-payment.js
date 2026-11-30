@@ -45,7 +45,7 @@ export default async function handler(req, res) {
 
     const db = getDb();
 
-    // The order itself is created from the PENDING order — the copy the server
+    // The order itself is created from the PENDING order - the copy the server
     // validated when the customer pressed Pay. Nothing the browser sends here
     // is trusted for anything except the photos it uploaded to Cloudinary.
     const result = await createPaidOrder(db, {
@@ -60,7 +60,7 @@ export default async function handler(req, res) {
 
     if (result.alreadyProcessed) {
       // The webhook (or an earlier call) already created this order. Do nothing
-      // again — no duplicate order, no duplicate stock decrement, and no
+      // again - no duplicate order, no duplicate stock decrement, and no
       // duplicate email: the notification key is the order id.
       res.status(200).json({
         ok: true,
@@ -100,7 +100,7 @@ export default async function handler(req, res) {
     if (isFirebaseConfigError(err)) {
       // The money has been taken, so this one matters most: the order has to
       // be put back together by hand. The log says exactly what is wrong.
-      console.error('verify-payment: the Firebase service account is not configured correctly —', err.message);
+      console.error('verify-payment: the Firebase service account is not configured correctly -', err.message);
     }
     res.status(500).json({ ok: false, error: 'Payment succeeded but we hit an error saving your order. Please contact us with your payment ID.' });
   }
@@ -141,7 +141,7 @@ export async function sendOrderNotifications({
     deliveryCharge: pending.shipping,
     grandTotal: pending.grandTotal,
     paymentId: razorpayPaymentId,
-    paymentStatus: stockIssue ? 'Paid (⚠ stock issue — please check)' : 'Paid',
+    paymentStatus: stockIssue ? 'Paid (⚠ stock issue - please check)' : 'Paid',
     deliveryMethod: pending.deliveryMethod,
     deliveryZoneName: pending.deliveryZoneName,
     deliveryPincode: pending.deliveryPincode,
@@ -176,7 +176,7 @@ export async function sendOrderNotifications({
   // The buyer only. The recipient is never emailed.
   if (orderDetails?.buyer?.email) {
     const giftLine = isGift
-      ? `\n\n🎁 This is a GIFT order.\nDelivering to: ${orderDetails.recipient.name}${orderDetails.recipient.city ? `, ${orderDetails.recipient.city}` : ''}\nSurprise gift: ${orderDetails.isSurpriseGift ? 'Yes — we will not reveal your name' : 'No'}\nPreferred delivery date: ${orderDetails.preferredDeliveryDate || 'As soon as possible'}\n\nYour gift message:\n"${orderDetails.giftMessage || '—'}"`
+      ? `\n\n🎁 This is a GIFT order.\nDelivering to: ${orderDetails.recipient.name}${orderDetails.recipient.city ? `, ${orderDetails.recipient.city}` : ''}\nSurprise gift: ${orderDetails.isSurpriseGift ? 'Yes - we will not reveal your name' : 'No'}\nPreferred delivery date: ${orderDetails.preferredDeliveryDate || 'As soon as possible'}\n\nYour gift message:\n"${orderDetails.giftMessage || '-'}"`
       : `\n\n${pending.deliveryMethod === 'PICKUP' ? 'Collection from our studio' : `Delivering to:\n${orderDetails.addressLine || ''}`}`;
 
     await sendCustomerEmail(db, {
@@ -185,11 +185,11 @@ export async function sendOrderNotifications({
       subject: `Your Subwikha's Hub order is confirmed 🎁 (${razorpayOrderId})`,
       message: `Hi ${orderDetails.buyer.firstName},\n\nThank you for your order! We've received it and our team is already getting it ready.\n\n`
         + `Order ID: ${razorpayOrderId}\n`
-        + pending.items.map(i => `• ${i.name}${i.variant ? ` (${i.variant})` : ''} × ${i.qty} — ₹${i.price * i.qty}`).join('\n')
+        + pending.items.map(i => `• ${i.name}${i.variant ? ` (${i.variant})` : ''} × ${i.qty} - ₹${i.price * i.qty}`).join('\n')
         + `\n\nSubtotal: ₹${pending.subtotal}\nDiscount: ₹${pending.discountAmount}\n`
         + `Delivery Charge: ${pending.shipping === 0 ? 'Free' : `₹${pending.shipping}`}\nTotal paid: ₹${pending.grandTotal}${giftLine}\n\n`
         + `We'll keep you posted on WhatsApp${orderDetails.buyer.email ? ' and email' : ''} as it moves along.\n\n`
-        + `With love,\nSubwikha's Hub — Where Memories Become Gifts`,
+        + `With love,\nSubwikha's Hub - Where Memories Become Gifts`,
     });
 
     // ── The feedback form ────────────────────────────────────────────────

@@ -9,8 +9,8 @@ import styles from './Categories.module.css';
 
 /**
  * The photo and the one line that goes with each card. The names, the
- * descriptions and the destinations all come from src/data/seoContent.js —
- * the same source the individual landing pages are built from — so this index
+ * descriptions and the destinations all come from src/data/seoContent.js -
+ * the same source the individual landing pages are built from - so this index
  * can never disagree with the pages it points at.
  */
 const CATEGORY_ART = {
@@ -41,7 +41,7 @@ function Card({ to, label, note, img }) {
           src={srcFor(img)}
           srcSet={srcsetFor(img)}
           sizes="(max-width: 720px) 46vw, (max-width: 1024px) 30vw, 280px"
-          alt={`${label} — handmade gifts from ${SITE.city}`}
+          alt={`${label} - handmade gifts from ${SITE.city}`}
           width="600"
           height="600"
           loading="lazy"

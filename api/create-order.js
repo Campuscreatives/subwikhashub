@@ -38,7 +38,7 @@ const MAX_QTY_PER_ITEM = 20;
 /**
  * Loads the delivery zones the owner configured in the admin panel.
  *
- * The admin panel is the source of truth — but until they create their first
+ * The admin panel is the source of truth - but until they create their first
  * zone the built-in starter zones are used, so the site can take orders from
  * day one. Once `configured` is set, an empty collection means "no delivery
  * configured" and is respected as-is.
@@ -73,7 +73,7 @@ async function getTrustedProducts(db) {
   // products win over the static catalog by slug, and a `hidden: true` doc (how the
   // admin panel "deletes" a built-in product it can't remove from source, or hides an
   // admin-created one) must block the static fallback too, not just disappear from the
-  // list — otherwise a "deleted" product would still be directly orderable via the API
+  // list - otherwise a "deleted" product would still be directly orderable via the API
   // even though it's invisible in the Shop. Previously this function didn't filter
   // hidden products at all, unlike the hook it's meant to mirror.
   const visible = fsProducts.filter(p => !p.hidden);
@@ -93,7 +93,7 @@ function resolveUnitPrice(product, variantLabel) {
  * uploaded (already hosted on Cloudinary) with the crop they chose, and the
  * text they wrote.
  *
- * Only what the makers need is kept — an https URL, which slot of the frame
+ * Only what the makers need is kept - an https URL, which slot of the frame
  * the photo belongs in, and the crop. Anything else the browser sends is
  * dropped, so a crafted request can never write arbitrary data into an order.
  */
@@ -143,7 +143,7 @@ function isValidPincode(pincode) {
  * Sanitises the buyer + recipient details a gift order carries.
  *
  * The buyer is whoever pays and is talked to about the order. The recipient is
- * whoever the parcel goes to. They are kept strictly apart — the buyer's
+ * whoever the parcel goes to. They are kept strictly apart - the buyer's
  * contact details are never mixed into the delivery details and vice versa.
  */
 function sanitizeBuyer(buyer) {
@@ -152,7 +152,7 @@ function sanitizeBuyer(buyer) {
     lastName: cleanText(buyer?.lastName, MAX_NAME_LENGTH),
     email: cleanText(buyer?.email, MAX_NAME_LENGTH),
     phone: cleanText(buyer?.phone, 20),
-    // Delivery address — only filled in for a self order being delivered to
+    // Delivery address - only filled in for a self order being delivered to
     // the buyer. A gift order delivers to the recipient, so the buyer has no
     // address of their own on the order.
     address: cleanText(buyer?.address, MAX_ADDRESS_LENGTH),
@@ -179,7 +179,7 @@ function sanitizeRecipient(recipient) {
  * Returns a customer-facing error message, or null when everything is fine.
  *
  * `deliveryMethod` matters: a pickup order is collected from the studio, so
- * nobody needs a delivery address — not the buyer, and not the gift recipient.
+ * nobody needs a delivery address - not the buyer, and not the gift recipient.
  */
 function validateOrderDetails(orderType, deliveryMethod, buyer, recipient) {
   if (!buyer.firstName || !buyer.lastName) {
@@ -200,7 +200,7 @@ function validateOrderDetails(orderType, deliveryMethod, buyer, recipient) {
   if (isGift) {
     if (!recipient.name) return "Please tell us who the gift is for.";
     if (!isValidPhone(recipient.phone)) return "Please enter the recipient's valid 10-digit phone number.";
-    if (pickup) return null; // collected from the studio — no address needed
+    if (pickup) return null; // collected from the studio - no address needed
     if (!recipient.address) return "Please enter the recipient's complete address.";
     if (!recipient.city) return "Please enter the recipient's city.";
     if (!recipient.state) return "Please enter the recipient's state.";
@@ -208,7 +208,7 @@ function validateOrderDetails(orderType, deliveryMethod, buyer, recipient) {
     return null;
   }
 
-  if (pickup) return null; // collected from the studio — no address needed
+  if (pickup) return null; // collected from the studio - no address needed
   if (!buyer.address) return 'Please enter your complete address.';
   if (!buyer.city) return 'Please enter your city.';
   if (!buyer.state) return 'Please enter your state.';
@@ -242,7 +242,7 @@ export default async function handler(req, res) {
 
     // ── Delivery method ──────────────────────────────────────────────────
     // Only the METHOD comes from the browser. The charge is worked out here
-    // from the owner's own zone configuration — a client can ask for pickup or
+    // from the owner's own zone configuration - a client can ask for pickup or
     // home delivery, but it can never ask for a price.
     const resolvedDeliveryMethod = deliveryMethod === DELIVERY_METHOD.PICKUP
       ? DELIVERY_METHOD.PICKUP
@@ -294,7 +294,7 @@ export default async function handler(req, res) {
     // Keyed by firestoreId so a product needed via more than one line item (bought
     // standalone AND inside a hamper, or duplicated within one hamper) can be validated
     // against its true combined requirement below, not per-entry against the same
-    // original stock value twice — see the consolidation step after this loop.
+    // original stock value twice - see the consolidation step after this loop.
     const stockInfoById = new Map();
 
     for (const raw of items) {
@@ -359,7 +359,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // Consolidate by firestoreId — a product needed via more than one line item must be
+    // Consolidate by firestoreId - a product needed via more than one line item must be
     // checked against its true COMBINED requirement, not validated per-entry against the
     // same original stock value twice (which would let two "need 3, have 5" checks both
     // pass individually while the real combined need of 6 oversells past zero).
@@ -381,7 +381,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    // Discount is never trusted at face value — it's clamped to the maximum any
+    // Discount is never trusted at face value - it's clamped to the maximum any
     // legitimate mechanism (welcome popup: 5%, game + streak bonus: up to 15%) can
     // actually produce, so a tampered localStorage value can't buy more than that.
     const clampedDiscountPercent = Math.max(0, Math.min(MAX_DISCOUNT_PERCENT, parseInt(discountPercent, 10) || 0));
@@ -391,7 +391,7 @@ export default async function handler(req, res) {
     // The zone charge comes from the owner's configuration. Three things can
     // waive it, in this order:
     //   1. a free-delivery-above threshold the owner set in the admin panel
-    //      (off by default — 0),
+    //      (off by default - 0),
     //   2. a valid referral code (the existing "referral perk"),
     //   3. the buyer is a returning customer (the existing "loyalty perk").
     // A pickup order is free by definition, so none of this applies to it.
@@ -406,7 +406,7 @@ export default async function handler(req, res) {
     }
     if (!freeShippingReason && delivery.charge > 0 && isValidPhone(safeBuyer.phone)) {
       // Loyalty free-shipping is keyed on the BUYER's phone, never the
-      // recipient's — a gift order shouldn't inherit (or leak) the recipient's
+      // recipient's - a gift order shouldn't inherit (or leak) the recipient's
       // order history.
       const priorSnap = await db.collection('orders').where('customer.phone', '==', safeBuyer.phone).limit(1).get();
       if (!priorSnap.empty) freeShippingReason = 'loyalty';
@@ -422,7 +422,7 @@ export default async function handler(req, res) {
     // ── Save the checkout lead BEFORE the payment gateway opens ─────────
     // Everything the customer typed is captured here, so a checkout that is
     // abandoned, fails, or is closed halfway through still leaves us a lead
-    // to follow up on. Nothing sensitive is stored — no card, no UPI PIN, no
+    // to follow up on. Nothing sensitive is stored - no card, no UPI PIN, no
     // CVV (Razorpay handles all of that and we never see it).
     const deliveryTarget = giftOrder ? safeRecipient : safeBuyer;
     let leadId = null;
@@ -488,7 +488,7 @@ export default async function handler(req, res) {
         giftMessage: cleanMultiline(giftMessage, giftOrder ? MAX_GIFT_MESSAGE_LENGTH : MAX_SELF_GIFT_MESSAGE_LENGTH),
         // Money
         grandTotal,
-        // Payment — not started yet
+        // Payment - not started yet
         paymentStatus: PAYMENT_STATUS.NOT_INITIATED,
         paymentId: null,
         razorpayOrderId: null,
@@ -540,7 +540,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // The only thing verify-payment.js will trust for pricing/stock is this document —
+    // The only thing verify-payment.js will trust for pricing/stock is this document -
     // never anything the client sends after payment succeeds. The buyer and
     // recipient details are captured here too, so the copy that ends up in the
     // final order is the one the server validated when the order was created.
@@ -588,7 +588,7 @@ export default async function handler(req, res) {
       // confirmation email is actually going to be sent (see
       // EMAILJS_BUYER_TEMPLATE_ID in the README).
       buyerEmailEnabled: Boolean(process.env.EMAILJS_BUYER_TEMPLATE_ID),
-      // The checkout lead — the admin can follow this up if the payment is
+      // The checkout lead - the admin can follow this up if the payment is
       // never completed.
       leadId,
       breakdown: {
@@ -598,7 +598,7 @@ export default async function handler(req, res) {
         shipping,
         freeShippingReason,
         grandTotal,
-        // The delivery decision the server made — the checkout shows these so
+        // The delivery decision the server made - the checkout shows these so
         // the customer sees exactly what they are paying for.
         deliveryMethod: delivery.method,
         deliveryZoneId: delivery.zone.id,
@@ -608,11 +608,11 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     // A service account that is missing or mangled is a configuration
-    // problem, not a customer problem — so it is logged in full and the
+    // problem, not a customer problem - so it is logged in full and the
     // customer is told the truth instead of being asked to try again for
     // no reason.
     if (isFirebaseConfigError(err)) {
-      console.error('create-order: the Firebase service account is not configured correctly —', err.message);
+      console.error('create-order: the Firebase service account is not configured correctly -', err.message);
       res.status(503).json({
         ok: false,
         error: 'We are having trouble taking orders at the moment. Please try again in a few '

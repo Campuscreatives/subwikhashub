@@ -38,7 +38,7 @@ function waitForStablePage(done, { maxWaitMs = 1500, quietMs = 250 } = {}) {
 export default function Loader({ onDone }) {
   const [phase, setPhase] = useState('in'); // in → hold → out
   // The callback is usually an inline arrow, which changes identity on every
-  // render of the parent — keeping it in a ref stops the effect below from
+  // render of the parent - keeping it in a ref stops the effect below from
   // restarting (and the splash from never finishing).
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -54,13 +54,13 @@ export default function Loader({ onDone }) {
       finished = true;
       // The bar fills as soon as the page is actually ready.
       setPhase('hold');
-      // Never flash — but never make anyone wait for a page that is ready.
+      // Never flash - but never make anyone wait for a page that is ready.
       //
       // The splash only lifts once the page behind it has stopped changing
       // size. The homepage arrives in pieces (the hero, then the sections
       // below it, then the reviews), and if the splash fades while that is
       // still happening the visitor watches the page assemble itself through
-      // the fading overlay — which is both ugly and the largest layout shift
+      // the fading overlay - which is both ugly and the largest layout shift
       // on the site.
       waitForStablePage(() => {
         const wait = Math.max(0, startedAt + MIN_VISIBLE_MS - Date.now());
@@ -70,7 +70,7 @@ export default function Loader({ onDone }) {
     };
 
     if (document.readyState === 'complete') {
-      // The page is already loaded — open straight away.
+      // The page is already loaded - open straight away.
       finish();
     } else {
       window.addEventListener('load', finish, { once: true });
@@ -94,7 +94,7 @@ export default function Loader({ onDone }) {
       <div className={`${styles.content} ${phase !== 'in' ? styles.contentVisible : ''}`}>
         <div className={styles.logoWrap}>
           {/* The splash shows its own animated tagline below the bar, so the
-              lockup's tagline is switched off here — the same words twice on
+              lockup's tagline is switched off here - the same words twice on
               one screen would just be noise. */}
           <BrandLogo size="lg" stacked linked={false} tagline={false} className={styles.logo} />
           <div className={styles.shimmer} />

@@ -1,4 +1,4 @@
-// Shared model for checkout leads — the records we keep of customers who
+// Shared model for checkout leads - the records we keep of customers who
 // filled in the checkout but never paid.
 //
 // Imported by the server (api/create-order.js, api/verify-payment.js) and by
@@ -63,12 +63,12 @@ export const FOLLOW_UP_STATUS_LABELS = {
 /**
  * The admin-configurable settings for lead handling.
  *
- * `inactivityMinutes` — how long a checkout can sit without completing before
+ * `inactivityMinutes` - how long a checkout can sit without completing before
  * it counts as abandoned. Deliberately generous: a payment can sit open in the
  * Razorpay window for a while, and marking a live payment "abandoned" would be
  * wrong. Nothing is marked abandoned purely because payment is pending.
  *
- * `retentionDays` — how long we keep a lead that never converted. After this
+ * `retentionDays` - how long we keep a lead that never converted. After this
  * the cleanup job deletes it. Set to 0 to keep leads forever.
  */
 export const DEFAULT_LEAD_SETTINGS = {
@@ -83,7 +83,7 @@ export function isOpenLead(lead) {
   return lead.followUpStatus !== FOLLOW_UP_STATUS.LOST;
 }
 
-/** The revenue a lead is worth if it converts — what it was about to spend. */
+/** The revenue a lead is worth if it converts - what it was about to spend. */
 export function leadValue(lead) {
   return Math.max(0, Number(lead?.grandTotal) || 0);
 }
@@ -92,7 +92,7 @@ export function leadValue(lead) {
  * The status the admin panel shows for a lead.
  *
  * A lead is only "abandoned" once it has been sitting untouched for longer
- * than the configured inactivity window — never just because a payment is
+ * than the configured inactivity window - never just because a payment is
  * pending, which is what a customer sitting in the Razorpay window looks like.
  */
 export function effectiveCheckoutStatus(lead, settings = DEFAULT_LEAD_SETTINGS) {
@@ -108,10 +108,10 @@ export function effectiveCheckoutStatus(lead, settings = DEFAULT_LEAD_SETTINGS) 
   return lead.checkoutStatus || CHECKOUT_STATUS.PAYMENT_PENDING;
 }
 
-/** "3h ago", "2 days ago" — how long ago the customer last did something. */
+/** "3h ago", "2 days ago" - how long ago the customer last did something. */
 export function timeAgo(ts) {
   const date = ts?.toDate?.() || (ts ? new Date(ts) : null);
-  if (!date) return '—';
+  if (!date) return '-';
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
   if (seconds < 60) return 'just now';
   const minutes = Math.floor(seconds / 60);
@@ -127,7 +127,7 @@ export function timeAgo(ts) {
 /**
  * The prefilled WhatsApp message for a follow-up.
  *
- * Nothing is sent automatically — the admin presses the button, edits the
+ * Nothing is sent automatically - the admin presses the button, edits the
  * message if they want, and sends it themselves. The message never mentions
  * the amount or the recipient of a surprise gift.
  */

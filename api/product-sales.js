@@ -2,11 +2,11 @@ import { getDb } from '../src/lib/server/firebaseAdmin.js';
 
 // Powers the "🔥 N sold this month" badge on ProductDetail.jsx. This used to be a raw
 // `getDocs(collection(db,'orders'))` call from the customer's own browser (src/hooks/
-// useProductSales.js) — that worked only because Firestore rules for `orders` were
+// useProductSales.js) - that worked only because Firestore rules for `orders` were
 // permissive; once they were locked down to admin-only (the whole point of this session's
 // security pass), that client read started failing silently. Rather than loosen the rules
 // back open, this computes the same aggregate server-side with the trusted Admin SDK and
-// returns only per-product counts — no customer PII, no raw order data, safe to expose
+// returns only per-product counts - no customer PII, no raw order data, safe to expose
 // publicly and cache.
 export default async function handler(req, res) {
   try {

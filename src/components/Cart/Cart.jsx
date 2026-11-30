@@ -16,14 +16,14 @@ export default function Cart() {
   // Removal used to just vanish the row instantly (dispatch → item gone from `items`
   // → row unmounts with no exit transition), which read as broken next to the
   // entrance slideIn every other row gets. This plays a matching exit first, then
-  // dispatches once it's done — the item stays in `items` (and stays interactive-looking)
+  // dispatches once it's done - the item stays in `items` (and stays interactive-looking)
   // for the animation's duration, so it's tracked separately rather than removed early.
   const [removingIds, setRemovingIds] = useState(() => new Set());
 
   // The free-delivery threshold is the owner's own setting (Admin → Delivery),
   // and the checkout charges against that same setting. The cart used to
   // hard-code ₹500, which promised free delivery the checkout would not
-  // apply. So the real number is read when the cart opens — and while it is
+  // apply. So the real number is read when the cart opens - and while it is
   // off, the cart says how delivery actually works instead of promising
   // something we cannot deliver.
   //
@@ -67,7 +67,7 @@ export default function Cart() {
         const data = snap.exists() ? snap.data() : {};
         setFreeAbove(Math.max(0, Number(data.freeDeliveryAbove) || 0));
       } catch {
-        // Firestore unavailable — say nothing about free delivery.
+        // Firestore unavailable - say nothing about free delivery.
       } finally {
         if (!cancelled) setFreeAboveKnown(true);
       }
@@ -83,7 +83,7 @@ export default function Cart() {
   }, [isOpen]);
 
   // This is a modal-style overlay (it has its own backdrop and blocks the page behind
-  // it) but previously had no focus trap at all — a keyboard user tabbing while it was
+  // it) but previously had no focus trap at all - a keyboard user tabbing while it was
   // "open" could tab straight through the invisible page underneath, and there was no
   // way to close it or reliably reach "Proceed to Checkout" via keyboard alone. This
   // moves focus into the drawer on open, cycles Tab/Shift+Tab within it, restores focus
@@ -169,13 +169,13 @@ export default function Cart() {
           </div>
         ) : (
           <>
-            {/* Free delivery progress — only when the shop has actually set a
+            {/* Free delivery progress - only when the shop has actually set a
                 free-delivery threshold. Otherwise the cart tells the truth
                 about how delivery is charged. */}
             <div className={styles.shipProgress}>
               {hasReferralCode ? (
                 <p className={styles.shipText}>
-                  <span className={styles.shipCheck}>🤝</span> Referral code applied — <span className={styles.shipFree}>free delivery</span> at checkout
+                  <span className={styles.shipCheck}>🤝</span> Referral code applied - <span className={styles.shipFree}>free delivery</span> at checkout
                 </p>
               ) : freeShippingOn ? (
                 remaining > 0 ? (
@@ -204,7 +204,7 @@ export default function Cart() {
             {/* Items */}
             {/* data-lenis-prevent: site-wide Lenis smooth-scroll otherwise hijacks
                 mouse-wheel input here and scrolls the page behind the cart instead
-                of this list — see the same fix/explanation in AdminProducts.jsx. */}
+                of this list - see the same fix/explanation in AdminProducts.jsx. */}
             <ul className={styles.items} data-lenis-prevent>
               {items.map((item, idx) => (
                 <li

@@ -9,14 +9,14 @@ export function useAllProducts() {
     let cancelled = false;
     (async () => {
       try {
-        // The Firestore SDK is fetched here, not up front — the static
+        // The Firestore SDK is fetched here, not up front - the static
         // catalogue below renders immediately, and this only adds the products
         // an admin has created since the last deploy.
         const { collection, getDocs } = await loadFirestore();
         const db = await loadDb();
         const snap = await getDocs(collection(db, 'products'));
         if (cancelled) return;
-        // Admin-created products (AdminProducts.jsx) never write a numeric `id` field —
+        // Admin-created products (AdminProducts.jsx) never write a numeric `id` field -
         // only `firestoreId`, and only once already fetched back like this. Without a
         // fallback, every admin product's `.id` is `undefined`, and every place that
         // keys/tracks-by-id (React list keys, HamperBuilder selection, Cart line-item
@@ -26,7 +26,7 @@ export function useAllProducts() {
         const data = snap.docs.map(d => ({ firestoreId: d.id, ...d.data(), id: d.data().id ?? d.id }));
         setFsProducts(data);
       } catch {
-        // The static catalogue is still there — nothing is lost.
+        // The static catalogue is still there - nothing is lost.
       }
     })();
     return () => { cancelled = true; };
@@ -34,7 +34,7 @@ export function useAllProducts() {
 
   // Firestore products take priority; static products fill the rest. A Firestore doc
   // with `hidden: true` is how the admin panel "deletes" a built-in product it can't
-  // actually remove from source — it must still block the static fallback below (that's
+  // actually remove from source - it must still block the static fallback below (that's
   // the whole point), it just doesn't get rendered itself. See AdminProducts.jsx.
   return [
     ...fsProducts.filter(p => !p.hidden),

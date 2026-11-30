@@ -1,8 +1,8 @@
 // Firebase Authentication, kept apart from src/firebase.js on purpose.
 //
 // `getAuth()` creates a hidden auth iframe (about 93 KB of script) the moment
-// the module is imported. The storefront never signs anybody in — it only
-// reads Firestore — so importing auth from src/firebase.js meant every
+// the module is imported. The storefront never signs anybody in - it only
+// reads Firestore - so importing auth from src/firebase.js meant every
 // product page downloaded that iframe in the middle of its LCP window, for
 // nothing.
 //

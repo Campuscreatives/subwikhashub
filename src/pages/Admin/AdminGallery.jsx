@@ -133,7 +133,7 @@ export default function AdminGallery() {
             <p>Loading gallery...</p>
           </div>
         ) : items.length === 0 ? (
-          <p style={{ opacity: 0.6 }}>No photos yet. Upload real customer photos above — approved ones show on the homepage.</p>
+          <p style={{ opacity: 0.6 }}>No photos yet. Upload real customer photos above - approved ones show on the homepage.</p>
         ) : (
           <div className={styles.imgGrid}>
             {items.map(item => (

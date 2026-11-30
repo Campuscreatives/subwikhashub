@@ -2,12 +2,12 @@
 // paste into Vercel.
 //
 // Why this exists: the service account file is a multi-line JSON, and most
-// dashboards mangle multi-line values — they strip the newlines, or turn them
+// dashboards mangle multi-line values - they strip the newlines, or turn them
 // into a literal "\n". A mangled private key is rejected by the crypto
 // library with a message that means nothing to whoever is holding the
 // dashboard. Base64 survives any paste.
 //
-// It never writes the key into this repository — the file lives in your
+// It never writes the key into this repository - the file lives in your
 // Downloads folder and the output goes to your clipboard/terminal only.
 //
 //   npm run service-account                 → finds the file and prints it
@@ -121,7 +121,7 @@ console.log('Account type:    ' + (parsed.type || 'service_account'));
 console.log('');
 console.log('─── the value ───');
 console.log('');
-console.log('Copied to your clipboard: ' + (copied ? 'yes' : 'no — open the file below and copy it'));
+console.log('Copied to your clipboard: ' + (copied ? 'yes' : 'no - open the file below and copy it'));
 console.log('Also saved to: ' + outFile);
 console.log('');
 console.log('─── end ───');
@@ -131,5 +131,5 @@ console.log('  Name:  FIREBASE_SERVICE_ACCOUNT');
 console.log('  Value: the clipboard contents (one long line)');
 console.log('  Env:   Production (and Preview, if you want previews to work)');
 console.log('');
-console.log('Then delete both files: the downloaded JSON and the .txt — the key is');
+console.log('Then delete both files: the downloaded JSON and the .txt - the key is');
 console.log('full access to the Firebase project.');

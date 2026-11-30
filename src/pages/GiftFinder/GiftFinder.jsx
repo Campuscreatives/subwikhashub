@@ -86,7 +86,7 @@ export default function GiftFinder() {
   };
 
   // Some products (like the Chocolate Bouquet) have multiple price tiers via
-  // priceVariants — match the budget against any tier, not just the base price.
+  // priceVariants - match the budget against any tier, not just the base price.
   const productPrices = (p) => p.priceVariants?.length ? p.priceVariants.map(v => v.price) : [p.price];
 
   const results = (() => {
@@ -106,7 +106,7 @@ export default function GiftFinder() {
       <div className={styles.header}>
         <span className="section-label">Not Sure What to Gift?</span>
         <h1 className={styles.title}>Gift Finder</h1>
-        <p className={styles.subtitle}>Answer 3 quick questions — occasion, budget, style — and we'll suggest a gift that fits.</p>
+        <p className={styles.subtitle}>Answer 3 quick questions - occasion, budget, style - and we'll suggest a gift that fits.</p>
       </div>
 
       {step < 3 && <StepProgress step={step} />}
@@ -157,7 +157,7 @@ export default function GiftFinder() {
             <p className={styles.resultsText}>
               {results.length > 0
                 ? `Here's what we recommend for ${occasion}:`
-                : "We couldn't find an exact match — here's our closest picks, or try different answers:"}
+                : "We couldn't find an exact match - here's our closest picks, or try different answers:"}
             </p>
             <button onClick={restart} className={`btn-outline ${styles.retakeBtn}`}>Retake Quiz</button>
           </div>

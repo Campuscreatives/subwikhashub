@@ -1,27 +1,27 @@
-// The chat assistant — Groq Cloud API, FREE TIER only, stored in Firestore.
+// The chat assistant - Groq Cloud API, FREE TIER only, stored in Firestore.
 //
 // The provider is Groq's OpenAI-compatible endpoint. The model is
 // `llama-3.1-8b-instant`, which is on Groq's free plan (the key is a free API
 // key, so the requests cost nothing). Nothing here can ever fall back to a
 // paid provider: if the key is missing or the quota is spent, the customer
-// gets a friendly message and the shop's contact details — never a fake
+// gets a friendly message and the shop's contact details - never a fake
 // answer.
 //
 // The key lives in the Vercel environment only. It is never sent to the
 // browser.
 //
 // Conversations live in Firestore, next to everything else this shop stores:
-//   chatConversations/{id}   — who is talking, what state it is in
-//   chatMessages/{id}        — every message, from the customer, the AI or an admin
-// The browser never writes to Firestore directly — it goes through this
+//   chatConversations/{id}   - who is talking, what state it is in
+//   chatMessages/{id}        - every message, from the customer, the AI or an admin
+// The browser never writes to Firestore directly - it goes through this
 // function, which uses the Admin SDK. That is what stops one customer
 // reading or writing another's conversation.
 //
 // Free-tier limits are on Groq's own plan (requests/minute, requests/day,
-// tokens/minute, tokens/day — see docs/CHATBOT.md). Two guards protect them:
+// tokens/minute, tokens/day - see docs/CHATBOT.md). Two guards protect them:
 //   * a per-IP rate limit (in memory, per serverless instance), and
 //   * a daily request budget for the whole site (counted in Firestore).
-// Both fail OPEN for the chat itself — a tracking problem must never stop a
+// Both fail OPEN for the chat itself - a tracking problem must never stop a
 // customer being answered.
 import admin from 'firebase-admin';
 import { getDb } from '../src/lib/server/firebaseAdmin.js';
@@ -30,13 +30,13 @@ import { products as staticProducts } from '../src/data/products.js';
 import { SITE } from '../src/data/site.js';
 
 // The free-tier chat model. Verified available on Groq's model list.
-// Override with GROQ_MODEL if Groq retires it — the endpoint will log the
+// Override with GROQ_MODEL if Groq retires it - the endpoint will log the
 // "model not found" error rather than silently switching to anything else.
 const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 // How long Groq gets to answer before we give up on it. The client's own
-// timeout is longer than this, so the server is always the one to decide —
+// timeout is longer than this, so the server is always the one to decide -
 // the customer never waits to be told "timed out" by a stale request.
 const GROQ_TIMEOUT_MS = Number(process.env.GROQ_TIMEOUT_MS || 20000);
 
@@ -71,7 +71,7 @@ function rateLimited(ip) {
 // counter keeps the site comfortably inside that cap so a burst of traffic
 // cannot burn the quota and leave the assistant unusable for the rest of the
 // day. When it is reached the customer gets the "temporarily unavailable"
-// message — never a made-up answer.
+// message - never a made-up answer.
 const DAILY_BUDGET = Number(process.env.CHAT_DAILY_BUDGET || 800);
 
 function todayKey() {
@@ -100,7 +100,7 @@ async function budgetExhausted() {
 
 // ── The catalogue the assistant is allowed to answer from ────────────────
 // Same precedence + hidden-filtering as src/hooks/useAllProducts.js and
-// api/create-order.js's getTrustedProducts — so the assistant never mentions
+// api/create-order.js's getTrustedProducts - so the assistant never mentions
 // a product that has been hidden or discontinued, and never misses one an
 // admin has added since the last deploy. Falls back to the static catalogue
 // if Firestore is unreachable.
@@ -120,19 +120,19 @@ async function getCatalog() {
 function buildSystemInstruction(products) {
   const faqBlock = FAQS.map(({ q, a }) => `Q: ${q}\nA: ${a}`).join('\n\n');
   const catalogBlock = products
-    .map(p => `- ${p.name} (${p.category}): ₹${p.price}${p.originalPrice ? ` (was ₹${p.originalPrice})` : ''}, delivery in ${p.deliveryDays} business days${p.customizable ? ', customizable' : ''}${p.inStock === false ? ' — CURRENTLY OUT OF STOCK, cannot be ordered right now' : ''}. ${p.tagline}`)
+    .map(p => `- ${p.name} (${p.category}): ₹${p.price}${p.originalPrice ? ` (was ₹${p.originalPrice})` : ''}, delivery in ${p.deliveryDays} business days${p.customizable ? ', customizable' : ''}${p.inStock === false ? ' - CURRENTLY OUT OF STOCK, cannot be ordered right now' : ''}. ${p.tagline}`)
     .join('\n');
 
   return `You are the customer support assistant for ${SITE.name}, a handmade gift business in ${SITE.city}, ${SITE.region}, India, founded 2024. It sells chocolate bouquets, resin art, personalized photo frames, keychains, night lights and customized gifts, all handmade to order and delivered across India.
 
-RULES — follow these strictly:
+RULES - follow these strictly:
 1. Only answer using the facts given below (the FAQ and product catalog). Never invent a price, delivery time, policy, availability or customization option that is not listed.
-2. If asked something not covered by the facts below, say you are not sure and suggest contacting ${SITE.name} on Instagram @${SITE.instagramHandle.replace('@', '')} or through the contact form — do not guess.
+2. If asked something not covered by the facts below, say you are not sure and suggest contacting ${SITE.name} on Instagram @${SITE.instagramHandle.replace('@', '')} or through the contact form - do not guess.
 3. You cannot look up a specific customer's order status. Always direct order-status questions to the Track Order page (/track-order), where the customer uses their Order ID and phone number.
 4. Keep answers short (2-4 sentences), warm and direct. Prices are in Indian Rupees (₹).
 5. Only discuss ${SITE.name}, its products and its policies. Politely decline anything else (general knowledge, other brands, coding help, personal advice) and steer back to how you can help with their gift.
 6. Never ask for or process payment information, passwords or other sensitive personal data in this chat.
-7. Never recommend or encourage ordering a product marked "CURRENTLY OUT OF STOCK" below — tell the customer it is unavailable right now if they ask about it.
+7. Never recommend or encourage ordering a product marked "CURRENTLY OUT OF STOCK" below - tell the customer it is unavailable right now if they ask about it.
 8. Reply in the SAME language the customer used. English, Tamil and Tanglish (Tamil written in English letters) are all supported. If the customer writes in Tanglish, reply in Tanglish; if they write in Tamil script, reply in Tamil. Keep product names in English either way, because that is how they are listed on the shop.
 
 FREQUENTLY ASKED QUESTIONS:
@@ -145,10 +145,10 @@ ${catalogBlock}`;
 const UNAVAILABLE_MESSAGE =
   `Thanks for your message! Our assistant is taking a short break right now, so we could not answer just yet. `
   + `Please try again in a few minutes, or reach us on Instagram @${SITE.instagramHandle.replace('@', '')} `
-  + `or by WhatsApp — a human will always help.`;
+  + `or by WhatsApp - a human will always help.`;
 
 const CONTACT_MESSAGE =
-  `Of course — here is how to reach the team:\n\n`
+  `Of course - here is how to reach the team:\n\n`
   + `• WhatsApp: ${SITE.whatsapp ? `+${SITE.whatsapp}` : 'use the WhatsApp button on the website'}\n`
   + `• Instagram: ${SITE.instagramHandle}\n`
   + `• Email: ${SITE.email}\n`
@@ -158,7 +158,7 @@ const CONTACT_MESSAGE =
 const sanitizeSessionId = (value) => (value || '').toString().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
 
 // ── Conversations ─────────────────────────────────────────────────────────
-// A conversation is found by its session id — a random string the browser
+// A conversation is found by its session id - a random string the browser
 // keeps. The session id is the only thing that links a browser to its own
 // conversation, so it is treated as a secret.
 async function findConversation(db, sessionId) {
@@ -311,7 +311,7 @@ export default async function handler(req, res) {
     const sessionId = sanitizeSessionId(body.sessionId);
     const clientMessageId = (body.clientMessageId || '').toString().slice(0, 80) || null;
 
-    // The key is missing — the site has not been set up with Groq yet. Say so
+    // The key is missing - the site has not been set up with Groq yet. Say so
     // plainly, and point at the shop, instead of pretending.
     if (!process.env.GROQ_API_KEY) {
       console.error('chat: GROQ_API_KEY is not set in the environment.');
@@ -373,7 +373,7 @@ export default async function handler(req, res) {
           content: String(m.message || '').slice(0, MAX_MESSAGE_LENGTH),
         }));
     } else if (Array.isArray(body.history)) {
-      // No session (the browser could not store one) — the client may still
+      // No session (the browser could not store one) - the client may still
       // give context. It is never trusted as a source of facts.
       cleanHistory = body.history
         .slice(-MAX_HISTORY_TURNS)
@@ -385,7 +385,7 @@ export default async function handler(req, res) {
 
     // Groq is given a deadline of its own. Without one, an upstream that
     // accepts the connection and then stalls holds the whole function open
-    // until Vercel's own limit — and the customer watches a spinner for ten
+    // until Vercel's own limit - and the customer watches a spinner for ten
     // seconds before being told nothing.
     const groqController = new AbortController();
     const groqTimer = setTimeout(() => groqController.abort(), GROQ_TIMEOUT_MS);
@@ -421,7 +421,7 @@ export default async function handler(req, res) {
 
       // 429 = the free-tier quota (per minute or per day) is spent. 400 with a
       // "model" complaint = the model id was retired. Both are shown to the
-      // customer as the same friendly "try again" message — never a fake reply.
+      // customer as the same friendly "try again" message - never a fake reply.
       const quota = groqRes.status === 429;
       res.status(503).json({
         ok: false,
@@ -436,7 +436,7 @@ export default async function handler(req, res) {
     if (!reply) {
       res.status(200).json({
         ok: true,
-        reply: `Sorry, I could not quite answer that — could you rephrase, or DM us on Instagram @${SITE.instagramHandle.replace('@', '')}?`,
+        reply: `Sorry, I could not quite answer that - could you rephrase, or DM us on Instagram @${SITE.instagramHandle.replace('@', '')}?`,
         conversationId,
       });
       return;
@@ -471,7 +471,7 @@ export default async function handler(req, res) {
     res.status(503).json({
       ok: false,
       error: timedOut
-        ? 'The assistant is taking too long to answer right now. Please try again in a few minutes, or reach us on Instagram or WhatsApp — a human will always help.'
+        ? 'The assistant is taking too long to answer right now. Please try again in a few minutes, or reach us on Instagram or WhatsApp - a human will always help.'
         : 'Something went wrong. Please try again, or reach us on Instagram or WhatsApp.',
       unavailable: true,
     });

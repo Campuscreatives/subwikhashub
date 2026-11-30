@@ -11,14 +11,14 @@ export default function Footer() {
       <div className={styles.glow} />
       <div className={styles.inner}>
         <div className={styles.brand}>
-          {/* The brand identity — the same connected mark as the header, in the
+          {/* The brand identity - the same connected mark as the header, in the
               stacked arrangement the artwork was drawn in. */}
           <BrandLogo size="lg" stacked linked={false} className={styles.logo} />
           <p className={styles.desc}>
             A handmade gift studio in Coimbatore. Chocolate bouquets, resin art, custom photo
             frames and keychains, made to order and delivered across India.
           </p>
-          {/* NAP (name, address/city, contact) — matches the Organization/Store JSON-LD exactly.
+          {/* NAP (name, address/city, contact) - matches the Organization/Store JSON-LD exactly.
               Phone is omitted until a real number is set in src/data/site.js. */}
           <address className={styles.nap}>
             {SITE.name}<br />

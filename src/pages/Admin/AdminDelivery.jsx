@@ -90,7 +90,7 @@ export default function AdminDelivery() {
   };
 
   /** Writes the built-in starter zones into the database, so from now on the
-   *  database — not the code — is the source of truth.
+   *  database - not the code - is the source of truth.
    *
    *  This also works as a repair button: if a PIN code is landing in the wrong
    *  zone (because the list was edited or an older list was saved), running
@@ -114,8 +114,8 @@ export default function AdminDelivery() {
       }, { merge: true });
       await load();
       toast.success(isUpdate
-        ? 'Starter zones reset — the PIN code lists and charges are back to the defaults'
-        : 'Starter zones created — edit the pincodes to match your areas');
+        ? 'Starter zones reset - the PIN code lists and charges are back to the defaults'
+        : 'Starter zones created - edit the pincodes to match your areas');
     } catch (err) {
       console.error(err);
       toast.error('Could not create the starter zones');
@@ -262,14 +262,14 @@ export default function AdminDelivery() {
   const deliveryZones = zones.filter(z => z.type !== ZONE_TYPE.PICKUP);
   const dupePincodes = duplicatePincodes(zones);
 
-  // What the customer would be charged for the PIN code being typed — the
+  // What the customer would be charged for the PIN code being typed - the
   // exact lookup the checkout and the server do.
   const testResult = (() => {
     const clean = normalizePincode(testPincode);
     if (!clean) return '';
     if (!isValidPincode(clean)) return 'Enter a 6-digit PIN code';
     const zone = findZoneForPincode(zones, clean);
-    if (!zone) return 'Not serviceable — no zone covers this PIN code';
+    if (!zone) return 'Not serviceable - no zone covers this PIN code';
     const pickupOk = isPickupEligible(zones, clean);
     return `${zone.name} · ${formatCharge(zone.charge)}${pickupOk ? ' · pickup available' : ''}`;
   })();
@@ -306,7 +306,7 @@ export default function AdminDelivery() {
             <h2 className={styles.introTitle}>Delivery zones & charges</h2>
             <p className={styles.introText}>
               Every PIN code you deliver to belongs to a zone, and every zone has its own charge.
-              The checkout works this out from the customer's PIN code — you never type a price
+              The checkout works this out from the customer's PIN code - you never type a price
               on the website, and a customer can never change what they are charged.
               Right now we deliver across all of India.
             </p>
@@ -344,7 +344,7 @@ export default function AdminDelivery() {
           <>
             {dupePincodes.length > 0 && (
               <div className={styles.warningBanner}>
-                ⚠ These PIN codes are in more than one zone — the first zone wins, so the others
+                ⚠ These PIN codes are in more than one zone - the first zone wins, so the others
                 never apply: <strong>{dupePincodes.join(', ')}</strong>
               </div>
             )}
@@ -401,7 +401,7 @@ export default function AdminDelivery() {
               {pickup ? (
                 <>
                   <p className={styles.sectionText}>
-                    Customers in your main area can collect their order free — the charge is always ₹0.
+                    Customers in your main area can collect their order free - the charge is always ₹0.
                   </p>
                   <div className={styles.pickupSummary}>
                     <InfoLine label="Name" value={pickup.name} />
@@ -463,7 +463,7 @@ export default function AdminDelivery() {
               <h3 className={styles.sectionTitle}>🔎 Check a PIN code</h3>
               <p className={styles.sectionText}>
                 Type any PIN code to see exactly which zone it falls in and what the customer is
-                charged — the same lookup the checkout and the server use.
+                charged - the same lookup the checkout and the server use.
               </p>
               <div className={styles.pincodeInputRow}>
                 <input
@@ -540,13 +540,13 @@ export default function AdminDelivery() {
                         value={pickupInput}
                         onChange={e => setPickupInput(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addPickupPincodes(); } }}
-                        placeholder="641029, 641032 — press Enter"
+                        placeholder="641029, 641032 - press Enter"
                       />
                       <button className={styles.secondaryBtn} onClick={addPickupPincodes}>Add</button>
                     </div>
                     <span className={styles.fieldHint}>
                       Collection from the studio is offered only to customers whose PIN code is on this
-                      list — the main area around the studio. Customers outside it can still have an
+                      list - the main area around the studio. Customers outside it can still have an
                       order delivered, they just can't collect it.
                     </span>
                     {draft.pickupPincodes.length > 0 && (
@@ -595,7 +595,7 @@ export default function AdminDelivery() {
                     <span>This zone covers every other PIN code (catch-all)</span>
                   </label>
                   <span className={styles.fieldHint} style={{ marginTop: -8, marginBottom: 12 }}>
-                    Use this for "the rest of India" — it applies to any PIN code that no earlier
+                    Use this for "the rest of India" - it applies to any PIN code that no earlier
                     zone matches. Keep it last (lowest priority number).
                   </span>
 
@@ -607,7 +607,7 @@ export default function AdminDelivery() {
                         value={pincodeInput}
                         onChange={e => setPincodeInput(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addPincodes(); } }}
-                        placeholder="641029, 641030 — press Enter"
+                        placeholder="641029, 641030 - press Enter"
                       />
                       <button className={styles.secondaryBtn} onClick={addPincodes}>Add</button>
                     </div>
@@ -635,12 +635,12 @@ export default function AdminDelivery() {
                         value={prefixInput}
                         onChange={e => setPrefixInput(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addPrefixes(); } }}
-                        placeholder="6 — every PIN code starting with 6"
+                        placeholder="6 - every PIN code starting with 6"
                       />
                       <button className={styles.secondaryBtn} onClick={addPrefixes}>Add</button>
                     </div>
                     <span className={styles.fieldHint}>
-                      Use a prefix when a zone covers too many PIN codes to list — "6" covers every
+                      Use a prefix when a zone covers too many PIN codes to list - "6" covers every
                       PIN code in Tamil Nadu. A zone with a prefix is only reached when no earlier
                       zone matches the customer's PIN code, so keep the specific zones first.
                     </span>
@@ -683,7 +683,7 @@ function InfoLine({ label, value }) {
   return (
     <div className={styles.infoLine}>
       <span className={styles.infoLabel}>{label}</span>
-      <span className={styles.infoValue}>{value || '—'}</span>
+      <span className={styles.infoValue}>{value || '-'}</span>
     </div>
   );
 }

@@ -20,7 +20,7 @@ function fetchCountsOnce() {
   return cachedPromise;
 }
 
-// Real count of units sold in the last 30 days, matched by product name — computed
+// Real count of units sold in the last 30 days, matched by product name - computed
 // server-side by api/product-sales.js (see that file for why: this used to read the raw
 // `orders` collection directly from the browser, which broke once Firestore rules were
 // locked down to admin-only).

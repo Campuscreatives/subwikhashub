@@ -1,4 +1,4 @@
-# The AI chat assistant — Groq free tier, on Firestore
+# The AI chat assistant - Groq free tier, on Firestore
 
 The floating chat button on every page. It answers questions about the shop
 using the site's **real** product data, keeps the conversation, and lets a
@@ -22,7 +22,7 @@ Customer's browser                Vercel                    Groq (free tier)
 
 There is exactly **one** credential to set, and one thing to publish.
 
-### 1. The Groq API key (free) — required
+### 1. The Groq API key (free) - required
 
 1. Go to <https://console.groq.com/keys> and sign up (a GitHub or Google
    account is enough).
@@ -35,7 +35,7 @@ There is exactly **one** credential to set, and one thing to publish.
 
 **This key is free.** Groq's free plan needs no card and no paid tier. The
 requests cost nothing. Nothing in this code can ever fall back to a paid
-provider — there is no paid provider configured anywhere.
+provider - there is no paid provider configured anywhere.
 
 Optional, if Groq retires the model in future:
 
@@ -44,7 +44,7 @@ Optional, if Groq retires the model in future:
 | `GROQ_MODEL` | `llama-3.1-8b-instant` | The free-tier chat model |
 | `CHAT_DAILY_BUDGET` | `800` | How many answers the whole site may give per day |
 
-### 2. The Firestore rules — required for the chat to remember and for the
+### 2. The Firestore rules - required for the chat to remember and for the
 admin panel to work
 
 The chat stores two collections that the repo's rules file knows about but
@@ -62,7 +62,7 @@ Until that is done:
 - but the conversation is **not saved**, the admin panel shows nothing, and
   an admin's reply is not delivered live.
 
-### 3. The notification address — only if you want the admin emailed
+### 3. The notification address - only if you want the admin emailed
 
 In `/admin/settings`, set the address notifications go to. The chat itself
 does not send email.
@@ -82,11 +82,11 @@ burned by accident:
 | Daily site budget | `api/chat.js` + `chatUsage` | 800 answers per day for the whole site (`CHAT_DAILY_BUDGET`) |
 
 When either is hit, the customer gets a friendly message and the shop's
-contact details — **never a made-up answer**:
+contact details - **never a made-up answer**:
 
 > Thanks for your message! Our assistant is taking a short break right now,
 > so we could not answer just yet. Please try again in a few minutes, or
-> reach us on Instagram @subwikhahub or by WhatsApp — a human will always
+> reach us on Instagram @subwikhahub or by WhatsApp - a human will always
 > help.
 
 Check how much of the day's budget is gone in the admin panel (**Chats** →
@@ -94,7 +94,7 @@ the counters at the top), or in Firestore → `chatUsage` → today's document.
 
 **What the free tier means for you in practice:** a busy day could use up
 the budget early. Raise `CHAT_DAILY_BUDGET` if you trust the traffic, lower
-it if you want to be careful. The assistant is a convenience — every answer
+it if you want to be careful. The assistant is a convenience - every answer
 it gives also has a human path behind it.
 
 ---
@@ -125,7 +125,7 @@ Two Firestore collections, next to everything else the shop stores:
 
 ### Who can see what
 
-- The **customer** can read their own conversation and their own messages —
+- The **customer** can read their own conversation and their own messages -
   and only by querying on their own random `sessionId`. Guessing someone
   else's id is the only way in, and it is 48 random hex characters.
 - The **customer cannot write to Firestore at all.** Every message, and the
@@ -143,7 +143,7 @@ The system prompt is built from the site's own data, so it cannot drift from
 what the shop actually sells:
 
 - the **FAQ list** (`src/data/faqs.js`),
-- the **live product catalogue** — Firestore first, so an admin's edit is
+- the **live product catalogue** - Firestore first, so an admin's edit is
   picked up immediately, falling back to `src/data/products.js`,
 - the **delivery charges** from `src/data/site.js`.
 
@@ -152,14 +152,14 @@ It is told, explicitly, to:
 - never invent a price, a delivery time, an availability or a policy;
 - send order-status questions to **/track-order** (it has no way to look up
   an order, and is told not to guess);
-- reply in the language the customer used — **English, Tamil or Tanglish**;
+- reply in the language the customer used - **English, Tamil or Tanglish**;
 - keep answers to 2–4 sentences.
 
 ---
 
 ## The admin panel
 
-**`/admin/chat`** — the list of conversations on the left (filter by status,
+**`/admin/chat`** - the list of conversations on the left (filter by status,
 search by name or email), the conversation on the right, with a reply box.
 Your reply appears in the customer's open chat straight away, through
 Firestore's live subscription.
@@ -169,16 +169,16 @@ Firestore's live subscription.
 ## Testing it
 
 1. Open the site and press the gold chat button.
-2. Type "What are your delivery charges?" — the answer must quote the real
+2. Type "What are your delivery charges?" - the answer must quote the real
    charges (₹45 / ₹90 / ₹150 / ₹200) and the free studio collection.
-3. Try "vaangottu enna gift kudunga?" (Tanglish) — it should answer in
+3. Try "vaangottu enna gift kudunga?" (Tanglish) - it should answer in
    Tanglish.
-4. Press **💬 Talk to a human** — the conversation turns `needs_human` and
+4. Press **💬 Talk to a human** - the conversation turns `needs_human` and
    appears in `/admin/chat` under *Waiting for a human*.
-5. Reply from `/admin/chat` — it appears in the customer's chat without a
+5. Reply from `/admin/chat` - it appears in the customer's chat without a
    refresh.
-6. Refresh the page — the conversation is still there.
-7. Press **🗑 Clear chat** — it is wiped.
+6. Refresh the page - the conversation is still there.
+7. Press **🗑 Clear chat** - it is wiped.
 
 If step 2 does not answer, the answer is in the Vercel function logs:
 **your project → Logs → the chat function**. It says exactly which guard

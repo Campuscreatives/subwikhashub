@@ -5,7 +5,7 @@ import variants from '../data/imageVariants.json';
  *
  * Product photos are shot at 1080–1500 px but are shown in a card about
  * 180 px wide on a phone. Serving the original to every visitor meant 38
- * photographs and 2.8 MB on the shop page — and, because decoding images
+ * photographs and 2.8 MB on the shop page - and, because decoding images
  * happens on the main thread, that decoding was what stopped the page
  * finishing its paint.
  *

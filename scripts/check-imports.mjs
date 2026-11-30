@@ -2,7 +2,7 @@
 //
 // Why this exists: a broken import like `import { SITE } from '../site.js'`
 // (when the file is actually `src/data/site.js`) is invisible to `vite build`
-// — the client bundle never touches it — but it breaks the Vercel serverless
+// - the client bundle never touches it - but it breaks the Vercel serverless
 // function build, which fails the DEPLOYMENT (not the build). That is a
 // miserable way to find out, because the build log looks perfectly green.
 //
@@ -32,15 +32,15 @@ function walk(dir) {
 }
 
 function checkFile(file) {
-  // This file contains the import pattern itself as example text — scanning it
+  // This file contains the import pattern itself as example text - scanning it
   // would report its own regex literals as broken imports.
   if (path.resolve(file) === path.resolve(SELF)) return;
   const src = fs.readFileSync(file, 'utf8')
-    // Comments are prose, not code — an example path in a comment ("a broken
+    // Comments are prose, not code - an example path in a comment ("a broken
     // import like `from '../site.js'`") must not be reported as a real import.
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
-  // `from './x'` and `import('./x')` — relative specifiers only.
+  // `from './x'` and `import('./x')` - relative specifiers only.
   const importRe = /(?:from\s+|import\s*\(\s*)['"](\.[^'"]+)['"]/g;
   let m;
   while ((m = importRe.exec(src)) !== null) {

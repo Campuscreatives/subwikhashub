@@ -1,7 +1,7 @@
 /* ───────────────────────────────────────────────────────────────────────────
    The craft interlude.
 
-   Everything here is driven by ONE custom property — `--p`, the scroll
+   Everything here is driven by ONE custom property - `--p`, the scroll
    progress from 0 to 1, written by a single passive scroll listener. The
    browser composites the rest: no canvas, no WebGL context, no 60 fps
    JavaScript loop, no dependency to download.
@@ -230,14 +230,14 @@
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 720px) {
-  /* A shorter scroll on a phone — the story still lands, with less thumb
+  /* A shorter scroll on a phone - the story still lands, with less thumb
      work and less battery spent on a decoration. */
   .wrap { height: 175vh; }
   .stage { width: min(360px, 78vw); height: min(360px, 78vw); }
   .overlay { bottom: 10%; }
 }
 
-/* A visitor who has asked for less movement gets the gift, already open —
+/* A visitor who has asked for less movement gets the gift, already open -
    no scroll-driven animation at all, and no 200vh band to scroll through. */
 @media (prefers-reduced-motion: reduce) {
   .wrap { height: auto; }

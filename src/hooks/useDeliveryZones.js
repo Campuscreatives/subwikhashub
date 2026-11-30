@@ -16,12 +16,12 @@ import {
  *
  * The zones live in Firestore (`deliveryZones`) so the owner can add areas and
  * change charges without touching code. Until the first zone is created, the
- * built-in starter zones are used — that way the checkout works from day one
+ * built-in starter zones are used - that way the checkout works from day one
  * instead of showing "delivery not configured".
  *
  * These are DISPLAY values only. The charge the customer is actually billed is
  * always recomputed on the server from the same collection
- * (see api/create-order.js) — nothing here is trusted for money.
+ * (see api/create-order.js) - nothing here is trusted for money.
  */
 export function useDeliveryZones() {
   const [zones, setZones] = useState(DEFAULT_DELIVERY_ZONES);
@@ -53,7 +53,7 @@ export function useDeliveryZones() {
         if (docs.length > 0) {
           setZones(normalizeZones(docs));
         } else if (loadedSettings.configured === true) {
-          // The owner manages their own zones and has removed them all — that
+          // The owner manages their own zones and has removed them all - that
           // is a deliberate "no delivery configured", not a reason to fall back
           // to the starter zones.
           setZones([]);

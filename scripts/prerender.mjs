@@ -3,13 +3,13 @@
 // containing:
 //   • the route's real <title>, meta description, canonical, Open Graph/Twitter tags and
 //     JSON-LD (the same head object the SPA renders via <Seo>, so they can't disagree)
-//   • the page's actual content — headings, copy, prices, tables, FAQs, real <a href> links —
+//   • the page's actual content - headings, copy, prices, tables, FAQs, real <a href> links -
 //     inside <div id="root">, so crawlers that don't run JavaScript (GPTBot, ClaudeBot,
 //     PerplexityBot, Bing) read the full page. React replaces it on load (createRoot).
 // It also generates sitemap.xml, robots.txt, llms.txt, llms-full.txt and 404.html, and
 // validates titles, descriptions, H1s, alt text and schema, failing the build on hard errors.
 //
-// How the JSX pages are executed in Node: Vite's SSR module loader (ssrLoadModule) —
+// How the JSX pages are executed in Node: Vite's SSR module loader (ssrLoadModule) -
 // the project's own toolchain, no extra prerender dependency or headless browser.
 import { createServer } from 'vite';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -23,7 +23,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const templatePath = path.join(dist, 'index.html');
 if (!fs.existsSync(templatePath)) {
-  console.error('prerender: dist/index.html not found — run `vite build` first.');
+  console.error('prerender: dist/index.html not found - run `vite build` first.');
   process.exit(1);
 }
 const template = fs.readFileSync(templatePath, 'utf8');
@@ -94,7 +94,7 @@ try {
     const exists = fs.existsSync(path.join(root, 'public', src));
     const listed = siteMod.MISSING_IMAGES.has(src);
     if (!exists && !listed) problems.push(`image ${src} is referenced in products.js but missing from public/ (add the file, or list it in MISSING_IMAGES in src/data/site.js)`);
-    if (exists && listed) warnings.push(`image ${src} now exists — remove it from MISSING_IMAGES in src/data/site.js`);
+    if (exists && listed) warnings.push(`image ${src} now exists - remove it from MISSING_IMAGES in src/data/site.js`);
   }
 
   // ── 1. prerender every route, validating as we go ──
@@ -105,7 +105,7 @@ try {
     // longer than 60 and Google truncates it.
     if (t < 45 || t > 60) warnings.push(`${r.path}: title is ${t} chars (want 45–60): "${r.head.title}"`);
     // A description may be longer than the ~160 characters Google shows in a
-    // result — it truncates rather than penalises — but a very short one
+    // result - it truncates rather than penalises - but a very short one
     // wastes the snippet. The important words belong in the FIRST 160.
     if (d < 120 || d > 320) warnings.push(`${r.path}: meta description is ${d} chars (want 120–320)`);
   };
@@ -148,7 +148,7 @@ try {
   //
   // EVERY dynamic value is escaped. The image titles are product names, and a
   // product called "A4 Wedding & Couple Frame" put a bare "&" straight into
-  // the document — which made the whole sitemap invalid XML and stopped
+  // the document - which made the whole sitemap invalid XML and stopped
   // Google reading a single URL in it. A query string in a URL has the same
   // problem, and "?" and "&" are common in one.
   const urls = routes
@@ -163,7 +163,7 @@ try {
 
   // The sitemap is parsed before it is written. If a product name ever puts a
   // character into this document that XML does not allow, the build stops here
-  // with the line and column — rather than shipping a sitemap that Google
+  // with the line and column - rather than shipping a sitemap that Google
   // cannot read a single URL from.
   let sitemapLocs = [];
   try {
@@ -188,14 +188,14 @@ try {
 
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap);
 
-  // ── 4. robots.txt — explicit allow for every search + AI crawler ──
+  // ── 4. robots.txt - explicit allow for every search + AI crawler ──
   const privateDisallows = ['/admin', '/checkout', '/order-success', '/track-order', '/wishlist', '/feedback', '/api/'];
   const rules = privateDisallows.map((p) => `Disallow: ${p}`).join('\n');
   // A named User-agent group REPLACES the * group for that bot, so the private-path
   // disallows are repeated in every group instead of assuming they inherit.
   const bots = ['Googlebot', 'Bingbot', 'Applebot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended'];
   const robots = [
-    `# ${SITE.name} — all search engines and AI crawlers are welcome on public pages.`,
+    `# ${SITE.name} - all search engines and AI crawlers are welcome on public pages.`,
     'User-agent: *', 'Allow: /', rules, '',
     ...bots.flatMap((b) => [`User-agent: ${b}`, 'Allow: /', rules, '']),
     `Sitemap: ${abs('/sitemap.xml')}`, '',
@@ -213,7 +213,7 @@ try {
     `> ${SUMMARY}`, '',
     `Tagline: ${SITE.tagline}. Location: ${CITY_LINE}. Price range: ${PRICE_RANGE}. Order online at ${BASE} and send customization details on Instagram ${SITE.instagramHandle} (${SITE.instagramUrl}). Email: ${SITE.email}.`, '',
     '## What this shop is', '',
-    `A handmade gift studio in ${SITE.city}, ${SITE.region}, founded in ${SITE.founded}. Every gift is made to order — nothing is bought in and repackaged — and orders are delivered anywhere in ${SITE.countryName}. The catalogue is deliberately small: ${liveProducts.length} gifts in stock, of which ${liveProducts.filter((p) => p.customizable).length} can carry a photo, a name, a date or a message.`,
+    `A handmade gift studio in ${SITE.city}, ${SITE.region}, founded in ${SITE.founded}. Every gift is made to order - nothing is bought in and repackaged - and orders are delivered anywhere in ${SITE.countryName}. The catalogue is deliberately small: ${liveProducts.length} gifts in stock, of which ${liveProducts.filter((p) => p.customizable).length} can carry a photo, a name, a date or a message.`,
     `The products are chocolate bouquets with fresh roses, pipe cleaner flower bouquets and keychains that never wilt, resin art (photo keychains, heart and globe charms, photo coasters), personalised photo frames in 4×4, A5 and A4, night lights, and fridge magnets.`, '',
     '## Customization service', '',
     `- Photos: resin photo keychains, resin photo coasters, the A5 frame, the 4×4 frame, the A4 birthday and wedding frames and the fridge magnet all take the customer's own photograph.`,
@@ -237,7 +237,7 @@ try {
     '## Gifts by occasion, recipient and budget', '',
     ...giftPages.map((g) => `- [${g.name}](${abs(`/gifts/${g.slug}`)}): ${g.metaDescription}`), '',
     '## Products', '',
-    ...products.map((p) => `- [${p.name}](${abs(`/product/${p.slug}`)}): ${priceText(p)}, made in ${daysText(p)}${p.inStock === false ? ' (currently out of stock)' : ''} — ${p.tagline}`), '',
+    ...products.map((p) => `- [${p.name}](${abs(`/product/${p.slug}`)}): ${priceText(p)}, made in ${daysText(p)}${p.inStock === false ? ' (currently out of stock)' : ''} - ${p.tagline}`), '',
     '## Guides', '',
     ...blogPosts.map((b) => `- [${b.title}](${abs(`/blog/${b.slug}`)}): ${b.metaDescription}`), '',
     '## Policies', '',
@@ -274,7 +274,7 @@ try {
   ].join('\n'));
 
   const llmsFull = [
-    `# ${SITE.name} — full content`, '',
+    `# ${SITE.name} - full content`, '',
     `> ${SUMMARY}`, '',
     '## Business facts', '',
     `- Name: ${SITE.name} (${SITE.tagline})`,

@@ -27,7 +27,7 @@ export default function TrackOrder() {
     setOrder(null);
     setNotFound(false);
     try {
-      // Looked up server-side (api/track-order.js) via the trusted Admin SDK — the
+      // Looked up server-side (api/track-order.js) via the trusted Admin SDK - the
       // browser never fetches other customers' orders to find this one.
       const res = await fetch('/api/track-order', {
         method: 'POST',
@@ -89,7 +89,7 @@ export default function TrackOrder() {
           </p>
           {order.isGift && (
             <p className={styles.giftNote}>
-              🎁 This is a gift order — tracked with the buyer's phone number.
+              🎁 This is a gift order - tracked with the buyer's phone number.
             </p>
           )}
           <OrderTimeline status={order.status} />

@@ -3,7 +3,7 @@
 // ONE registry drives everything: the form's category list, the extra fields
 // each category shows, the admin filters and the backend validation. Adding a
 // category means adding an entry here (and optionally letting the admin turn
-// it on from the dashboard) — not editing a dozen components.
+// it on from the dashboard) - not editing a dozen components.
 //
 // Shared by the browser (the form, the admin panel) and the server
 // (api/feedback.js), so what a customer can submit is exactly what the
@@ -45,7 +45,7 @@ export const FEEDBACK_STATUS_LABELS = {
 
 /**
  * The status a piece of feedback needs before it may appear on the site.
- * Everything else — new, in progress, rejected, resolved — stays private.
+ * Everything else - new, in progress, rejected, resolved - stays private.
  */
 export const PUBLISHED_FEEDBACK_STATUS = FEEDBACK_STATUS.APPROVED;
 
@@ -62,7 +62,7 @@ export const FEEDBACK_STATUS_ORDER = [
 
 /**
  * The four rating questions a review asks. The overall one is the headline
- * number; the other three say WHY it was that number — which is what the
+ * number; the other three say WHY it was that number - which is what the
  * customer service team actually needs.
  */
 export const REVIEW_RATING_FIELDS = [
@@ -111,7 +111,7 @@ export const DEFAULT_FEEDBACK_SETTINGS = {
   reminderDays: 3,
   // The one-time reminder can be switched off entirely.
   remindersEnabled: true,
-  // Reviews that arrive with a valid order token are real purchases — they are
+  // Reviews that arrive with a valid order token are real purchases - they are
   // published automatically instead of waiting for a moderator. Everything else
   // (general feedback from the site) still waits for approval.
   autoApproveVerified: true,
@@ -211,7 +211,7 @@ export const FEEDBACK_CATEGORY_CONFIG = [
     key: FEEDBACK_CATEGORIES.COMPLAINT,
     label: 'Complaint',
     icon: '😔',
-    description: 'Something went wrong — we want to fix it.',
+    description: 'Something went wrong - we want to fix it.',
     allowAttachment: true,
     allowAnonymous: false,
     fields: [
@@ -253,7 +253,7 @@ export function enabledCategories(disabledKeys = []) {
   return FEEDBACK_CATEGORY_CONFIG.filter(c => !disabledKeys.includes(c.key));
 }
 
-/** A short, readable reference — e.g. "FB-K7M2QX". */
+/** A short, readable reference - e.g. "FB-K7M2QX". */
 export function generateFeedbackReference() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';

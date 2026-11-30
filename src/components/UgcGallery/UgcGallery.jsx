@@ -16,7 +16,7 @@ export default function UgcGallery() {
         // The Firestore SDK is fetched here, not up front.
         const { collection, query, where, getDocs } = await loadFirestore();
         const db = await loadDb();
-        // Must filter with where() here, not just client-side — Firestore rejects an
+        // Must filter with where() here, not just client-side - Firestore rejects an
         // unconstrained list query outright (not a per-document filter) unless the query's
         // own shape provably satisfies the rule (firestore.rules: gallery reads require
         // approved == true for non-admins). An anonymous getDocs(collection(db,'gallery'))
@@ -25,7 +25,7 @@ export default function UgcGallery() {
         if (cancelled) return;
         setItems(snap.docs.map(d => d.data()));
       } catch {
-        // No gallery without Firestore — the section simply stays hidden.
+        // No gallery without Firestore - the section simply stays hidden.
       }
     };
     // Two and a half seconds after the page has finished loading: long enough
@@ -58,7 +58,7 @@ export default function UgcGallery() {
             <img src={item.imageUrl} alt={item.caption || 'Customer gift'} style={{ width: '100%', height: 220, objectFit: 'cover' }} />
             <div style={{ padding: '10px 14px' }}>
               {item.caption && <p style={{ fontSize: '0.82rem', margin: 0, color: 'var(--white)' }}>{item.caption}</p>}
-              {item.customerName && <p style={{ fontSize: '0.72rem', margin: '4px 0 0', color: 'var(--gold)' }}>— {item.customerName}</p>}
+              {item.customerName && <p style={{ fontSize: '0.72rem', margin: '4px 0 0', color: 'var(--gold)' }}>- {item.customerName}</p>}
             </div>
           </div>
         ))}

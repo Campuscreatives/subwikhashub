@@ -141,7 +141,7 @@ export default function SpeedCount({ onComplete }) {
             ))}
           </div>
           <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-            Grid disappears in 1.2 seconds — be fast!
+            Grid disappears in 1.2 seconds - be fast!
           </p>
         </>
       ) : (

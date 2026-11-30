@@ -60,7 +60,7 @@ export default function AdminChat() {
         console.error(err);
         if (!cancelled) {
           setLoading(false);
-          toast.error('Could not load the conversations — are the Firestore rules published?');
+          toast.error('Could not load the conversations - are the Firestore rules published?');
         }
       },
     );
@@ -304,7 +304,7 @@ export default function AdminChat() {
                     rows={3}
                     value={reply}
                     onChange={e => setReply(e.target.value)}
-                    placeholder="Reply to the customer — they see it in the chat straight away..."
+                    placeholder="Reply to the customer - they see it in the chat straight away..."
                     aria-label="Your reply"
                   />
                   <button className={styles.primaryBtn} type="submit" disabled={sending || !reply.trim()}>
@@ -330,9 +330,9 @@ function Stat({ label, value, color }) {
 }
 
 function formatDate(ts) {
-  if (!ts) return '—';
+  if (!ts) return '-';
   const d = ts.toDate ? ts.toDate() : new Date(ts);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 

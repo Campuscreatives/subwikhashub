@@ -138,7 +138,7 @@ export default function OrderSuccess() {
               <span>
                 {isSurprise
                   ? (hideIdentity
-                    ? 'Your name is hidden — the recipient will only see the gift and your message.'
+                    ? 'Your name is hidden - the recipient will only see the gift and your message.'
                     : 'Your name will be included with the gift.')
                   : 'Your name will be included with the gift.'}
               </span>
@@ -204,11 +204,11 @@ export default function OrderSuccess() {
             : <>We have your order and will keep you updated on WhatsApp at <strong>{buyer.phone}</strong></>}
         </p>
 
-        {/* The universal feedback form — the order id is attached automatically. */}
+        {/* The universal feedback form - the order id is attached automatically. */}
         <div className={styles.feedbackBlock}>
           <h3 className={styles.feedbackTitle}>How did we do?</h3>
           <p className={styles.feedbackHint}>
-            Your order is in good hands — but we'd love to hear what you think 💌
+            Your order is in good hands - but we'd love to hear what you think 💌
           </p>
           <FeedbackForm
             compact

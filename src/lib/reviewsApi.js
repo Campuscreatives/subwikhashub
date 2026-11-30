@@ -1,7 +1,7 @@
 // The browser's half of the review API.
 //
 // Everything a customer can see about a review comes through here, and the
-// server only ever hands back APPROVED reviews — there is no filter, flag or
+// server only ever hands back APPROVED reviews - there is no filter, flag or
 // query a visitor can use to see something that has not been published.
 //
 // The action is passed as a query parameter rather than a path, so there is
@@ -37,7 +37,7 @@ export async function fetchReviews({
   return res.json();
 }
 
-/** The review behind a token — used to open the right review form. */
+/** The review behind a token - used to open the right review form. */
 export async function verifyFeedbackToken(token) {
   const params = new URLSearchParams({ action: 'verify', token });
   const res = await fetch(`/api/feedback?${params.toString()}`);

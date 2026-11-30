@@ -2,13 +2,13 @@ rules_version = '2';
 
 // Deploy with: firebase deploy --only firestore:rules
 // (requires firebase-tools: npm i -g firebase-tools, then `firebase login` and
-// `firebase use <your-project-id>` once — or paste this file's contents directly into
+// `firebase use <your-project-id>` once - or paste this file's contents directly into
 // Firebase Console → Firestore Database → Rules → Publish.)
 //
 // ── Why these collections are shaped the way they are ──────────────────────────
 // `orders` and `pendingOrders` are written ONLY by api/create-order.js and
 // api/verify-payment.js using the Firebase Admin SDK, which authenticates with a
-// service account and always bypasses these rules entirely — so "deny everything"
+// service account and always bypasses these rules entirely - so "deny everything"
 // below does not break checkout or Track Order (api/track-order.js), it just makes
 // sure NOTHING else (i.e. any random visitor's browser) can read or write them
 // directly. See api/create-order.js for the full explanation of why this replaced
@@ -17,13 +17,13 @@ rules_version = '2';
 // isAdmin() is a single hardcoded account rather than "any authenticated user" because
 // this project has no public sign-up flow in the app UI, but Firebase's public client
 // config would still let anyone call createUserWithEmailAndPassword() from a browser
-// console if we didn't pin this down — see src/pages/Admin/AdminLogin.jsx.
+// console if we didn't pin this down - see src/pages/Admin/AdminLogin.jsx.
 //
 // The account is matched by EITHER its email or its user id (UID). An email can be
 // changed on the account; the UID cannot, so accepting both means a renamed account
 // still gets in and nothing else does. The same two values live in
 // src/lib/adminIdentity.js (the rules cannot import JavaScript, so they are mirrored
-// by hand — change one, change all three).
+// by hand - change one, change all three).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -42,13 +42,13 @@ service cloud.firestore {
       allow create: if false; // Only api/verify-payment.js (Admin SDK, bypasses rules) ever creates an order.
     }
 
-    // Gift recipients — the delivery details (name, phone, address) of the person
+    // Gift recipients - the delivery details (name, phone, address) of the person
     // a gift is being sent to. Kept in their own table so this PII is separable
     // from the order/payment data: it can be listed on its own, and erased on its
     // own once the gift is delivered, without touching the order record.
     //
     // The document id IS the order id, so an order finds its recipient record
-    // with a direct get — never a query.
+    // with a direct get - never a query.
     //
     // Created by api/verify-payment.js (Admin SDK) inside the same transaction
     // as the order; updated by the admin panel (delivered stamp / purge).
@@ -57,7 +57,7 @@ service cloud.firestore {
       allow create: if false; // Only api/verify-payment.js (Admin SDK, bypasses rules) ever creates one.
     }
 
-    // Delivery zones — the pincode → charge configuration the shop manages from
+    // Delivery zones - the pincode → charge configuration the shop manages from
     // /admin/delivery. Publicly readable because the checkout has to look up a
     // zone to show the customer a price; only the admin can change one.
     match /deliveryZones/{zoneId} {
@@ -72,14 +72,14 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Checkout leads — customers who started a checkout but never paid. These
+    // Checkout leads - customers who started a checkout but never paid. These
     // hold real customer PII (name, phone, address), so only the admin can read
     // them. They are created by api/create-order.js (Admin SDK), never by the
     // browser.
     //
     // The admin may ONLY change the follow-up fields. The payment and checkout
     // status, the payment reference and the linked order id are written by the
-    // server only — a lead can never be marked "paid" from the browser, and a
+    // server only - a lead can never be marked "paid" from the browser, and a
     // lead can never be pointed at someone else's order.
     match /checkoutLeads/{leadId} {
       allow read: if isAdmin();
@@ -105,13 +105,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Feedback — customer feedback from the universal feedback form and from
+    // Feedback - customer feedback from the universal feedback form and from
     // the review invitation that follows a delivery.
     //
     // The browser never writes here directly: feedback goes through
     // api/feedback/submit, which validates and sanitises it, applies rate
     // limiting, checks the review token and stamps the trusted fields
-    // (reference, status, timestamps). That is why `create` is denied below —
+    // (reference, status, timestamps). That is why `create` is denied below -
     // a browser write would bypass every one of those checks.
     //
     // Reads are admin-only: feedback can contain a customer's name, phone and
@@ -123,7 +123,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Feedback requests — one document per order, holding the invitation we
+    // Feedback requests - one document per order, holding the invitation we
     // sent the buyer and the SHA-256 HASH of the token that lets them review
     // it. The raw token is never stored, so this collection can be read by
     // nobody but the admin; a leaked copy cannot be turned back into a working
@@ -133,7 +133,7 @@ service cloud.firestore {
       allow create, update, delete: if false; // Only the server (Admin SDK) writes these.
     }
 
-    // Feedback settings — the admin-editable knobs (how many days before the
+    // Feedback settings - the admin-editable knobs (how many days before the
     // one-time nudge, whether verified reviews publish automatically, how
     // long a link stays valid). Admin-only: it is the shop's own
     // configuration, and no secret is ever stored in it.
@@ -141,18 +141,18 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-    // Chat conversations — the customer's chat with the assistant.
+    // Chat conversations - the customer's chat with the assistant.
     //
     // A conversation belongs to one browser, identified by a random session id
     // (32 characters, kept in the browser). The browser can READ its own
-    // conversation and its own messages — that is what makes the live
-    // subscription work — but only by querying on that session id, and the
+    // conversation and its own messages - that is what makes the live
+    // subscription work - but only by querying on that session id, and the
     // rules below only allow a document whose stored session id matches the
     // one being queried. Guessing another customer's session id is the only
     // way in, and it is 32 random characters.
     //
     // Every WRITE goes through api/chat.js (Admin SDK), which bypasses these
-    // rules — that is what stops a browser from putting words in someone
+    // rules - that is what stops a browser from putting words in someone
     // else's mouth or editing a conversation.
     match /chatConversations/{conversationId} {
       allow read: if isAdmin()
@@ -161,7 +161,7 @@ service cloud.firestore {
       allow create, delete: if false; // Only api/chat.js (Admin SDK) writes these.
     }
 
-    // Chat messages — every message from the customer, the AI or an admin.
+    // Chat messages - every message from the customer, the AI or an admin.
     //
     // The same session-id rule applies to the customer's read. The admin may
     // read everything and post replies; the customer may not write at all.
@@ -179,7 +179,7 @@ service cloud.firestore {
       allow write: if false; // Only the server counts these.
     }
 
-    // Email settings — the address notifications go to, the sender details and
+    // Email settings - the address notifications go to, the sender details and
     // which notifications are switched on. Readable by the admin only, because
     // it is the admin's own configuration.
     //
@@ -191,12 +191,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Email delivery log — one document per notification attempt, so a webhook
+    // Email delivery log - one document per notification attempt, so a webhook
     // that fires twice can never send two emails, and a failed one can be
     // re-sent from the admin panel.
     //
     // The document id IS the notification key. The body is written by the
-    // server (Admin SDK) so the browser can never create or alter one — it can
+    // server (Admin SDK) so the browser can never create or alter one - it can
     // only read the log and ask the server to retry.
     match /emailNotifications/{key} {
       allow read, delete: if isAdmin();
@@ -214,7 +214,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Customer-submitted gift reminders (name/email/date) — anyone can create one
+    // Customer-submitted gift reminders (name/email/date) - anyone can create one
     // (that's the point of the feature), nobody can read/list them back except the
     // admin/cron job (which uses the Admin SDK and bypasses this anyway).
     //
@@ -227,7 +227,7 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Referral codes — one per customer, created by the browser after their order
+    // Referral codes - one per customer, created by the browser after their order
     // (src/pages/OrderSuccess/OrderSuccess.jsx) and validated by the server at
     // checkout (api/create-order.js).
     //
@@ -237,7 +237,7 @@ service cloud.firestore {
     // checkout validates the code on the server instead), so the read is now
     // admin-only and the leak is closed.
     //
-    // Creating one is still open — that is the feature — but only with these
+    // Creating one is still open - that is the feature - but only with these
     // fields, and only with a zero use count.
     match /referrals/{referralId} {
       allow read, update, delete: if isAdmin();

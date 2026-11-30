@@ -21,11 +21,11 @@ import styles from './AdminOrderDetail.module.css';
 const WHATSAPP_STATUS_MESSAGE = {
   paid: 'Hi! We\'ve received your order at Subwikha\'s Hub and are getting it ready. Thank you for shopping with us! 💛',
   processing: 'Your order at Subwikha\'s Hub is now being handcrafted! We\'ll let you know as soon as it ships. 🎁',
-  shipped: 'Great news — your order has shipped! It\'s on its way to you now. 🚚',
-  delivered: 'Your order has been delivered! We hope you love it — thank you for shopping with Subwikha\'s Hub. ✨',
+  shipped: 'Great news - your order has shipped! It\'s on its way to you now. 🚚',
+  delivered: 'Your order has been delivered! We hope you love it - thank you for shopping with Subwikha\'s Hub. ✨',
 };
 
-// Status updates go to the BUYER — the person who paid and the person we
+// Status updates go to the BUYER - the person who paid and the person we
 // talk to about the order.
 function sendWhatsAppUpdate(order) {
   const phone = (order.customer?.phone || '').replace(/\D/g, '');
@@ -85,7 +85,7 @@ export default function AdminOrderDetail() {
   };
 
   // The recipient's details live in their own table. The document id is the
-  // order id, so this is a direct read — never a query.
+  // order id, so this is a direct read - never a query.
   useEffect(() => {
     if (!order?.recipientId) { setRecipient(null); setRecipientError(false); return; }
     let cancelled = false;
@@ -93,7 +93,7 @@ export default function AdminOrderDetail() {
       .then(snap => {
         if (cancelled) return;
         setRecipient(snap.exists() ? { firestoreId: snap.id, ...snap.data() } : null);
-        // The order points at a recipient record that isn't there — either the
+        // The order points at a recipient record that isn't there - either the
         // rules haven't been deployed yet, or the record went missing. Say so
         // rather than showing an empty delivery address.
         setRecipientError(!snap.exists());
@@ -108,7 +108,7 @@ export default function AdminOrderDetail() {
   const deleteOrder = async () => {
     if (!window.confirm('Delete this order permanently? This cannot be undone.')) return;
     try {
-      // The gift recipient record goes with the order — no orphaned delivery
+      // The gift recipient record goes with the order - no orphaned delivery
       // details left behind in the table.
       if (order?.recipientId) {
         await deleteDoc(doc(db, GIFT_RECIPIENTS_COLLECTION, order.recipientId)).catch(() => {});
@@ -135,7 +135,7 @@ export default function AdminOrderDetail() {
     }
   };
 
-  // Sends the buyer the review invitation — the customer is asked how the
+  // Sends the buyer the review invitation - the customer is asked how the
   // product, the packaging and the delivery were only once the gift has
   // actually reached them. The link only works for that one order.
   //
@@ -166,7 +166,7 @@ export default function AdminOrderDetail() {
         });
         return true;
       }
-      // Already sent, or switched off — not an error worth shouting about.
+      // Already sent, or switched off - not an error worth shouting about.
       toast(data.reason || data.error || 'The review invitation was not sent');
       return false;
     } catch (err) {
@@ -180,9 +180,9 @@ export default function AdminOrderDetail() {
     if (!feedbackLink) return;
     try {
       await navigator.clipboard.writeText(feedbackLink);
-      toast.success('Link copied — paste it into a WhatsApp or DM');
+      toast.success('Link copied - paste it into a WhatsApp or DM');
     } catch {
-      toast.error('Could not copy it — select the link and copy it by hand');
+      toast.error('Could not copy it - select the link and copy it by hand');
     }
   };
 
@@ -197,7 +197,7 @@ export default function AdminOrderDetail() {
       setOrder(prev => ({ ...prev, status: newStatus }));
       if (newStatus === 'delivered') {
         stampDelivered();
-        // The gift has arrived — now is the moment to ask how it went.
+        // The gift has arrived - now is the moment to ask how it went.
         sendFeedbackForm();
       }
       toast.success(`✓ Status updated to "${STATUS_LABELS[newStatus]}"`, {
@@ -216,7 +216,7 @@ export default function AdminOrderDetail() {
     if (!order?.recipientId) return;
     if (!window.confirm(
       "Permanently erase the recipient's name, phone number and address from the gift recipient record?\n\n" +
-      'The order and the payment are kept — only the delivery details are removed.'
+      'The order and the payment are kept - only the delivery details are removed.'
     )) return;
     setUpdating(true);
     try {
@@ -238,7 +238,7 @@ export default function AdminOrderDetail() {
   };
 
   const formatDate = (ts) => {
-    if (!ts) return '—';
+    if (!ts) return '-';
     const d = ts.toDate ? ts.toDate() : new Date(ts);
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
@@ -275,7 +275,7 @@ export default function AdminOrderDetail() {
         <Link to="/admin/orders" className={styles.backBtn}>← Back to Orders</Link>
         <div className={styles.topCenter}>
           <span className={styles.orderIdLabel}>Order</span>
-          <span className={styles.orderId}>{order.orderId || '—'}</span>
+          <span className={styles.orderId}>{order.orderId || '-'}</span>
         </div>
         <div className={styles.headerBadges}>
           {isGiftOrder(order) && (
@@ -345,7 +345,7 @@ export default function AdminOrderDetail() {
                     <button
                       className={styles.recipientBtn}
                       onClick={() => sendRecipientWhatsApp(order, recipientRecord)}
-                      title="Opens WhatsApp with a neutral delivery message for the recipient — no sender name, price or product details"
+                      title="Opens WhatsApp with a neutral delivery message for the recipient - no sender name, price or product details"
                     >
                       🎀 Notify Recipient
                     </button>
@@ -363,7 +363,7 @@ export default function AdminOrderDetail() {
                   {feedbackLink && (
                     <div className={styles.feedbackLinkBox}>
                       <span className={styles.feedbackLinkLabel}>
-                        The personal review link — it works for this order only:
+                        The personal review link - it works for this order only:
                       </span>
                       <input
                         className={styles.feedbackLinkInput}
@@ -376,7 +376,7 @@ export default function AdminOrderDetail() {
                         <button className={styles.feedbackBtn} onClick={copyFeedbackLink}>📋 Copy link</button>
                         <a
                           className={styles.recipientBtn}
-                          href={`https://wa.me/?text=${encodeURIComponent(`Hi! We would love to hear what you thought of your gift — it takes less than a minute: ${feedbackLink}`)}`}
+                          href={`https://wa.me/?text=${encodeURIComponent(`Hi! We would love to hear what you thought of your gift - it takes less than a minute: ${feedbackLink}`)}`}
                           target="_blank"
                           rel="noreferrer"
                         >
@@ -438,7 +438,7 @@ export default function AdminOrderDetail() {
               <div className={`${styles.card} ${styles.recipientCard}`}>
                 <h3 className={styles.cardTitle}>🎀 Recipient Details</h3>
                 <p className={styles.cardNote}>
-                  Deliver the parcel here. This number is for delivery coordination only — never for sharing order details, price or the sender's identity.
+                  Deliver the parcel here. This number is for delivery coordination only - never for sharing order details, price or the sender's identity.
                   {recipientRecord?.firestoreId && (
                     <> <br />Stored in the <code>giftRecipients</code> table.</>
                   )}
@@ -452,7 +452,7 @@ export default function AdminOrderDetail() {
                   </div>
                 ) : recipientPurged ? (
                   <div className={styles.infoList}>
-                    <InfoRow label="Details" value="Erased after delivery — the gift record itself is kept" />
+                    <InfoRow label="Details" value="Erased after delivery - the gift record itself is kept" />
                     <InfoRow label="Erased On" value={formatDate(recipientRecord?.purgedAt)} />
                   </div>
                 ) : (
@@ -472,7 +472,7 @@ export default function AdminOrderDetail() {
                     className={styles.purgeBtn}
                     onClick={purgeRecipient}
                     disabled={updating}
-                    title="Once the gift is delivered, the recipient's contact details can be erased — the order and payment are kept"
+                    title="Once the gift is delivered, the recipient's contact details can be erased - the order and payment are kept"
                   >
                     🧹 Erase recipient details
                   </button>
@@ -487,19 +487,19 @@ export default function AdminOrderDetail() {
                 <div className={styles.infoList}>
                   <InfoRow
                     label="Surprise Gift"
-                    value={isSurprise ? 'Yes 🎀 — keep it a surprise' : 'No — sender is known to the recipient'}
+                    value={isSurprise ? 'Yes 🎀 - keep it a surprise' : 'No - sender is known to the recipient'}
                   />
                   <InfoRow
                     label="Sender Identity"
                     value={hidesSenderIdentity(order)
-                      ? 'Hidden — do not reveal the buyer'
-                      : 'Visible — the recipient may be told who sent it'}
+                      ? 'Hidden - do not reveal the buyer'
+                      : 'Visible - the recipient may be told who sent it'}
                   />
                   <InfoRow
                     label="Delivery Date"
                     value={order.preferredDeliveryDate
                       ? formatDeliveryDate(order.preferredDeliveryDate)
-                      : 'No preference — deliver as soon as possible'}
+                      : 'No preference - deliver as soon as possible'}
                   />
                 </div>
                 {order.giftMessage && (
@@ -508,7 +508,7 @@ export default function AdminOrderDetail() {
                     <p className={styles.giftNoteText}>{order.giftMessage}</p>
                     {hidesSenderIdentity(order) && (
                       <span className={styles.giftNoteFooter}>
-                        Sender name withheld — print this note without a signature.
+                        Sender name withheld - print this note without a signature.
                       </span>
                     )}
                   </div>
@@ -586,7 +586,7 @@ export default function AdminOrderDetail() {
               </div>
             )}
 
-            {/* Personalization — the design the customer framed themselves */}
+            {/* Personalization - the design the customer framed themselves */}
             {personalizedItems.length > 0 && (
               <div className={styles.card}>
                 <h3 className={styles.cardTitle}>🎨 Personalization</h3>
@@ -639,13 +639,13 @@ function InfoRow({ label, value, mono, bold, gold, highlight }) {
     <div className={`${styles.infoRow} ${highlight ? styles.infoRowHighlight : ''}`}>
       <span className={styles.infoLabel}>{label}</span>
       <span className={`${styles.infoValue} ${mono ? styles.mono : ''} ${bold ? styles.bold : ''} ${gold ? styles.gold : ''}`}>
-        {value || '—'}
+        {value || '-'}
       </span>
     </div>
   );
 }
 
-/** "Local Delivery (PIN 641029)" or "Store Pickup" — how this parcel reaches them. */
+/** "Local Delivery (PIN 641029)" or "Store Pickup" - how this parcel reaches them. */
 function deliverySummary(order) {
   if (!order) return '';
   if (order.deliveryMethod === 'PICKUP') return '🏠 Store Pickup';

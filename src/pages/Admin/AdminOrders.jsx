@@ -18,7 +18,7 @@ export default function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState('');
   const [filter, setFilter] = useState('all');
-  // Order-type filter — kept separate from the status filter so you can look
+  // Order-type filter - kept separate from the status filter so you can look
   // at "all gift orders" regardless of where they are in the pipeline.
   const [typeFilter, setTypeFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -31,7 +31,7 @@ export default function AdminOrders() {
     setLoading(true);
     setFetchError('');
     try {
-      // Simple collection read — no orderBy to avoid index requirement
+      // Simple collection read - no orderBy to avoid index requirement
       const snap = await getDocs(collection(db, 'orders'));
       const data = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
       // Sort by createdAt client-side
@@ -50,7 +50,7 @@ export default function AdminOrders() {
 
     // The gift-recipient table is read separately and defensively: a problem
     // here (e.g. the rules haven't been deployed yet) must never stop the
-    // orders list from working. One query for the whole list — the records are
+    // orders list from working. One query for the whole list - the records are
     // matched up in memory by their document id, which is the order id.
     try {
       const rSnap = await getDocs(collection(db, GIFT_RECIPIENTS_COLLECTION));
@@ -67,7 +67,7 @@ export default function AdminOrders() {
     e.stopPropagation();
     if (!window.confirm('Delete this order permanently? This cannot be undone.')) return;
     try {
-      // The gift recipient record goes with the order — no orphaned delivery
+      // The gift recipient record goes with the order - no orphaned delivery
       // details left behind in the table.
       if (order.recipientId) {
         await deleteDoc(doc(db, GIFT_RECIPIENTS_COLLECTION, order.recipientId)).catch(() => {});
@@ -116,7 +116,7 @@ export default function AdminOrders() {
   };
 
   const formatDate = (ts) => {
-    if (!ts) return '—';
+    if (!ts) return '-';
     const d = ts.toDate ? ts.toDate() : new Date(ts);
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
@@ -283,7 +283,7 @@ export default function AdminOrders() {
                     <tr key={order.firestoreId} className={styles.row}>
                       <td>
                         <span className={styles.orderId}>
-                          {order.orderId ? `…${order.orderId.slice(-10)}` : '—'}
+                          {order.orderId ? `…${order.orderId.slice(-10)}` : '-'}
                         </span>
                         {gift && (
                           <span className={styles.giftBadge}>
@@ -294,7 +294,7 @@ export default function AdminOrders() {
                       </td>
                       <td>
                         <div className={styles.customerCell}>
-                          <span className={styles.customerName}>{order.customer?.name || '—'}</span>
+                          <span className={styles.customerName}>{order.customer?.name || '-'}</span>
                           <span className={styles.customerSub}>{order.customer?.phone || order.customer?.email || ''}</span>
                           {gift && recipient?.name && (
                             <span className={styles.recipientSub}>→ {recipient.name}</span>
@@ -313,7 +313,7 @@ export default function AdminOrders() {
                         {hasPhotos ? (
                           <span className={styles.photoBadge}>📎 Yes</span>
                         ) : (
-                          <span className={styles.noPhoto}>—</span>
+                          <span className={styles.noPhoto}>-</span>
                         )}
                       </td>
                       <td>

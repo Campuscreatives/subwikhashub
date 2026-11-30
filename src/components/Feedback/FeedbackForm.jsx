@@ -15,7 +15,7 @@ const MESSAGE_LIMIT = 1500;
 /**
  * The universal feedback form.
  *
- * ONE component, used everywhere feedback is collected — the footer link, the
+ * ONE component, used everywhere feedback is collected - the footer link, the
  * dedicated /feedback page, the order confirmation, the track-order page and
  * the product page. It takes its shape from props, so no page ever needs its
  * own form:
@@ -28,7 +28,7 @@ const MESSAGE_LIMIT = 1500;
  * three things:
  *   • the customer is asked for the four ratings (overall, product quality,
  *     packaging, delivery) and whether they would recommend us;
- *   • their name and email come from the order — they cannot be edited, and
+ *   • their name and email come from the order - they cannot be edited, and
  *     the server ignores whatever the browser sends anyway;
  *   • the review is attached to the order and counts as a verified purchase.
  */
@@ -59,7 +59,7 @@ export default function FeedbackForm({
     message: '', rating: 0, productQualityRating: 0, packagingRating: 0,
     deliveryRating: 0, recommendation: null, isAnonymous: false,
   });
-  // Pre-filled answers — the link we email after an order already knows which
+  // Pre-filled answers - the link we email after an order already knows which
   // product the feedback is about, so the customer is not asked for it again.
   const [details, setDetails] = useState(initialDetails || {});
   const [attachments, setAttachments] = useState([]);
@@ -167,7 +167,7 @@ export default function FeedbackForm({
         if (data.duplicate) {
           setDone(true);
           setReference(data.reference || '');
-          toast.success('You have already reviewed this order — thank you!');
+          toast.success('You have already reviewed this order - thank you!');
           return;
         }
         toast.error(data.error || 'We could not save your feedback. Please try again.');
@@ -192,7 +192,7 @@ export default function FeedbackForm({
         <h3 className={styles.successTitle}>Thank you for sharing your experience with Subwikha's Hub!</h3>
         <p className={styles.successText}>
           {isReview
-            ? 'Your review is in. Once it is approved it appears on our reviews page — and it genuinely helps other people choose their gift.'
+            ? 'Your review is in. Once it is approved it appears on our reviews page - and it genuinely helps other people choose their gift.'
             : 'Your feedback helps us make every gift more special. 💝'}
         </p>
         {reference && <p className={styles.successRef}>Your reference: {reference}</p>}
@@ -383,7 +383,7 @@ export default function FeedbackForm({
           className={`${styles.textarea} ${errors.message ? styles.inputError : ''}`}
           value={form.message}
           onChange={e => setField('message', e.target.value)}
-          placeholder="Tell us everything — we read every message 💌"
+          placeholder="Tell us everything - we read every message 💌"
         />
         {errors.message && <span className={styles.errorMsg}>{errors.message}</span>}
       </div>
@@ -475,7 +475,7 @@ export function StarRating({ value = 0, onChange, small = false }) {
             type="button"
             role="radio"
             aria-checked={value === n}
-            aria-label={`${n} star${n > 1 ? 's' : ''} — ${RATING_LABELS[n]}`}
+            aria-label={`${n} star${n > 1 ? 's' : ''} - ${RATING_LABELS[n]}`}
             className={`${styles.star} ${n <= shown ? styles.starOn : ''}`}
             onMouseEnter={() => setHover(n)}
             onClick={() => onChange(n === value ? 0 : n)}

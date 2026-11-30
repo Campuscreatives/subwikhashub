@@ -5,7 +5,7 @@ import { scoreToDiscount } from '../Game';
 // difficulty escalates every round (two-digit multiplication and mixed
 // operator-precedence expressions show up fast), and the per-question timer
 // shrinks as rounds go on, so staying accurate under real time pressure is
-// the actual challenge — most players won't cleanly ace this one.
+// the actual challenge - most players won't cleanly ace this one.
 const TOTAL_ROUNDS = 8;
 const START_TIME_MS = 6000;
 const MIN_TIME_MS = 2200;
@@ -32,7 +32,7 @@ function generateProblem(round) {
     const a = randInt(11, 20), b = randInt(2, 9);
     return { text: `${a} × ${b}`, answer: a * b };
   }
-  // Order of operations — the real difficulty spike.
+  // Order of operations - the real difficulty spike.
   const a = randInt(2, 9), b = randInt(2, 9), c = randInt(2, 12);
   return { text: `${a} + ${b} × ${c}`, answer: a + b * c };
 }
@@ -133,7 +133,7 @@ export default function MathRush({ onComplete }) {
       {!started ? (
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '380px', lineHeight: '1.7' }}>
-            Solve the problem before the timer runs out. Problems get harder every round —
+            Solve the problem before the timer runs out. Problems get harder every round -
             and the clock gets shorter. 8 rounds, no mercy.
           </p>
           <button className="btn-gold" onClick={begin}>Start Game</button>

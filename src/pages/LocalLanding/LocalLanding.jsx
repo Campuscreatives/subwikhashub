@@ -9,7 +9,7 @@ import styles from './LocalLanding.module.css';
 const bySlugName = (slug) => products.find((p) => p.slug === slug)?.name || slug;
 
 /**
- * The local landing page — /gift-shops-in-coimbatore
+ * The local landing page - /gift-shops-in-coimbatore
  *
  * The same content as the prerendered page (src/seo/pages.jsx), rendered by
  * React so the route works when a visitor navigates to it from inside the
@@ -125,7 +125,7 @@ export default function LocalLanding() {
       <section className={styles.cta}>
         <h2 className={styles.h2}>Ready to order a handmade gift in {SITE.city}?</h2>
         <p className={styles.para}>
-          Everything is made to order — choose your gift, add your photo or message, and we will
+          Everything is made to order - choose your gift, add your photo or message, and we will
           make it just for them.
         </p>
         <div className={styles.ctaBtns}>

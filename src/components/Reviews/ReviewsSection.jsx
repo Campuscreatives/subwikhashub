@@ -19,13 +19,13 @@ export default function ReviewsSection({
   showDistribution = false,
   heading = 'What Our Customers Say',
   showLink = true,
-  // Reviews the page has already fetched — the product page needs them for
+  // Reviews the page has already fetched - the product page needs them for
   // the Product schema, so it passes them in rather than asking the server
   // for the same thing twice.
   preloaded = null,
 }) {
-  // The key changes whenever the question changes — a different product, or a
-  // different number of reviews — and the previous answer stops being the
+  // The key changes whenever the question changes - a different product, or a
+  // different number of reviews - and the previous answer stops being the
   // answer to the new question.
   const key = `${productId || 'all'}|${limit}`;
   const [result, setResult] = useState({ key, loading: true, failed: false, summary: null, reviews: [] });
@@ -60,19 +60,19 @@ export default function ReviewsSection({
     return () => { cancelled = true; };
   }, [key, productId, limit, preloaded]);
 
-  // While the key has changed, the old answer is stale — show the loader.
+  // While the key has changed, the old answer is stale - show the loader.
   const loading = result.loading || result.key !== key;
   const failed = !loading && result.failed;
   const summary = result.key === key ? result.summary : null;
   const reviews = result.key === key ? result.reviews : [];
 
   if (loading) {
-    // The skeleton deliberately mirrors the loaded section — same heading, same
+    // The skeleton deliberately mirrors the loaded section - same heading, same
     // grid, same number of cards. A small loader that is replaced by a full
     // section pushes everything below it (including the footer) down, and
     // that is a layout shift the visitor can see.
     return (
-      <section className={styles.section} aria-busy="true" aria-label={`${heading} — loading`}>
+      <section className={styles.section} aria-busy="true" aria-label={`${heading} - loading`}>
         <div className={styles.head}>
           <span className="section-label">Customer Reviews</span>
           <h2 className={styles.heading}>{heading} ❤️</h2>
@@ -105,7 +105,7 @@ export default function ReviewsSection({
         {total > 0 && (
           <div className={styles.headMeta}>
             <span className={styles.headScore}>
-              {average ? average.toFixed(1) : '—'}<span className={styles.headStar}>★</span>
+              {average ? average.toFixed(1) : '-'}<span className={styles.headStar}>★</span>
             </span>
             <span className={styles.headCount}>
               {total} review{total === 1 ? '' : 's'}
@@ -127,7 +127,7 @@ export default function ReviewsSection({
         </div>
       ) : (
         <p className={styles.empty}>
-          We have not published any reviews yet — but every order is asked for one, so this will
+          We have not published any reviews yet - but every order is asked for one, so this will
           fill up soon.
         </p>
       )}

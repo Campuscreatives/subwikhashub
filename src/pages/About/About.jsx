@@ -37,12 +37,12 @@ export default function About() {
             <p className={styles.thanks}>{storyThanks}</p>
           </div>
           <div className={styles.storyImg}>
-            {/* A photograph of a gift we actually made — not a stock image. */}
+            {/* A photograph of a gift we actually made - not a stock image. */}
             <img
               src={srcFor('/images/bouquet-1.webp')}
               srcSet={srcsetFor('/images/bouquet-1.webp')}
               sizes="(max-width: 900px) 92vw, 520px"
-              alt="A handmade chocolate bouquet made by Subwikha's Hub in Coimbatore — red roses and white flowers wrapped in black and gold paper"
+              alt="A handmade chocolate bouquet made by Subwikha's Hub in Coimbatore - red roses and white flowers wrapped in black and gold paper"
               width="600"
               height="600"
               loading="lazy"

@@ -12,7 +12,7 @@ import { NOTIFICATION_TYPE } from '../src/lib/emailConfig.js';
  * The admin panel's email actions, in ONE endpoint.
  *
  * Vercel's Hobby plan allows only 12 serverless functions per deployment, and
- * this project was at the edge of that limit — so the two small email
+ * this project was at the edge of that limit - so the two small email
  * endpoints (send a test email / retry a failed one) live here together,
  * picked by an `action` in the body.
  *
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
       if (!settings.adminEmail) {
         res.status(400).json({
           ok: false,
-          error: 'No notification address yet — set one (or the ADMIN_NOTIFICATION_EMAIL environment variable) first.',
+          error: 'No notification address yet - set one (or the ADMIN_NOTIFICATION_EMAIL environment variable) first.',
         });
         return;
       }

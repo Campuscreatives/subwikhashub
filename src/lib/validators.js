@@ -6,7 +6,7 @@ export function isValidPhone(phone) {
   return /^\d{10}$/.test((phone || '').trim());
 }
 
-/** Indian PIN code — exactly six digits. */
+/** Indian PIN code - exactly six digits. */
 export function isValidPincode(pincode) {
   return /^\d{6}$/.test((pincode || '').trim());
 }

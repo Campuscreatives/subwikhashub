@@ -4,8 +4,8 @@
 //
 // It parses the document with the strict parser in scripts/xml.mjs, so a bare
 // "&" in a product name, an unclosed tag or a stray "<" fails here with the
-// line and column — the same way Google Search Console reported it
-// ("xmlParseEntityRef: no name") — instead of silently shipping a file that
+// line and column - the same way Google Search Console reported it
+// ("xmlParseEntityRef: no name") - instead of silently shipping a file that
 // no crawler can read a single URL from.
 //
 // It also checks for duplicate URLs, URLs that are not on the production
@@ -24,7 +24,7 @@ const PROD_HOST = 'https://subwikha.campuscreatives.in';
 const target = process.argv[2] || path.join(dist, 'sitemap.xml');
 
 if (!fs.existsSync(target)) {
-  console.error(`check-sitemap: ${target} not found — run \`npm run build\` first.`);
+  console.error(`check-sitemap: ${target} not found - run \`npm run build\` first.`);
   process.exit(1);
 }
 
@@ -56,10 +56,10 @@ if (parsed) {
   for (const loc of locs) {
     if (seen.has(loc)) duplicates.push(loc);
     seen.add(loc);
-    if (!loc.startsWith(PROD_HOST)) fail(`not the production domain — ${loc}`);
+    if (!loc.startsWith(PROD_HOST)) fail(`not the production domain - ${loc}`);
     const p = loc.replace(PROD_HOST, '') || '/';
     if (!fs.existsSync(path.join(dist, p.replace(/^\//, ''), 'index.html'))) {
-      fail(`lists a page that was not built — ${p}`);
+      fail(`lists a page that was not built - ${p}`);
     }
   }
   if (duplicates.length) fail(`duplicate URL(s): ${[...new Set(duplicates)].join(', ')}`);

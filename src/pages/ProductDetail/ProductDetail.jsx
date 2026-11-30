@@ -20,7 +20,7 @@ import toast from 'react-hot-toast';
 import styles from './ProductDetail.module.css';
 
 // The personalization studio is only needed by someone who actually wants to
-// personalize a gift, so it is loaded on demand — an ordinary product page
+// personalize a gift, so it is loaded on demand - an ordinary product page
 // never pays for it.
 const PersonalizeModal = lazy(() => import('../../components/Personalize/PersonalizeModal'));
 
@@ -42,7 +42,7 @@ export default function ProductDetail() {
   const [activeImg, setActiveImg] = useState(0);
   const [qty, setQty] = useState(1);
   // Defaults to the first price tier so the price shown here always matches the base
-  // `price` a customer just saw on the Shop grid card / ProductCard — previously this
+  // `price` a customer just saw on the Shop grid card / ProductCard - previously this
   // defaulted to index 1 ("Medium", ₹499), so clicking through from a ₹299 card landed
   // on a page already showing ₹499, which read as a bait-and-switch.
   const [selectedVariant, setSelectedVariant] = useState(
@@ -55,7 +55,7 @@ export default function ProductDetail() {
   const salesCount = useProductSalesCount(product?.name);
   const preset = getPersonalizationPreset(product);
 
-  // The product's own published reviews — the same ones the reviews section
+  // The product's own published reviews - the same ones the reviews section
   // below the page shows. They go into the Product schema as the real
   // rating, so the number a search engine sees is the number the customer
   // sees. Nothing is invented: with no published reviews there is no rating.
@@ -83,7 +83,7 @@ export default function ProductDetail() {
         });
       } catch {
         // No reviews, or the review service is down: the product still has a
-        // schema — it simply has no rating in it.
+        // schema - it simply has no rating in it.
       }
     })();
     return () => { cancelled = true; };
@@ -112,7 +112,7 @@ export default function ProductDetail() {
   const discount = product.originalPrice ? Math.round((1 - activePrice / product.originalPrice) * 100) : 0;
 
   // Only tag the cart id with a variant suffix when the selected tier is genuinely
-  // different from the default (first) price tier — otherwise this product's cart
+  // different from the default (first) price tier - otherwise this product's cart
   // identity differs depending on whether it was added from the Shop grid (which
   // always uses the plain product id) or from this page (which defaults selectedVariant
   // to priceVariants[0]), and the two never merge into one line even though the price
@@ -263,7 +263,7 @@ export default function ProductDetail() {
     <div className={`page-container ${styles.detail}`}>
       <Seo head={productHead(product, { outOfStock, rating: reviewData })} />
 
-      {/* Breadcrumb — the same semantic <nav><ol> the crawler-visible HTML
+      {/* Breadcrumb - the same semantic <nav><ol> the crawler-visible HTML
           uses, so the trail a visitor sees and the trail a crawler reads are
           the same trail. */}
       <div className={styles.breadcrumb}>
@@ -284,7 +284,7 @@ export default function ProductDetail() {
         {/* Images */}
         <div className={styles.images}>
           <div className={styles.mainImg}>
-            {/* The main product photo is this page's Largest Contentful Paint — it
+            {/* The main product photo is this page's Largest Contentful Paint - it
                 must load eagerly and be fetched first, or the page looks empty
                 while the browser lazily fetches the one image that matters. */}
             <img
@@ -390,7 +390,7 @@ export default function ProductDetail() {
             </div>
           )}
 
-          {/* The plain text fields are hidden when the studio is available —
+          {/* The plain text fields are hidden when the studio is available -
               the studio collects the same things (names, messages, links) in one
               place, so the customer is never asked for them twice. */}
           {product.customOptions?.length > 0 && !preset && (
@@ -468,7 +468,7 @@ export default function ProductDetail() {
             <span>Estimated delivery: <strong>{product.deliveryDays} business days</strong></span>
           </div>
 
-          {/* Quantity — only show when not yet in cart */}
+          {/* Quantity - only show when not yet in cart */}
           {!inCart && !outOfStock && (
             <div className={styles.qtyRow}>
               <span className={styles.qtyLabel}>Quantity</span>
@@ -541,7 +541,7 @@ export default function ProductDetail() {
           schema (productHead) and the prerendered static page. */}
       <section className="seo-page">
         <div className="seo-frame">
-          <FaqList faqs={buildProductFaqs(product)} heading={`${product.name} — frequently asked questions`} />
+          <FaqList faqs={buildProductFaqs(product)} heading={`${product.name} - frequently asked questions`} />
         </div>
       </section>
 
@@ -551,7 +551,7 @@ export default function ProductDetail() {
         <ReviewsSection productId={product.slug} limit={6} showLink={false} heading={`Reviews of the ${product.name}`} preloaded={reviewData} />
       </Suspense>
 
-      {/* Feedback about THIS product — the same universal form, pre-set to the
+      {/* Feedback about THIS product - the same universal form, pre-set to the
           product category and carrying the product id with it. */}
       <section className={styles.feedback}>
         <div className={styles.feedbackInner}>
@@ -570,7 +570,7 @@ export default function ProductDetail() {
         </div>
       </section>
 
-      {/* The personalization studio — mounted only while it is open, so the
+      {/* The personalization studio - mounted only while it is open, so the
           ordinary product page never downloads it. */}
       {studioOpen && preset && (
         <Suspense fallback={null}>

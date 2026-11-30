@@ -4,10 +4,10 @@
 // Why: the site loaded its fonts from fonts.googleapis.com with a
 // non-blocking stylesheet, so the text was painted in the fallback face and
 // then swapped when the webfont arrived. On the homepage that swap moved the
-// hero — the single biggest layout shift on the site (0.088 of a 0.102 total
+// hero - the single biggest layout shift on the site (0.088 of a 0.102 total
 // CLS). Hosting the fonts ourselves, referenced from the render-blocking
 // stylesheet, means they are usually there before the first paint, so there is
-// no swap to shift anything — and it saves a third-party connection.
+// no swap to shift anything - and it saves a third-party connection.
 import fs from 'node:fs';
 import path from 'node:path';
 

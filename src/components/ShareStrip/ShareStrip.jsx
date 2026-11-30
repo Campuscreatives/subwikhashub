@@ -6,7 +6,7 @@ export default function ShareStrip({ product }) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
   const url = `${window.location.origin}/product/${product.slug}`;
-  const text = `🎁 Check out this gift from Subwikha's Hub!\n\n${product.name} — ₹${product.price}\n`;
+  const text = `🎁 Check out this gift from Subwikha's Hub!\n\n${product.name} - ₹${product.price}\n`;
 
   const copyLink = async () => {
     try {
@@ -25,7 +25,7 @@ export default function ShareStrip({ product }) {
 
   const shareNative = () => {
     if (navigator.share) {
-      navigator.share({ title: `${product.name} — Subwikha's Hub`, text: product.tagline, url });
+      navigator.share({ title: `${product.name} - Subwikha's Hub`, text: product.tagline, url });
     } else {
       copyLink();
     }

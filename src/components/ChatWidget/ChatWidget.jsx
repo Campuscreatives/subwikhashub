@@ -8,7 +8,7 @@ import styles from './ChatWidget.module.css';
 const FOCUSABLE_SELECTOR = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 const WELCOME_MESSAGE =
-  "Hi! Welcome to Subwikha's Hub! 💗\n\nLooking for a gift? I can tell you what is in stock, what it costs and how long it takes to make — and what you can personalize.";
+  "Hi! Welcome to Subwikha's Hub! 💗\n\nLooking for a gift? I can tell you what is in stock, what it costs and how long it takes to make - and what you can personalize.";
 
 const SUGGESTIONS = [
   'Show me birthday gifts.',
@@ -29,7 +29,7 @@ const REQUEST_TIMEOUT_MS = 25000;
  * A random, private id for this browser's conversation.
  *
  * It is the only thing that links a browser to its own chat. It is never sent
- * to another customer and grants nothing on its own — the server and the
+ * to another customer and grants nothing on its own - the server and the
  * Firestore rules both check it before returning anything.
  */
 function getSessionId() {
@@ -43,7 +43,7 @@ function getSessionId() {
     }
     return id;
   } catch {
-    // Private browsing with storage blocked — the chat still works, it just
+    // Private browsing with storage blocked - the chat still works, it just
     // will not remember the conversation.
     return `sess_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
   }
@@ -59,7 +59,7 @@ export default function ChatWidget() {
   const [showSuggestions, setShowSuggestions] = useState(true);
   // True when the conversation is scrolled to the bottom. When it is false the
   // reader has deliberately scrolled up to read an older message, and the
-  // widget must NOT yank them back down — a scroll-to-bottom button appears
+  // widget must NOT yank them back down - a scroll-to-bottom button appears
   // instead.
   const [atBottom, setAtBottom] = useState(true);
   const panelRef = useRef(null);
@@ -79,7 +79,7 @@ export default function ChatWidget() {
     el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
   }, []);
 
-  // Keep the newest message in view — unless the reader has scrolled up.
+  // Keep the newest message in view - unless the reader has scrolled up.
   useEffect(() => {
     if (!pinnedRef.current) return;
     const el = messagesRef.current;
@@ -107,7 +107,7 @@ export default function ChatWidget() {
   }, []);
 
   // Same focus-trap / Escape-to-close pattern already used for the cart drawer
-  // (src/components/Cart/Cart.jsx) — kept consistent rather than reinvented here.
+  // (src/components/Cart/Cart.jsx) - kept consistent rather than reinvented here.
   useEffect(() => {
     if (!open) return;
     lastFocusedRef.current = document.activeElement;
@@ -172,7 +172,7 @@ export default function ChatWidget() {
 
     (async () => {
       try {
-        // The Firestore SDK is fetched here — the chat button is on every page,
+        // The Firestore SDK is fetched here - the chat button is on every page,
         // and the SDK must not sit in the initial bundle.
         const { collection, query, where, onSnapshot } = await loadFirestore();
         const db = await loadDb();
@@ -210,12 +210,12 @@ export default function ChatWidget() {
             setShowSuggestions(false);
           },
           () => {
-            // The rules may not be published yet — the chat still works, it just
+            // The rules may not be published yet - the chat still works, it just
             // will not deliver an admin's reply live until they are.
           },
         );
       } catch {
-        // Firestore unavailable — the chat still answers over the API.
+        // Firestore unavailable - the chat still answers over the API.
       }
     })();
 
@@ -320,7 +320,7 @@ export default function ChatWidget() {
     setStatus('human');
     setMessages(m => [...m, {
       role: 'ai',
-      text: `Of course — here is how to reach the team:\n\n`
+      text: `Of course - here is how to reach the team:\n\n`
         + `• WhatsApp: ${SITE.whatsapp ? (SITE.phoneDisplay || `+${SITE.whatsapp}`) : 'use the WhatsApp button on this page'}\n`
         + `• Instagram: ${SITE.instagramHandle}\n`
         + `• Email: ${SITE.email}\n\n`
@@ -388,7 +388,7 @@ export default function ChatWidget() {
                 aria-label={minimised ? 'Expand the chat' : 'Minimise the chat'}
                 title={minimised ? 'Expand' : 'Minimise'}
               >
-                {minimised ? '▢' : '—'}
+                {minimised ? '▢' : '-'}
               </button>
               <button className={styles.closeBtn} onClick={() => setOpen(false)} aria-label="Close chat">
                 <CloseIcon small />
@@ -433,7 +433,7 @@ export default function ChatWidget() {
               </div>
 
               {/* Shown when the reader has scrolled up to read an older
-                  message — a new answer must not drag them away from it. */}
+                  message - a new answer must not drag them away from it. */}
               {!atBottom && (
                 <button
                   type="button"
@@ -455,7 +455,7 @@ export default function ChatWidget() {
 
               {status === 'unavailable' && (
                 <p className={styles.statusNote}>
-                  The assistant is busy right now — it may be on a short break, or it may
+                  The assistant is busy right now - it may be on a short break, or it may
                   have had a limit on how many messages it can answer at once. Please try
                   again in a moment, or reach us on{' '}
                   {SITE.whatsapp ? (
@@ -471,7 +471,7 @@ export default function ChatWidget() {
                   )}
                   {' '}or on{' '}
                   <a href={SITE.instagramUrl} target="_blank" rel="noreferrer">Instagram {SITE.instagramHandle}</a>{' '}
-                  — a human will always help.
+                  - a human will always help.
                 </p>
               )}
               {status === 'human' && (

@@ -33,7 +33,7 @@
 .seo-page a { color: var(--gold); }
 .seo-page a:hover { color: var(--gold-light); }
 
-/* The 40–60 word direct answer at the top of a page — the passage answer engines quote. */
+/* The 40–60 word direct answer at the top of a page - the passage answer engines quote. */
 .seo-answer {
   border-left: 3px solid var(--gold);
   background: var(--gold-muted);

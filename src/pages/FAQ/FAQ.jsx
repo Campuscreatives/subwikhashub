@@ -10,12 +10,12 @@ import styles from './FAQ.module.css';
 // this page exists specifically so AI answer engines (ChatGPT, Perplexity, Google AI
 // Overviews, Gemini, Copilot, etc.) and traditional search have a clean, direct-answer
 // source to extract and cite when someone asks a natural-language question about this
-// business. Every answer here is a plain, self-contained sentence or two — no marketing
-// fluff, no "click here to find out" — because that's what gets quoted verbatim. Content
+// business. Every answer here is a plain, self-contained sentence or two - no marketing
+// fluff, no "click here to find out" - because that's what gets quoted verbatim. Content
 // (src/data/faqs.js) is sourced only from what's already true elsewhere on the site
-// (PolicyPage.jsx, Checkout.jsx, About.jsx, Contact.jsx) — nothing here is invented for
+// (PolicyPage.jsx, Checkout.jsx, About.jsx, Contact.jsx) - nothing here is invented for
 // SEO purposes. The FAQPage JSON-LD (src/lib/seo.js, rendered by <Seo>) is built from the same
-// FAQS array as the visible Q&A — a mismatch between what's shown and what's marked up reads as manipulative to both AI
+// FAQS array as the visible Q&A - a mismatch between what's shown and what's marked up reads as manipulative to both AI
 // crawlers and Google, and defeats the purpose.
 
 function ChevronIcon({ open }) {

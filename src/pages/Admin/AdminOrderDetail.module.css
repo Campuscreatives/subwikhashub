@@ -596,7 +596,7 @@
 
 .recipientBtn:hover { background: rgba(232, 121, 249, 0.2); }
 
-/* The feedback form — sent to the buyer once the gift has been delivered. */
+/* The feedback form - sent to the buyer once the gift has been delivered. */
 .feedbackBtn {
   padding: 8px 18px;
   background: rgba(201, 168, 76, 0.12);
@@ -613,7 +613,7 @@
 .feedbackBtn:hover:not(:disabled) { background: rgba(201, 168, 76, 0.22); }
 .feedbackBtn:disabled { opacity: 0.5; cursor: default; }
 
-/* The personal review link — shown after an invitation is created so it can
+/* The personal review link - shown after an invitation is created so it can
    be copied and sent by hand. */
 .feedbackLinkBox {
   display: flex;

@@ -1,8 +1,8 @@
 import { Helmet } from 'react-helmet-async';
 import { SITE } from '../../data/site.js';
 
-// Renders a head object from src/lib/seo.js — the exact same object scripts/prerender.mjs
-// writes into the static HTML — so the tags Google sees before and after JavaScript runs
+// Renders a head object from src/lib/seo.js - the exact same object scripts/prerender.mjs
+// writes into the static HTML - so the tags Google sees before and after JavaScript runs
 // are identical (the prerendered tags carry data-rh="true", which is how Helmet knows to
 // replace rather than duplicate them).
 export default function Seo({ head }) {

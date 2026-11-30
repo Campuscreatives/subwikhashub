@@ -89,7 +89,7 @@
   border-radius: 4px;
 }
 
-/* Icon buttons (wishlist + share) — these sit on the photograph, so they
+/* Icon buttons (wishlist + share) - these sit on the photograph, so they
    keep a dark tint whatever the page behind them is doing. */
 .topRight {
   position: absolute;
@@ -382,7 +382,7 @@
   color: #991b1b;
 }
 
-/* Toast — it floats over everything, so it keeps the dark treatment. */
+/* Toast - it floats over everything, so it keeps the dark treatment. */
 .toast {
   background: #0b0b0b;
   border: 1px solid rgba(212, 175, 55, 0.35);

@@ -99,7 +99,7 @@ export default function TapRush({ onComplete }) {
     return (
       <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
         <p style={{ color: 'var(--text-secondary)', maxWidth: '360px', lineHeight: '1.7' }}>
-          Gift emojis appear on screen — tap them before they vanish! Miss 3 and it's game over.
+          Gift emojis appear on screen - tap them before they vanish! Miss 3 and it's game over.
           30 seconds. Tap as many as you can!
         </p>
         <button className="btn-gold" onClick={startGame}>Start Game</button>

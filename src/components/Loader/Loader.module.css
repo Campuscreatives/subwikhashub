@@ -21,7 +21,7 @@
   /* The splash carries the shop's signature photograph. It is the first thing
      in the document that is preloaded (see the <link rel=preload> in
      index.html), so the page has a real Largest Contentful Paint within a
-     second or two — long before React has finished booting — and the hero
+     second or two - long before React has finished booting - and the hero
      that follows is the same picture, so nothing shifts. */
   background-image: url('/images/bouquet-1.webp');
   background-size: cover;
@@ -59,7 +59,7 @@
   overflow: hidden;
 }
 
-/* The brand identity in the splash. Only the glow belongs here — the lockup
+/* The brand identity in the splash. Only the glow belongs here - the lockup
    lays itself out, and overriding `display` would collapse it. */
 .logo {
   filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.28));

@@ -211,7 +211,7 @@ function ProductDrawer({ product, onClose, onSaved }) {
         toast.success('Product updated!');
       } else {
         // No firestoreId means this is either a brand-new product, or a built-in
-        // product (from src/data/products.js) being edited for the first time — in
+        // product (from src/data/products.js) being edited for the first time - in
         // both cases we create a new Firestore doc. For a built-in product, giving
         // this doc the SAME slug makes it override the static one everywhere
         // (useAllProducts.js gives Firestore products priority by slug), which is
@@ -242,7 +242,7 @@ function ProductDrawer({ product, onClose, onSaved }) {
           {/* data-lenis-prevent: the site-wide Lenis smooth-scroll (initialized once
               in App.jsx, active on every route including /admin) hijacks mouse-wheel
               scrolling for the whole page and has no concept of nested scrollable
-              elements — without this, wheel input here scrolls the page behind the
+              elements - without this, wheel input here scrolls the page behind the
               drawer instead of the drawer itself (keyboard arrow-key scroll was
               already fine, since that's native browser focus-scroll, not wheel-driven). */}
           <div className={styles.drawerBody} data-lenis-prevent>
@@ -459,13 +459,13 @@ export default function AdminProducts() {
     try {
       const isStaticBacked = staticProducts.some(sp => sp.slug === deleteTarget.slug);
       if (deleteTarget._type === 'static') {
-        // Built-in products live in src/data/products.js — there's no doc to delete.
+        // Built-in products live in src/data/products.js - there's no doc to delete.
         // A minimal `{ slug, hidden: true }` doc is enough to make useAllProducts.js
         // stop showing it anywhere, without touching source code.
         await addDoc(collection(db, 'products'), { slug: deleteTarget.slug, hidden: true, minimal: true, createdAt: serverTimestamp() });
         toast.success('Product hidden from the store');
       } else if (isStaticBacked) {
-        // This admin doc overrides a built-in product's slug — hide it rather than
+        // This admin doc overrides a built-in product's slug - hide it rather than
         // hard-deleting, otherwise the stale built-in version would reappear the
         // moment this doc is gone.
         await updateDoc(doc(db, 'products', deleteTarget.firestoreId), { hidden: true, updatedAt: serverTimestamp() });
@@ -485,11 +485,11 @@ export default function AdminProducts() {
   const restoreProduct = async (p) => {
     try {
       if (p.minimal) {
-        // Was only ever a hide-marker for a built-in product — removing it lets the
+        // Was only ever a hide-marker for a built-in product - removing it lets the
         // original static definition show through again.
         await deleteDoc(doc(db, 'products', p.firestoreId));
       } else {
-        // Had real overridden data before being hidden — keep it, just un-hide.
+        // Had real overridden data before being hidden - keep it, just un-hide.
         await updateDoc(doc(db, 'products', p.firestoreId), { hidden: false, updatedAt: serverTimestamp() });
       }
       toast.success('Product restored');

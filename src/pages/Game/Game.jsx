@@ -20,7 +20,7 @@ const GAMES = [
   lazy(() => import("./games/SpeedCount")),
   lazy(() => import("./games/LuckyWheel")),
   lazy(() => import("./games/TapRush")),
-  // Three genuinely harder additions — each tests a distinct cognitive skill the
+  // Three genuinely harder additions - each tests a distinct cognitive skill the
   // existing nine don't cover: rapid arithmetic under real time pressure, a true
   // digit-span working-memory test, and Stroop-effect color/word interference.
   lazy(() => import("./games/MathRush")),
@@ -205,7 +205,7 @@ export default function Game() {
           <p
             style={{ color: "var(--gold)", fontSize: "0.85rem", marginTop: 4 }}
           >
-            🔥 {streak.count}-day streak — playing today keeps your bonus
+            🔥 {streak.count}-day streak - playing today keeps your bonus
             growing (best: {streak.bestStreak})
           </p>
         )}
@@ -239,7 +239,7 @@ export default function Game() {
           </h2>
           <p className={styles.resultNote}>
             {result.restored
-              ? `Your discount is already active — valid for another ${formatTimeLeft(result.expires - Date.now())}. Auto-applied at checkout.`
+              ? `Your discount is already active - valid for another ${formatTimeLeft(result.expires - Date.now())}. Auto-applied at checkout.`
               : result.bonus > 0
                 ? `Includes a +${result.bonus}% streak bonus (day ${result.streakCount}). Auto-applied at checkout. Valid for 24 hours.`
                 : "Discount auto-applied at checkout. Valid for 24 hours."}

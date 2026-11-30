@@ -34,7 +34,7 @@ export default function PlayNudge() {
       }}
     >
       <span>🎮</span>
-      <span>You haven't played today — win up to <strong style={{ color: 'var(--gold)' }}>10% off</strong> in 30 seconds</span>
+      <span>You haven't played today - win up to <strong style={{ color: 'var(--gold)' }}>10% off</strong> in 30 seconds</span>
       <span style={{ color: 'var(--gold)' }}>Play Now →</span>
     </Link>
   );

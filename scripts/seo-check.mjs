@@ -1,4 +1,4 @@
-// Post-build SEO validation — runs against the BUILT output in dist/.
+// Post-build SEO validation - runs against the BUILT output in dist/.
 //
 // The prerender (scripts/prerender.mjs) validates each page as it writes it.
 // This script validates the result of the build as a whole, which catches a
@@ -27,7 +27,7 @@ const liveArg = process.argv.indexOf('--live');
 const LIVE = liveArg > -1 ? process.argv[liveArg + 1] : null;
 
 if (!fs.existsSync(dist)) {
-  console.error('seo-check: dist/ not found — run `npm run build` first.');
+  console.error('seo-check: dist/ not found - run `npm run build` first.');
   process.exit(1);
 }
 
@@ -53,7 +53,7 @@ const PROD_HOST = 'https://subwikha.campuscreatives.in';
 
 /**
  * The domains the site has moved away from. Nothing in the built output may
- * point at one of them — a single leftover canonical or sitemap entry is
+ * point at one of them - a single leftover canonical or sitemap entry is
  * enough to send Google back to the old address.
  */
 const OLD_HOSTS = [
@@ -95,7 +95,7 @@ for (const file of htmlFiles) {
   const isErrorPage = route === '/404';
   if (!isPrivate && !isErrorPage) publicPages.push({ file, route, src });
 
-  // The SPA shell is not a page — it is the empty container the client-only
+  // The SPA shell is not a page - it is the empty container the client-only
   // routes (checkout, admin, track-order) boot into. It deliberately has no
   // description or canonical, so the page checks do not apply to it.
   const isShell = route === '/app-shell';
@@ -107,7 +107,7 @@ for (const file of htmlFiles) {
     fail(`${route}: no <title>`);
   } else {
     if (title.length < 25 || title.length > 95) warn(`${route}: title is ${title.length} chars ("${title.slice(0, 60)}…")`);
-    if (seenTitles.has(title)) fail(`${route}: duplicate <title> — also on ${seenTitles.get(title)}`);
+    if (seenTitles.has(title)) fail(`${route}: duplicate <title> - also on ${seenTitles.get(title)}`);
     else seenTitles.set(title, route);
   }
 
@@ -117,7 +117,7 @@ for (const file of htmlFiles) {
     fail(`${route}: no meta description`);
   } else {
     if (desc.length < 70 || desc.length > 320) warn(`${route}: description is ${desc.length} chars`);
-    if (seenDescriptions.has(desc)) fail(`${route}: duplicate meta description — also on ${seenDescriptions.get(desc)}`);
+    if (seenDescriptions.has(desc)) fail(`${route}: duplicate meta description - also on ${seenDescriptions.get(desc)}`);
     else seenDescriptions.set(desc, route);
   }
 
@@ -126,11 +126,11 @@ for (const file of htmlFiles) {
   if (!canonical) {
     fail(`${route}: no canonical link`);
   } else {
-    if (!canonical.startsWith(PROD_HOST)) fail(`${route}: canonical points at another host — ${canonical}`);
-    if (seenCanonicals.has(canonical)) fail(`${route}: duplicate canonical — also on ${seenCanonicals.get(canonical)}`);
+    if (!canonical.startsWith(PROD_HOST)) fail(`${route}: canonical points at another host - ${canonical}`);
+    if (seenCanonicals.has(canonical)) fail(`${route}: duplicate canonical - also on ${seenCanonicals.get(canonical)}`);
     else seenCanonicals.set(canonical, route);
     if (canonical.replace(/\/$/, '') !== PROD_HOST.replace(/\/$/, '') && !canonical.startsWith(PROD_HOST)) {
-      fail(`${route}: canonical is outside the production domain — ${canonical}`);
+      fail(`${route}: canonical is outside the production domain - ${canonical}`);
     }
   }
 
@@ -161,11 +161,11 @@ for (const file of htmlFiles) {
     try {
       parsed = JSON.parse(m[1].replace(/\\u003c/g, '<'));
     } catch (err) {
-      fail(`${route}: JSON-LD block #${i} is not valid JSON — ${err.message}`);
+      fail(`${route}: JSON-LD block #${i} is not valid JSON - ${err.message}`);
       return;
     }
     const types = (parsed['@graph'] || [parsed]).map((o) => o['@type']).join(',');
-    // The whole object, not a prefix — two pages legitimately share a schema
+    // The whole object, not a prefix - two pages legitimately share a schema
     // TYPE, and only an identical object is a duplicate.
     const fp = JSON.stringify(parsed);
     if (fingerprints.has(fp)) fail(`${route}: duplicate JSON-LD object (${types})`);
@@ -178,7 +178,7 @@ for (const file of htmlFiles) {
   // ── images need alt text ──
   for (const m of src.matchAll(/<img\b[^>]*>/g)) {
     const alt = /alt="([^"]*)"/.exec(m[0]);
-    if (!alt) fail(`${route}: <img> without an alt attribute — ${m[0].slice(0, 80)}`);
+    if (!alt) fail(`${route}: <img> without an alt attribute - ${m[0].slice(0, 80)}`);
   }
 
   // ── internal links must resolve to something real ──
@@ -186,7 +186,7 @@ for (const file of htmlFiles) {
     const href = m[1];
     if (href === '/' || href.startsWith('/assets/') || href.startsWith('/images/') || href.startsWith('/fonts/')) {
       if (href !== '/' && !fs.existsSync(path.join(dist, href.replace(/^\//, '')))) {
-        fail(`${route}: link to a missing file — ${href}`);
+        fail(`${route}: link to a missing file - ${href}`);
       }
       continue;
     }
@@ -201,7 +201,7 @@ for (const href of builtRoutes) {
   const asFile = path.join(dist, href.replace(/^\//, ''), 'index.html');
   const asRoot = path.join(dist, href.replace(/^\//, ''));
   if (!fs.existsSync(asFile) && !fs.existsSync(asRoot) && !KNOWN_ROUTES.has(href)) {
-    fail(`internal link points at a page that was never built — ${href}`);
+    fail(`internal link points at a page that was never built - ${href}`);
   }
 }
 
@@ -210,7 +210,7 @@ const sitemapPath = path.join(dist, 'sitemap.xml');
 if (fs.existsSync(sitemapPath)) {
   const xml = fs.readFileSync(sitemapPath, 'utf8');
 
-  // Parse it. A sitemap that is not well-formed XML is worth nothing — a
+  // Parse it. A sitemap that is not well-formed XML is worth nothing - a
   // single unescaped "&" in a product name once made Google reject the whole
   // file with "xmlParseEntityRef: no name", and every URL in it went
   // unread. The build now stops before this point, but the built file is
@@ -226,20 +226,20 @@ if (fs.existsSync(sitemapPath)) {
   if (!locs.length) fail('sitemap.xml has no <loc> entries');
   const seenLocs = new Set();
   for (const loc of locs) {
-    if (!loc.startsWith(PROD_HOST)) fail(`sitemap.xml has a non-production URL — ${loc}`);
-    if (seenLocs.has(loc)) fail(`sitemap.xml has a duplicate URL — ${loc}`);
+    if (!loc.startsWith(PROD_HOST)) fail(`sitemap.xml has a non-production URL - ${loc}`);
+    if (seenLocs.has(loc)) fail(`sitemap.xml has a duplicate URL - ${loc}`);
     seenLocs.add(loc);
     const p = loc.replace(PROD_HOST, '') || '/';
-    if (PRIVATE_PREFIXES.some((x) => p.startsWith(x))) fail(`sitemap.xml exposes a private route — ${p}`);
+    if (PRIVATE_PREFIXES.some((x) => p.startsWith(x))) fail(`sitemap.xml exposes a private route - ${p}`);
     const built = fs.existsSync(path.join(dist, p.replace(/^\//, ''), 'index.html'));
-    if (!built) fail(`sitemap.xml lists a page that was not built — ${p}`);
+    if (!built) fail(`sitemap.xml lists a page that was not built - ${p}`);
   }
   // Every public page should be listed.
   for (const { route } of publicPages) {
     if (route === '/404' || route === '/app-shell') continue;
     const loc = `${PROD_HOST}${route === '/' ? '/' : route.replace(/\/$/, '')}`;
     if (!seenLocs.has(loc) && !seenLocs.has(loc + '/')) {
-      warn(`sitemap.xml is missing a public page — ${route}`);
+      warn(`sitemap.xml is missing a public page - ${route}`);
     }
   }
 }
@@ -270,7 +270,7 @@ if (fs.existsSync(llmsPath)) {
     if (!url.startsWith(PROD_HOST)) continue;
     const p = url.replace(PROD_HOST, '') || '/';
     if (!fs.existsSync(path.join(dist, p.replace(/^\//, ''), 'index.html')) && !KNOWN_ROUTES.has(p)) {
-      fail(`llms.txt links to a page that was not built — ${p}`);
+      fail(`llms.txt links to a page that was not built - ${p}`);
     }
   }
 }
@@ -297,7 +297,7 @@ if (LIVE) {
       if (!res.ok) fail(`live ${f} returned ${res.status}`);
       else notes.push(`live ${f}: ${res.status}`);
     } catch (err) {
-      fail(`live ${f} could not be fetched — ${err.message}`);
+      fail(`live ${f} could not be fetched - ${err.message}`);
     }
   }
   try {
@@ -305,10 +305,10 @@ if (LIVE) {
     if (res.status === 200) fail('a nonsense URL returned 200 instead of 404');
     else notes.push(`live 404 behaviour: ${res.status}`);
   } catch (err) {
-    warn(`could not test the live 404 behaviour — ${err.message}`);
+    warn(`could not test the live 404 behaviour - ${err.message}`);
   }
 
-  // The canonical on the LIVE page must already be the official domain —
+  // The canonical on the LIVE page must already be the official domain -
   // otherwise Google is still being told the old address is the real one.
   for (const p of ['/', '/shop']) {
     try {
@@ -319,7 +319,7 @@ if (LIVE) {
       else if (!canonical.startsWith(PROD_HOST)) fail(`live ${p} canonical is ${canonical}, not ${PROD_HOST}`);
       else notes.push(`live ${p} canonical: ${canonical}`);
     } catch (err) {
-      fail(`live ${p} could not be fetched — ${err.message}`);
+      fail(`live ${p} could not be fetched - ${err.message}`);
     }
   }
 }
@@ -339,10 +339,10 @@ if (OLD_HOSTS.length && process.argv.includes('--check-redirect')) {
           notes.push(`${old} → ${res.status} ${location}`);
         }
       } else {
-        fail(`${old} did not redirect — it returned ${res.status}`);
+        fail(`${old} did not redirect - it returned ${res.status}`);
       }
     } catch (err) {
-      fail(`could not check the redirect for ${old} — ${err.message}`);
+      fail(`could not check the redirect for ${old} - ${err.message}`);
     }
   }
 }
@@ -357,7 +357,7 @@ if (warnings.length) {
 if (errors.length) {
   console.log(`\nERRORS (${errors.length}):`);
   errors.forEach((e) => console.log(`  ✖ ${e}`));
-  console.log('\nseo-check: FAILED — fix these before publishing.\n');
+  console.log('\nseo-check: FAILED - fix these before publishing.\n');
   process.exit(1);
 }
 console.log('\nseo-check: all checks passed.\n');

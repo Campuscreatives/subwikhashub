@@ -176,7 +176,7 @@
 .slotFilled { border-style: solid; border-color: rgba(43, 38, 32, 0.08); }
 .slotFilled img { display: block; }
 
-/* A slot that holds several photos — a collage. */
+/* A slot that holds several photos - a collage. */
 .slotCollage {
   position: relative;
   overflow: hidden;

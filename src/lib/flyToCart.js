@@ -1,6 +1,6 @@
 // "Fly to cart": clones the product image, flies it from wherever Add-to-Cart
 // was clicked to the navbar cart icon, then bumps the icon on arrival. Purely a
-// visual flourish — the actual cart dispatch happens independently of this, so
+// visual flourish - the actual cart dispatch happens independently of this, so
 // if anything here fails/no-ops the add-to-cart action itself is unaffected.
 
 const prefersReducedMotion = () =>

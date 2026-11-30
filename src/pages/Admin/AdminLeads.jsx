@@ -417,10 +417,10 @@ export default function AdminLeads() {
                   const status = effectiveCheckoutStatus(lead, settings);
                   return (
                     <tr key={lead.firestoreId} className={styles.row}>
-                      <td><span className={styles.leadId}>{lead.leadId || '—'}</span></td>
+                      <td><span className={styles.leadId}>{lead.leadId || '-'}</span></td>
                       <td>
                         <div className={styles.customerCell}>
-                          <span className={styles.customerName}>{lead.customer?.name || '—'}</span>
+                          <span className={styles.customerName}>{lead.customer?.name || '-'}</span>
                           <span className={styles.customerSub}>{lead.customer?.phone || ''}</span>
                         </div>
                       </td>
@@ -433,7 +433,7 @@ export default function AdminLeads() {
                       <td><span className={styles.amount}>₹{(lead.grandTotal || 0).toLocaleString('en-IN')}</span></td>
                       <td>
                         <span className={styles.zoneCell}>
-                          {lead.deliveryMethod === 'PICKUP' ? '🏠 Pickup' : `🚚 ${lead.deliveryZoneName || '—'}`}
+                          {lead.deliveryMethod === 'PICKUP' ? '🏠 Pickup' : `🚚 ${lead.deliveryZoneName || '-'}`}
                           {lead.deliveryCharge > 0 && <span className={styles.zoneCharge}>₹{lead.deliveryCharge}</span>}
                         </span>
                       </td>
@@ -551,7 +551,7 @@ function LeadDrawer({ lead, settings, noteDraft, setNoteDraft, saving, onClose, 
             </div>
           ) : <p className={styles.muted}>No items recorded.</p>}
           <Row label="Subtotal" value={`₹${(lead.subtotal || 0).toLocaleString('en-IN')}`} />
-          <Row label="Discount" value={lead.discount > 0 ? `− ₹${lead.discount.toLocaleString('en-IN')}` : '—'} />
+          <Row label="Discount" value={lead.discount > 0 ? `− ₹${lead.discount.toLocaleString('en-IN')}` : '-'} />
           <Row label="Delivery Charge" value={lead.deliveryCharge > 0 ? `₹${lead.deliveryCharge}` : 'Free'} />
           <Row label="Total" value={`₹${(lead.grandTotal || 0).toLocaleString('en-IN')}`} bold />
         </section>
@@ -574,7 +574,7 @@ function LeadDrawer({ lead, settings, noteDraft, setNoteDraft, saving, onClose, 
             <Row label="Recipient" value={lead.recipient?.name} />
             <Row label="Recipient phone" value={lead.recipient?.phone} />
             <Row label="Recipient address" value={recipientAddressText(lead.recipient)} />
-            <Row label="Surprise gift" value={lead.isSurpriseGift ? 'Yes — keep it a surprise' : 'No'} />
+            <Row label="Surprise gift" value={lead.isSurpriseGift ? 'Yes - keep it a surprise' : 'No'} />
             <Row label="Sender identity" value={lead.hideSenderIdentity ? 'Hidden from the recipient' : 'Visible'} />
             {lead.giftMessage && <Row label="Gift message" value={lead.giftMessage} highlight />}
           </section>
@@ -624,7 +624,7 @@ function LeadDrawer({ lead, settings, noteDraft, setNoteDraft, saving, onClose, 
           <textarea
             className={styles.notes}
             rows={4}
-            placeholder="Follow-up notes (private — never shown to the customer)"
+            placeholder="Follow-up notes (private - never shown to the customer)"
             value={noteDraft}
             onChange={e => setNoteDraft(e.target.value)}
           />
@@ -643,7 +643,7 @@ function Row({ label, value, mono, bold, highlight }) {
   return (
     <div className={`${styles.row} ${highlight ? styles.rowHighlight : ''}`}>
       <span className={styles.rowLabel}>{label}</span>
-      <span className={`${styles.rowValue} ${mono ? styles.mono : ''} ${bold ? styles.bold : ''}`}>{value || '—'}</span>
+      <span className={`${styles.rowValue} ${mono ? styles.mono : ''} ${bold ? styles.bold : ''}`}>{value || '-'}</span>
     </div>
   );
 }

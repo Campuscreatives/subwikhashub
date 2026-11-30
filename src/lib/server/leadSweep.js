@@ -1,4 +1,4 @@
-// The checkout-lead housekeeping job — server-only.
+// The checkout-lead housekeeping job - server-only.
 //
 // Lives in src/lib/server/ rather than api/ so it can be called from the
 // nightly cron function alongside the gift reminders: Vercel's Hobby plan
@@ -7,11 +7,11 @@
 //
 // It does three things:
 //   1. Marks checkouts that have sat untouched for longer than the configured
-//      inactivity window as ABANDONED — and only those. A payment that is
+//      inactivity window as ABANDONED - and only those. A payment that is
 //      simply still pending is never called abandoned.
 //   2. Deletes the details of leads that never converted once they are older
 //      than the retention window, so a customer's details aren't kept forever.
-//   3. Sends the daily summary of abandoned checkouts (optional — switchable
+//   3. Sends the daily summary of abandoned checkouts (optional - switchable
 //      in the email settings), so the shop knows who to follow up with.
 //
 // The inactivity window and the retention period are configurable in the
@@ -31,7 +31,7 @@ import { SITE } from '../../data/site.js';
 
 /**
  * Runs the sweep and (optionally) emails the daily summary.
- * Never throws — a failure here must not break the rest of the cron.
+ * Never throws - a failure here must not break the rest of the cron.
  */
 export async function runLeadSweep(db) {
   let settings = { ...DEFAULT_LEAD_SETTINGS };
@@ -64,7 +64,7 @@ export async function runLeadSweep(db) {
         })
         .map(l => ({
           leadId: l.leadId || l.id,
-          name: l.customer?.name || '—',
+          name: l.customer?.name || '-',
           phone: l.customer?.phone || '',
           value: Number(l.grandTotal) || 0,
         }));

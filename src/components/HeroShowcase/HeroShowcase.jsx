@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { products } from '../../data/products';
 import styles from './HeroShowcase.module.css';
 
-// Curated real product photos — one striking shot per category — cycled as a
+// Curated real product photos - one striking shot per category - cycled as a
 // slow Ken Burns crossfade so it reads like a video reel without needing actual footage.
 const SLIDE_IDS = [8, 15, 19, 16, 17, 10, 7, 20];
 const SLIDE_DURATION = 5000;
@@ -20,7 +20,7 @@ export default function HeroShowcase() {
   const [slides] = useState(buildSlides);
   const [active, setActive] = useState(0);
   // Only the slides that are actually on screen carry a photo. Every slide used
-  // to be given its background image a few seconds after load — eight large
+  // to be given its background image a few seconds after load - eight large
   // photographs (~600 KB) were downloaded to fill a reel that most visitors
   // never even started. Now only the current slide and the one after it (which
   // is preloaded so the crossfade never shows an empty frame) are attached.
@@ -31,8 +31,8 @@ export default function HeroShowcase() {
   //
   // This is not only politeness: every slide that becomes visible is a new
   // LCP candidate, so an auto-playing carousel keeps pushing the LCP
-  // further and further out. It now starts on the first real interaction —
-  // a click, a tap or a keypress — which is also the moment Chrome finalises
+  // further and further out. It now starts on the first real interaction -
+  // a click, a tap or a keypress - which is also the moment Chrome finalises
   // the LCP, so the measurement stops moving at exactly the right time. A
   // visitor who only watches gets the reel anyway, a little later.
   useEffect(() => {
@@ -57,7 +57,7 @@ export default function HeroShowcase() {
   }, [slides.length]);
 
   // The next slide's photograph is fetched (and decoded) while the current one
-  // is still on screen, so the crossfade never reveals an empty frame — and it
+  // is still on screen, so the crossfade never reveals an empty frame - and it
   // is only fetched if the reel is actually running.
   useEffect(() => {
     if (slides.length < 2) return;

@@ -24,10 +24,10 @@
   max-width: 420px;
 }
 
-/* The illustration — a coded scene (no raster image) so the calendar, bell, gift
+/* The illustration - a coded scene (no raster image) so the calendar, bell, gift
    and hearts can drift/swing gently, giving the same "premium 3D render" impression
    the static image had, but built entirely from shapes + CSS animation. No frame or
-   backdrop of its own — it sits directly on the section background, blending with
+   backdrop of its own - it sits directly on the section background, blending with
    the rest of the card instead of reading as a separate boxed photo. */
 .imageWrap {
   display: flex;
@@ -62,7 +62,7 @@
   overflow: hidden;
   padding-top: 8px;
   /* Without an explicit height, .calHeader's height:% below resolves against
-     "auto" and collapses to nothing — this is what defines it. */
+     "auto" and collapses to nothing - this is what defines it. */
   aspect-ratio: 0.86;
 }
 
@@ -243,7 +243,7 @@
   align-items: center;
 }
 
-/* A small raised gold "chip" behind each icon — same circular-badge language already
+/* A small raised gold "chip" behind each icon - same circular-badge language already
    used for the wishlist/share/close icon buttons elsewhere on the site (ProductCard,
    Cart, AdminOrders), so these fields read as part of the same design system instead
    of a plain form bolted onto a fancy card. */
@@ -263,7 +263,7 @@
   z-index: 1;
 }
 
-/* Carved-in / embossed depth — a dark inner shadow at the top edge plus a faint
+/* Carved-in / embossed depth - a dark inner shadow at the top edge plus a faint
    highlight at the bottom makes each field read as pressed into the page surface,
    like a groove. This is a resting/focus state, not a decorative animation. */
 .input, .select {

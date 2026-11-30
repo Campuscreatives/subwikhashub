@@ -21,7 +21,7 @@ const nextPhotoId = () => `p${Date.now().toString(36)}${(photoCounter += 1)}`;
  * gift.
  *
  * Photos are shown in the preview the instant they are picked (a local object
- * URL), and the upload to Cloudinary happens in the background — the customer
+ * URL), and the upload to Cloudinary happens in the background - the customer
  * never waits on the network to see their own photo.
  */
 export default function PersonalizeModal({ product, preset, onClose, onConfirm }) {
@@ -83,7 +83,7 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
     }));
     setPhotos(prev => [...prev, ...added]);
 
-    // Remember the photo's own size — the preview needs it to draw the crop
+    // Remember the photo's own size - the preview needs it to draw the crop
     // exactly as the cropper showed it.
     added.forEach(photo => {
       const img = new Image();
@@ -95,7 +95,7 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
       img.src = photo.localUrl;
     });
 
-    // Upload each photo in the background — the preview already shows it.
+    // Upload each photo in the background - the preview already shows it.
     added.forEach((photo, index) => {
       const file = chosen[index];
       (async () => {
@@ -124,12 +124,12 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
   };
 
   // The latest photos, kept in a ref so the unmount cleanup can release the
-  // local preview URLs — a customer who tries three photos shouldn't leave
+  // local preview URLs - a customer who tries three photos shouldn't leave
   // three decoded images behind.
   const photosRef = useRef(photos);
   photosRef.current = photos;
 
-  // Release the local preview URLs when the studio closes — a customer who
+  // Release the local preview URLs when the studio closes - a customer who
   // tries three photos shouldn't leave three decoded images behind.
   useEffect(() => () => {
     photosRef.current.forEach(p => {
@@ -158,7 +158,7 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
       return;
     }
     if (pendingUploads) {
-      toast.error('Wait a moment — your photos are still uploading.');
+      toast.error('Wait a moment - your photos are still uploading.');
       return;
     }
     if (failedUploads) {
@@ -207,7 +207,7 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
                   ♪ <span>{fields.spotify.replace(/^https?:\/\/open\.spotify\.com\/\w+\//, '')}</span>
                 </p>
               )}
-              {fields.signature && <p className={styles.previewSignature}>— {fields.signature}</p>}
+              {fields.signature && <p className={styles.previewSignature}>- {fields.signature}</p>}
             </div>
             <p className={styles.previewNote}>This is how your frame will look. Our makers print it by hand.</p>
           </aside>
@@ -326,9 +326,9 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
           <span className={styles.secure}>🔒 All data is secure and will not be shared.</span>
           <div className={styles.footerActions}>
             {step === 'photos' ? (
-              <button className={styles.secondary} onClick={() => setStep('details')}>Next — Details</button>
+              <button className={styles.secondary} onClick={() => setStep('details')}>Next - Details</button>
             ) : (
-              <button className={styles.secondary} onClick={() => setStep('photos')}>Back — Photos</button>
+              <button className={styles.secondary} onClick={() => setStep('photos')}>Back - Photos</button>
             )}
             <button className={styles.primary} onClick={confirm} disabled={!canConfirm}>
               {pendingUploads ? 'Uploading…' : '🛒 Confirm & Add to Cart'}
@@ -360,7 +360,7 @@ function SlotPreview({ slot, photos }) {
     );
   }
 
-  // A slot that takes several photos is a collage — the photos sit side by
+  // A slot that takes several photos is a collage - the photos sit side by
   // side, not on top of each other.
   if (slot.max > 1) {
     return (
@@ -387,7 +387,7 @@ function SlotPreview({ slot, photos }) {
  * Draws a photo in a slot exactly as the cropper framed it.
  *
  * The crop is stored as a zoom plus an offset in fractions of the slot, and
- * the photo is drawn at "cover" size for that zoom — so the preview is the
+ * the photo is drawn at "cover" size for that zoom - so the preview is the
  * same picture the customer framed, at whatever size the preview happens to
  * be.
  */

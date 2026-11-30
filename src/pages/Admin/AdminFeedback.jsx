@@ -212,9 +212,9 @@ export default function AdminFeedback() {
     if (!manualLink) return;
     try {
       await navigator.clipboard.writeText(manualLink.link);
-      toast.success('Link copied — paste it into a WhatsApp or DM');
+      toast.success('Link copied - paste it into a WhatsApp or DM');
     } catch {
-      toast.error('Could not copy it — select the link and copy it by hand');
+      toast.error('Could not copy it - select the link and copy it by hand');
     }
   };
 
@@ -333,7 +333,7 @@ export default function AdminFeedback() {
           <>
             <div className={styles.statsRow}>
               <Stat label="Total Feedback" value={stats.total} />
-              <Stat label="Average Rating" value={stats.average ? `${stats.average}★` : '—'} color="#c9a84c" />
+              <Stat label="Average Rating" value={stats.average ? `${stats.average}★` : '-'} color="#c9a84c" />
               <Stat label="Approved" value={stats.approved} color="#4ade80" />
               <Stat label="Rejected" value={stats.rejected} color="#f87171" />
               <Stat label="Pending" value={stats.pending} color="#f5a623" />
@@ -371,7 +371,7 @@ export default function AdminFeedback() {
               <select className={styles.select} value={ratingFilter} onChange={e => setRatingFilter(e.target.value)}>
                 <option value="all">All ratings</option>
                 {[5, 4, 3, 2, 1].map(n => (
-                  <option key={n} value={String(n)}>{n}★ — {RATING_LABELS[n]}</option>
+                  <option key={n} value={String(n)}>{n}★ - {RATING_LABELS[n]}</option>
                 ))}
               </select>
               <input
@@ -417,7 +417,7 @@ export default function AdminFeedback() {
                         </td>
                         <td>
                           <div className={styles.customerCell}>
-                            <span className={styles.customerName}>{item.is_anonymous ? 'Anonymous' : (item.customer_name || '—')}</span>
+                            <span className={styles.customerName}>{item.is_anonymous ? 'Anonymous' : (item.customer_name || '-')}</span>
                             <span className={styles.customerSub}>{item.customer_phone || item.customer_email || ''}</span>
                           </div>
                         </td>
@@ -425,14 +425,14 @@ export default function AdminFeedback() {
                         <td>
                           {item.rating ? (
                             <span className={styles.rating}>{item.rating}★ <small>{RATING_LABELS[item.rating]}</small></span>
-                          ) : <span className={styles.noRating}>—</span>}
+                          ) : <span className={styles.noRating}>-</span>}
                           {item.product_quality_rating || item.packaging_rating || item.delivery_rating ? (
                             <span className={styles.ratingSub}>
                               P{item.product_quality_rating || '–'} · K{item.packaging_rating || '–'} · D{item.delivery_rating || '–'}
                             </span>
                           ) : null}
                         </td>
-                        <td><span className={styles.message}>{item.feedback_message || '—'}</span></td>
+                        <td><span className={styles.message}>{item.feedback_message || '-'}</span></td>
                         <td>
                           <span className={styles.badge} style={{ color: STATUS_COLORS[item.status] || '#888', background: `${STATUS_COLORS[item.status] || '#888'}18`, borderColor: `${STATUS_COLORS[item.status] || '#888'}35` }}>
                             {FEEDBACK_STATUS_LABELS[item.status] || item.status}
@@ -465,7 +465,7 @@ export default function AdminFeedback() {
             <div className={styles.toolbar}>
               <p className={styles.toolbarNote}>
                 Every delivered order is invited to review by email. The link only works for that
-                order, and the raw token is never stored — only a hash of it.
+                order, and the raw token is never stored - only a hash of it.
               </p>
               <button className={styles.refreshBtn} onClick={runReminders} disabled={busy === 'reminders'}>
                 {busy === 'reminders' ? 'Running…' : '⏰ Run reminders now'}
@@ -497,7 +497,7 @@ export default function AdminFeedback() {
                         <td><span className={styles.ref}>{r.orderId}</span></td>
                         <td>
                           <div className={styles.customerCell}>
-                            <span className={styles.customerName}>{r.customerName || '—'}</span>
+                            <span className={styles.customerName}>{r.customerName || '-'}</span>
                             <span className={styles.customerSub}>{r.customerEmail || ''}</span>
                           </div>
                         </td>
@@ -509,7 +509,7 @@ export default function AdminFeedback() {
                         </td>
                         <td><span className={styles.date}>{formatDate(r.sentAt)}</span></td>
                         <td><span className={styles.date}>{formatDate(r.expiresAt)}</span></td>
-                        <td><span className={styles.date}>{r.reminderSentAt ? formatDate(r.reminderSentAt) : '—'}</span></td>
+                        <td><span className={styles.date}>{r.reminderSentAt ? formatDate(r.reminderSentAt) : '-'}</span></td>
                         <td>
                           <button
                             className={styles.viewBtn}
@@ -531,7 +531,7 @@ export default function AdminFeedback() {
                 <h4 className={styles.cardTitle}>🔗 The personal link for {manualLink.orderId}</h4>
                 <p className={styles.hint}>
                   This link opens the review form for that one order and nothing else. It is not
-                  stored anywhere — only a hash of its token is — so if you lose it, press
+                  stored anywhere - only a hash of its token is - so if you lose it, press
                   <strong> Re-send</strong> above to make a new one (the old one stops working).
                 </p>
                 <input
@@ -545,7 +545,7 @@ export default function AdminFeedback() {
                   <button className={styles.primaryBtn} onClick={copyManualLink}>📋 Copy link</button>
                   <a
                     className={styles.smallBtn}
-                    href={`https://wa.me/?text=${encodeURIComponent(`Hi! We would love to hear what you thought of your gift — it takes less than a minute: ${manualLink.link}`)}`}
+                    href={`https://wa.me/?text=${encodeURIComponent(`Hi! We would love to hear what you thought of your gift - it takes less than a minute: ${manualLink.link}`)}`}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -629,7 +629,7 @@ export default function AdminFeedback() {
               <ul className={styles.infoList}>
                 <li>Each delivered order gets one invitation, addressed to the buyer only.</li>
                 <li>The link carries a random token; the database stores only its SHA-256 hash.</li>
-                <li>Re-sending rotates the token — the old link stops working immediately.</li>
+                <li>Re-sending rotates the token - the old link stops working immediately.</li>
                 <li>A customer can review an order once; the second attempt is refused.</li>
                 <li>The recipient of a surprise gift is never contacted.</li>
               </ul>
@@ -667,7 +667,7 @@ export default function AdminFeedback() {
                   {open.recommendation ? '👍 Would recommend us' : '👎 Would not recommend us'}
                 </p>
               )}
-              <p className={styles.messageFull}>{open.feedback_message || '—'}</p>
+              <p className={styles.messageFull}>{open.feedback_message || '-'}</p>
               {Object.keys(open.details || {}).length > 0 && (
                 <div className={styles.detailsList}>
                   {Object.entries(open.details).map(([k, v]) => (
@@ -723,7 +723,7 @@ export default function AdminFeedback() {
                 </button>
               </div>
               <p className={styles.hint}>
-                Only APPROVED reviews are ever shown on the site — the homepage section, the reviews
+                Only APPROVED reviews are ever shown on the site - the homepage section, the reviews
                 page and the product pages all read from the same approved list.
               </p>
             </section>
@@ -774,7 +774,7 @@ function Row({ label, value, mono }) {
   return (
     <div className={styles.row}>
       <span className={styles.rowLabel}>{label}</span>
-      <span className={`${styles.rowValue} ${mono ? styles.mono : ''}`}>{value || '—'}</span>
+      <span className={`${styles.rowValue} ${mono ? styles.mono : ''}`}>{value || '-'}</span>
     </div>
   );
 }
@@ -783,7 +783,7 @@ function MiniRating({ label, value }) {
   return (
     <div className={styles.miniRating}>
       <span className={styles.miniRatingLabel}>{label}</span>
-      <span className={styles.miniRatingValue}>{value ? `${value} ★` : '—'}</span>
+      <span className={styles.miniRatingValue}>{value ? `${value} ★` : '-'}</span>
     </div>
   );
 }
@@ -799,8 +799,8 @@ function requestColor(status) {
 }
 
 function formatDate(ts) {
-  if (!ts) return '—';
+  if (!ts) return '-';
   const d = ts.toDate ? ts.toDate() : new Date(ts);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
