@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import Seo from '../../components/Seo/Seo';
 import { staticHeads } from '../../lib/seo';
+import { SITE } from '../../data/site';
 import emailjs from '@emailjs/browser';
 import toast from 'react-hot-toast';
 import { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY } from '../../lib/emailjsConfig';
@@ -99,6 +100,21 @@ export default function Contact() {
               <p className={styles.infoText}>We reply within 24 hours<br />Mon–Sat, 10am–7pm IST</p>
             </div>
           </div>
+
+          {/* The number the shop can actually be reached on — a call or a
+              WhatsApp message, both of which reach a person. */}
+          {SITE.phone && (
+            <div className={styles.infoCard}>
+              <span className={styles.infoIcon}>✆</span>
+              <div>
+                <h4 className={styles.infoTitle}>Call or WhatsApp</h4>
+                <p className={styles.infoText}>
+                  <a href={`tel:${SITE.phone}`} style={{ color: 'var(--gold)' }}>{SITE.phoneDisplay || SITE.phone}</a>
+                  <br />Fastest for order updates and custom-order questions
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Form */}

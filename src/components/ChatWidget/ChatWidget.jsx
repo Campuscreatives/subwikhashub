@@ -321,7 +321,7 @@ export default function ChatWidget() {
     setMessages(m => [...m, {
       role: 'ai',
       text: `Of course — here is how to reach the team:\n\n`
-        + `• WhatsApp: ${SITE.whatsapp ? `+${SITE.whatsapp}` : 'use the WhatsApp button on this page'}\n`
+        + `• WhatsApp: ${SITE.whatsapp ? (SITE.phoneDisplay || `+${SITE.whatsapp}`) : 'use the WhatsApp button on this page'}\n`
         + `• Instagram: ${SITE.instagramHandle}\n`
         + `• Email: ${SITE.email}\n\n`
         + `We are open ${SITE.supportHours}. Someone will pick it up and help you directly. `

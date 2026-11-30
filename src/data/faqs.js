@@ -43,7 +43,7 @@ export const FAQS = [
   },
   {
     q: 'How can I contact Subwikha\'s Hub?',
-    a: 'The fastest way is Instagram DM to @subwikhahub, or the contact form on the website. They reply within 24 hours, Monday to Saturday, 10am–7pm IST.',
+    a: `Three ways, and all of them reach a person: call or WhatsApp ${SITE.phoneDisplay || SITE.phone}, Instagram DM to @subwikhahub, or the contact form on the website. They reply within 24 hours, Monday to Saturday, 10am–7pm IST.`,
   },
   {
     q: 'Can I build a custom gift hamper with multiple items?',

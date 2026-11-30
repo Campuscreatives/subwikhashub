@@ -62,7 +62,7 @@ function Shell({ children }) {
               {SITE.name}<br />
               {CITY_LINE}<br />
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
-              {SITE.phone && <>{SITE.phone}<br /></>}
+              {SITE.phone && <>{SITE.phoneDisplay || SITE.phone}<br /></>}
               <a href={SITE.instagramUrl}>Instagram {SITE.instagramHandle}</a>
             </address>
           </div>
@@ -317,7 +317,7 @@ function ContactBody() {
       <ul>
         <li>Instagram: <a href={SITE.instagramUrl}>{SITE.instagramHandle}</a> — DM us for custom orders and enquiries.</li>
         <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-        {SITE.phone && <li>Phone: {SITE.phone}</li>}
+        {SITE.phone && <li>Phone: {SITE.phoneDisplay || SITE.phone}</li>}
         <li>Location: {CITY_LINE}</li>
         <li>Response time: within 24 hours, {SITE.supportHours}</li>
       </ul>

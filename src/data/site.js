@@ -27,16 +27,19 @@ export const SITE = {
   founderStory: '',
   founded: 2024,
   email: 'dreamcraftersevents@gmail.com',
-  // TODO(owner): no phone number was provided. Add one (e.g. '+91XXXXXXXXXX') and it
-  // appears in the footer NAP block, Contact page and schema. Left null so nothing
-  // fake is published.
-  phone: null,
-  // The shop's WhatsApp number, digits only with the country code (e.g.
-  // '919876543210'). Powers the "Chat on WhatsApp" buttons — the delivery
-  // "we don't deliver here" message and the checkout-lead follow-ups. Left
-  // null so no broken link is published; the buttons fall back to the contact
-  // page until it is filled in.
-  whatsapp: null,
+  // The shop's phone number, in the international format a `tel:` link and the
+  // schema's `telephone` both expect. It appears in the footer NAP block, the
+  // Contact page and the Organization/Store schema.
+  phone: '+916374852487',
+  // The same number, written the way a person would read it out. Used
+  // wherever the number is shown to a customer; `phone` is what the links and
+  // the schema use.
+  phoneDisplay: '+91 63748 52487',
+  // The shop's WhatsApp number, digits only with the country code (wa.me
+  // links need no + and no spaces). Powers the "Chat on WhatsApp" buttons —
+  // the chatbot's fallback, the checkout-lead follow-ups and the admin's
+  // lead follow-ups.
+  whatsapp: '916374852487',
   instagramUrl: 'https://www.instagram.com/subwikhahub',
   instagramHandle: '@subwikhahub',
   ordersDelivered: '50+',

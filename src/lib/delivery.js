@@ -16,6 +16,11 @@
 // a valid pincode is.
 import { isValidPincode } from './validators.js';
 export { isValidPincode };
+// The shop's phone number, for the messages a customer sees when delivery
+// cannot be completed — "contact us" is only useful if they are told how.
+import { SITE } from '../data/site.js';
+
+const CONTACT = SITE.phoneDisplay || SITE.phone || 'our contact page';
 
 export const DELIVERY_METHOD = {
   HOME: 'DELIVERY',
@@ -163,18 +168,18 @@ export const DEFAULT_DELIVERY_SETTINGS = {
 
 /** Shown when a pincode isn't covered by any enabled delivery zone. */
 export const NOT_SERVICEABLE_MESSAGE =
-  "Sorry! We currently don't deliver to this location. Please contact us to check delivery availability or choose direct pickup.";
+  `Sorry! We currently don't deliver to this location. Please call or WhatsApp us on ${CONTACT} to check delivery availability, or choose direct pickup.`;
 
 /** Shown when the shop has no pickup zone enabled. */
 export const PICKUP_UNAVAILABLE_MESSAGE =
-  'Direct pickup is not available right now. Please choose home delivery or contact us.';
+  `Direct pickup is not available right now. Please choose home delivery, or contact us on ${CONTACT}.`;
 
 /**
  * Shown when the customer wants to collect from the studio but their PIN code
  * is outside the main area we offer collection in.
  */
 export const PICKUP_NOT_IN_AREA_MESSAGE =
-  'Direct pickup is only available for customers in our main delivery area (Thondamuthur, Vadavalli, Selvapuram, Perur, Vedapatti & nearby). Please choose home delivery, or contact us and we will see what we can do.';
+  `Direct pickup is only available for customers in our main delivery area (Thondamuthur, Vadavalli, Selvapuram, Perur, Vedapatti & nearby). Please choose home delivery, or contact us on ${CONTACT} and we will see what we can do.`;
 
 /**
  * Normalises whatever comes out of Firestore into a consistent zone list.

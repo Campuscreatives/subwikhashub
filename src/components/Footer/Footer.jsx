@@ -29,7 +29,7 @@ export default function Footer() {
             {SITE.name}<br />
             {CITY_LINE}<br />
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            {SITE.phone && <><br /><a href={`tel:${SITE.phone}`}>{SITE.phone}</a></>}
+            {SITE.phone && <><br /><a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay || SITE.phone}</a></>}
           </address>
           <div className={styles.socials}>
             <a href="https://www.instagram.com/subwikhahub" target="_blank" rel="noopener noreferrer" className={styles.social} aria-label="Instagram" onClick={() => trackEvent('instagram_click', { location: 'footer' })}>
