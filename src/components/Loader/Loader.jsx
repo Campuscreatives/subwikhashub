@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import BrandLogo from '../BrandLogo/BrandLogo';
 import styles from './Loader.module.css';
 
 // The splash is a welcome, not a waiting room: it stays up long enough to read
@@ -92,12 +93,10 @@ export default function Loader({ onDone }) {
       <div className={styles.bg} />
       <div className={`${styles.content} ${phase !== 'in' ? styles.contentVisible : ''}`}>
         <div className={styles.logoWrap}>
-          <img
-            src="/logo-lockup.webp"
-            alt="Subwikha's Hub"
-            className={styles.logo}
-            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/logo.png'; }}
-          />
+          {/* The splash shows its own animated tagline below the bar, so the
+              lockup's tagline is switched off here — the same words twice on
+              one screen would just be noise. */}
+          <BrandLogo size="lg" stacked linked={false} tagline={false} className={styles.logo} />
           <div className={styles.shimmer} />
         </div>
         <div className={styles.bar}>

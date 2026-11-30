@@ -59,11 +59,10 @@
   overflow: hidden;
 }
 
+/* The brand identity in the splash. Only the glow belongs here — the lockup
+   lays itself out, and overriding `display` would collapse it. */
 .logo {
-  width: 180px;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 0 30px rgba(201,168,76,0.3));
+  filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.28));
   animation: pulse 2s ease-in-out infinite;
 }
 

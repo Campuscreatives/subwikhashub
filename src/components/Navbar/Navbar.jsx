@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useMatch } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../hooks/useWishlist';
+import BrandLogo from '../BrandLogo/BrandLogo';
 import styles from './Navbar.module.css';
 
 export default function Navbar() {
@@ -9,11 +10,6 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  // The logo images live in public/ and are cut from the master logo by
-  // scripts/make-brand-assets.mjs. These flags flip off the moment one of
-  // them fails to load, so the header never shows a broken image.
-  const [markOk, setMarkOk] = useState(true);
-  const [nameOk, setNameOk] = useState(true);
   const { ids: wishlistIds } = useWishlist();
   const wishlistCount = wishlistIds.length;
   const { count, dispatch } = useCart();
@@ -91,41 +87,9 @@ export default function Navbar() {
     <header>
     <nav aria-label="Main" className={`${styles.nav} ${scrolled ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
-        {/* Logo — the actual artwork from public/logo.png, cut into the mark
-            and the wordmark by scripts/make-brand-assets.mjs. Nothing is
-            redrawn and nothing is cropped: the two pieces are shown at their
-            own natural proportions, so the name stays crisp instead of
-            shrinking into a smudge.
-            If a piece is missing (the assets have not been generated yet) the
-            written name is used instead of a broken image. */}
-        <Link to="/" className={styles.logo} aria-label="Subwikha's Hub — home">
-          {markOk && (
-            <span className={styles.logoMark}>
-              <img
-                src="/logo-mark.webp"
-                alt=""
-                width="52"
-                height="52"
-                onError={() => setMarkOk(false)}
-              />
-            </span>
-          )}
-          <span className={styles.logoText}>
-            {nameOk ? (
-              <img
-                className={styles.logoNameImg}
-                src="/logo-name.webp"
-                alt="Subwikha's Hub"
-                onError={() => setNameOk(false)}
-              />
-            ) : (
-              <span className={styles.logoName}>Subwikha&apos;s Hub</span>
-            )}
-            {!nameOk && (
-              <span className={styles.logoTag}>Where Memories Become Gifts</span>
-            )}
-          </span>
-        </Link>
+        {/* The brand identity — the monogram, the name and the rule that joins
+            them are one mark, not an icon beside a caption. */}
+        <BrandLogo size="md" />
 
         {/* Desktop Links */}
         <ul className={styles.links}>

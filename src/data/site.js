@@ -61,7 +61,7 @@ export const SITE = {
   // business brief). Per-product making time lives in products.js `deliveryDays`.
   transitTime: '3–4 days',
   customizationTime: '6 days',
-  logo: '/logo.png',
+  logo: '/logo-square.png',
   ogImage: '/og-image.jpg',
   ogImageWidth: 1200,
   ogImageHeight: 630,

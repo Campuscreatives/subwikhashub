@@ -1,0 +1,139 @@
+/* The brand identity — one mark.
+ *
+ * Three pieces of the shop's own artwork, each doing one job:
+ *   the ligature (the SH), the name (live type, with the artwork's pen-nib
+ *   standing in for the I), and the ribbon (the S's own tail, laid flat as
+ *   the rule beneath).
+ *
+ * The rule is the thing that makes it one mark rather than three: it starts
+ * under the monogram, where the brush stroke actually left the S, and runs
+ * out to a point under the name. The eye travels monogram → rule → name and
+ * back along the top, and reads the whole thing as one object. */
+
+.link {
+  display: inline-flex;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.lockup {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 11px;
+  line-height: 1;
+}
+
+/* The monogram. Its own proportions are kept — the drawing is a tall
+   interlocked ligature, and squashing it would break the letters. */
+.mark {
+  display: block;
+  height: 54px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.word {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The name, set in the site's own serif. */
+.name {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 1.16rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+  display: flex;
+  align-items: flex-end;
+  line-height: 1;
+}
+
+/* The pen-nib, standing in for the I. The artwork draws it about twice the
+   height of the letters, so it is set that way here too: a small mark at
+   the baseline would just read as a smudge. */
+.nib {
+  width: 10px;
+  height: 21px;
+  object-fit: contain;
+  object-position: bottom;
+  margin: 0 1px -1px;
+  flex-shrink: 0;
+}
+
+.tag {
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(212, 175, 55, 0.72);
+  white-space: nowrap;
+}
+
+/* The rule — the ribbon, laid flat. It is drawn thick at the left and
+   tapering to a point at the right, so it needs no gradient to fade it. */
+.rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: url('/logo-rule.webp') left bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* ── Sizes ─────────────────────────────────────────────────────────────── */
+.sm { gap: 8px; padding-bottom: 8px; }
+.sm .mark { height: 36px; }
+.sm .name { font-size: 0.92rem; letter-spacing: 0.14em; }
+.sm .nib { width: 8px; height: 17px; margin: 0 1px -1px; }
+.sm .tag { font-size: 0.42rem; letter-spacing: 0.24em; }
+.sm .rule { height: 4px; }
+
+.lg { gap: 18px; padding-bottom: 17px; }
+.lg .mark { height: 84px; }
+.lg .name { font-size: 1.78rem; letter-spacing: 0.2em; }
+.lg .nib { width: 15px; height: 32px; margin: 0 1px -2px; }
+.lg .tag { font-size: 0.72rem; letter-spacing: 0.34em; }
+.lg .rule { height: 9px; }
+
+/* ── Stacked ──────────────────────────────────────────────────────────────
+   The way the artwork was drawn: the monogram on top, the name beneath it,
+   the tagline below that, and the ribbon running under the whole thing.
+
+   This is the arrangement for a place with room to breathe — the footer, the
+   splash — where the identity is the subject rather than a label in the
+   corner. Side by side it is the arrangement for a header, where the name
+   has to sit beside other things and be read, not admired.
+
+   These come after the sizes on purpose: the stacked arrangement sets its
+   own measurements, and it is the one that should win. */
+.stacked {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+}
+
+.stacked .mark { height: 96px; }
+.stacked .word { align-items: center; gap: 9px; }
+.stacked .name { font-size: 1.66rem; letter-spacing: 0.19em; }
+.stacked .nib { width: 14px; height: 30px; margin: 0 1px -2px; }
+.stacked .tag { font-size: 0.66rem; letter-spacing: 0.32em; }
+.stacked .rule { left: 0; right: 0; height: 9px; }
+
+/* ── On a phone the tagline goes — the monogram and the name are what
+   identify the shop, and the tagline is one tap away on the homepage. ─── */
+@media (max-width: 560px) {
+  .md .tag { display: none; }
+  .md { gap: 9px; padding-bottom: 9px; }
+  .md .mark { height: 42px; }
+  .md .name { font-size: 1rem; letter-spacing: 0.13em; }
+  .md .nib { width: 9px; height: 18px; }
+  .md .rule { height: 5px; }
+}

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { trackEvent } from '../../lib/analytics';
+import BrandLogo from '../BrandLogo/BrandLogo';
 import { SITE, CITY_LINE } from '../../data/site';
 import { categoryPages, giftPages } from '../../data/seoContent';
 import styles from './Footer.module.css';
@@ -10,15 +11,9 @@ export default function Footer() {
       <div className={styles.glow} />
       <div className={styles.inner}>
         <div className={styles.brand}>
-          {/* The full brand artwork — monogram, name and tagline — cut from
-              public/logo.png by scripts/make-brand-assets.mjs. If that file
-              is not there yet, the master logo is used instead. */}
-          <img
-            src="/logo-lockup.webp"
-            alt="Subwikha's Hub — Where Memories Become Gifts"
-            className={styles.logo}
-            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/logo.png'; }}
-          />
+          {/* The brand identity — the same connected mark as the header, in the
+              stacked arrangement the artwork was drawn in. */}
+          <BrandLogo size="lg" stacked linked={false} className={styles.logo} />
           <p className={styles.desc}>
             A handmade gift studio in Coimbatore. Chocolate bouquets, resin art, custom photo
             frames and keychains, made to order and delivered across India.

@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { products, categories } from '../src/data/products.js';
-import { priceOf } from '../src/data/site.js';
+import { priceOf, goodImages } from '../src/data/site.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -85,10 +85,18 @@ for (const p of products) {
     problems.push(`${where}: the schema description does not match the catalogue description`);
   }
 
+  // The schema carries the images that actually exist. A product whose photo
+  // has not been uploaded yet (see MISSING_IMAGES) is listed as a gap below
+  // and simply has no `image` in its schema — pointing a search engine at a
+  // file that is not there would be worse than pointing it at nothing.
   const images = (schema.image || []).map(String);
-  const expectedFirst = `${SITE_URL}${p.images[0]}`;
-  if (!images.includes(expectedFirst)) {
-    problems.push(`${where}: the schema image does not include ${expectedFirst}`);
+  const expected = goodImages(p).map((src) => `${SITE_URL}${src}`);
+  if (expected.length === 0) {
+    if (images.length) problems.push(`${where}: the schema has images but the product has none that exist`);
+  } else {
+    for (const exp of expected) {
+      if (!images.includes(exp)) problems.push(`${where}: the schema image does not include ${exp}`);
+    }
   }
 
   const offers = schema.offers || {};

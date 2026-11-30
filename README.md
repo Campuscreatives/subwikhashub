@@ -39,6 +39,8 @@ Where to edit things (one source each — everything else derives from it):
 | Page titles, descriptions, JSON-LD | `src/lib/seo.js` |
 | Static (crawler) page bodies + route list / sitemap | `src/seo/pages.jsx` |
 | Social share image | `npm run og-image` (regenerates `public/og-image.jpg`) |
+| The logo, the favicons and the brand assets | `public/logo.png` (the master artwork) → `npm run assets` |
+| The brand lockup in the header, footer and splash | `src/components/BrandLogo/` |
 
 Custom domain: change `SITE.url` in `src/data/site.js`, rebuild, and add a 301 from the vercel.app URL.
 Open TODOs are marked `TODO(owner)` in `src/data/site.js` (phone number, founder one-liner) and
@@ -89,6 +91,52 @@ Already in the code:
 
 Targets: **LCP ≤ 2.5s**, **INP ≤ 200ms**, **CLS ≤ 0.1** (75th percentile of real visits).
 Note that LCP on this site is dominated by the hero image and the webfont — check those first.
+
+### The brand identity
+
+The master artwork is `public/logo.png` — one drawing. It is worth being precise about what is
+in it, because everything else is cut along its own lines:
+
+- an interlocked **SH ligature** — the shop's initials, in one letterform;
+- a **brush stroke** that leaves the S and sweeps right, tapering to a point — the gesture of
+  something being written by hand and then given away;
+- the artwork's own lettering, `SUBW⟨nib⟩KHA'S HUB`, in which the **I** is not a letter but a
+  fountain-pen nib;
+- the tagline, `WHERE MEMORIES BECOME GIFTS`.
+
+The site does not use the master file directly — it is a 2000×2000 canvas with a lot of empty
+margin, so dropping it into a header gives either a blurry smudge or a picture with half of it
+cut off. `scripts/make-brand-assets.mjs` takes the drawing apart and gives each part one job:
+
+| Asset | What it is | Where it is used |
+|---|---|---|
+| `logo-ligature-gold.webp` | the SH monogram | the mark in the lockup; every favicon |
+| `logo-nib-gold.webp` | the pen-nib | the "I" of the name |
+| `logo-rule.webp` | the brush stroke, laid flat and tapering | the rule that ties the mark to the name |
+| `logo-name-gold.webp` | the artwork's own lettering | the share card |
+| `logo-square.png` | the whole artwork, trimmed and centred on a square | the Organization logo in the schema |
+
+The cuts are found by looking at the picture, not by guessing coordinates: rows that hold no ink
+are the gaps between the parts, and the artwork is split at those gaps. Replace `logo.png` and
+run `npm run assets` and every asset follows it.
+
+One thing happens along the way. The master is champagne gold (`#c9a872`); the site is gold
+`#d4af37`. Close enough to be friends, far enough apart to be strangers — as they were, the mark
+looked like it belonged somewhere else. So the gold is **restated** in the site's colour, keeping
+the artwork's shading and its white keyline. Nothing is redrawn; only the colour is restated, so
+the mark and the type are finally the same material.
+
+The lockup itself lives in `src/components/BrandLogo/`:
+
+```
+[SH]  SUBW⟨nib⟩KHA'S HUB          ← side by side, in the header
+══════════════════════               the ribbon, laid flat, under the name
+WHERE MEMORIES BECOME GIFTS
+```
+
+The name is live text, not a picture of text — it stays crisp at every size, it can be selected
+and searched, and a screen reader reads the brand name instead of an image description. Only the
+nib is an image, because it is a drawing of a nib and no typeface holds one.
 
 ### Search console, analytics and verification (manual steps)
 
