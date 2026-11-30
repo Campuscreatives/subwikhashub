@@ -28,6 +28,44 @@
     <meta name="author" content="Subwikha's Hub" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
+    <!-- Bing Webmaster Tools - site verification. It proves the site is ours to
+         submit to the Bing index; it does not change how the site behaves.
+         It must stay in the <head> even after verification succeeds, or the
+         verification lapses. -->
+    <meta name="msvalidate.01" content="F719AE156297F316EF7C1E4744A359AF" />
+
+    <!-- Ahrefs Web Analytics - shows which search terms actually bring people
+         to the shop, and which pages they land on. The data key is public by
+         design (Ahrefs needs no account to read it), and it records no
+         personal information.
+
+         Like the GA4 and Clarity tags below, it is NOT loaded on first paint:
+         a third-party script on the critical path costs the visitor, and this
+         site was rebuilt to load fast on a phone. The snippet Ahrefs gives is
+         used unchanged, once the visitor has actually done something on the
+         page - or twelve seconds in, whichever comes first. -->
+    <script>
+      (function () {
+        var loaded = false;
+        function loadAhrefs() {
+          if (loaded) return;
+          loaded = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://analytics.ahrefs.com/analytics.js';
+          s.setAttribute('data-key', 'njMnk1u/Td8H4I2SQX6wCQ');
+          document.head.appendChild(s);
+          ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+            document.addEventListener(evt, loadAhrefs, { once: true, passive: true });
+          });
+        }
+        ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+          document.addEventListener(evt, loadAhrefs, { once: true, passive: true });
+        });
+        window.addEventListener('load', function () { setTimeout(loadAhrefs, 12000); });
+      })();
+    </script>
+
     <!-- The brand fonts are hosted here (public/fonts/) instead of being pulled
          from fonts.googleapis.com. Two reasons: the third-party connection cost
          the first paint a round trip, and - more importantly - a font arriving

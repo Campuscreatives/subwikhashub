@@ -144,30 +144,35 @@ service cloud.firestore {
     // Chat conversations - the customer's chat with the assistant.
     //
     // A conversation belongs to one browser, identified by a random session id
-    // (32 characters, kept in the browser). The browser can READ its own
-    // conversation and its own messages - that is what makes the live
-    // subscription work - but only by querying on that session id, and the
-    // rules below only allow a document whose stored session id matches the
-    // one being queried. Guessing another customer's session id is the only
-    // way in, and it is 32 random characters.
+    // (32 characters, kept in the browser).
     //
-    // Every WRITE goes through api/chat.js (Admin SDK), which bypasses these
-    // rules - that is what stops a browser from putting words in someone
-    // else's mouth or editing a conversation.
+    // The browser never reads these directly. It could not, in any case: the
+    // rules engine proves that a query is safe by the SHAPE of the query, and
+    // it cannot hand the query's own filter value back to the rule - there is
+    // no such thing as `request.query.sessionId`. A rule written that way
+    // silently denies every read, which is what happened here: the customer
+    // side of the chat asked for its own messages and was refused, so an
+    // admin's reply only appeared after a page reload.
+    //
+    // So the customer asks the SERVER for its own conversation instead
+    // (api/chat.js, which authenticates with the Admin SDK, bypasses these
+    // rules entirely, and checks the session id itself), and these rules
+    // keep the raw collection to the admin. Every WRITE also goes through
+    // api/chat.js, which is what stops a browser from putting words in
+    // someone else's mouth.
     match /chatConversations/{conversationId} {
-      allow read: if isAdmin()
-        || (resource.data.sessionId == request.query.sessionId);
+      allow read: if isAdmin();
       allow update: if isAdmin();
       allow create, delete: if false; // Only api/chat.js (Admin SDK) writes these.
     }
 
     // Chat messages - every message from the customer, the AI or an admin.
     //
-    // The same session-id rule applies to the customer's read. The admin may
-    // read everything and post replies; the customer may not write at all.
+    // Same arrangement: the admin reads everything here, and the customer
+    // reads their own messages through api/chat.js. The customer may not
+    // write at all.
     match /chatMessages/{messageId} {
-      allow read: if isAdmin()
-        || (resource.data.sessionId == request.query.sessionId);
+      allow read: if isAdmin();
       allow create: if isAdmin() && request.resource.data.sender == 'admin';
       allow update, delete: if isAdmin();
     }

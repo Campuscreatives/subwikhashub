@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { loadDb, loadFirestore } from '../../lib/firestoreClient';
 import { trackEvent } from '../../lib/analytics';
 import { SITE } from '../../data/site';
 import styles from './ChatWidget.module.css';
@@ -24,6 +23,11 @@ const SESSION_KEY = 'subwikha_chat_session';
 // How long the assistant is given to answer before the request is abandoned
 // and the reader is offered a retry.
 const REQUEST_TIMEOUT_MS = 25000;
+
+// How often the open chat asks the server whether an admin has replied.
+// Only runs while the chat is actually open, so it costs nothing to a
+// visitor who never opens it.
+const POLL_INTERVAL_MS = 4000;
 
 /**
  * A random, private id for this browser's conversation.
@@ -162,64 +166,64 @@ export default function ChatWidget() {
   }, []);
 
   // ── Live updates: an admin's reply arrives without a refresh ──────────
+  //
+  // This polls the same history endpoint the chat already loads on open,
+  // rather than subscribing to Firestore directly from the browser.
+  //
+  // The reason is the security rules. A browser can only be allowed to read
+  // the documents that match its own query, and the rules engine proves that
+  // by the SHAPE of the query - it cannot hand the query's own filter value
+  // back to the rule to compare against. So a rule like
+  // `resource.data.sessionId == request.query.sessionId` can never be true:
+  // there is no such thing as request.query.sessionId. That rule denied
+  // every read, silently, so the live subscription never delivered anything
+  // and an admin's reply only appeared after a reload.
+  //
+  // The server has no such problem: it authenticates with the Admin SDK,
+  // which bypasses the rules entirely, and can check the session itself. So
+  // the browser asks the server for its own conversation, exactly as it does
+  // when the chat opens.
   useEffect(() => {
     if (!open) return;
     const sessionId = sessionIdRef.current;
     if (!sessionId) return;
 
     let cancelled = false;
-    let unsubscribe = () => {};
+    let timer = null;
 
-    (async () => {
+    const poll = async () => {
       try {
-        // The Firestore SDK is fetched here - the chat button is on every page,
-        // and the SDK must not sit in the initial bundle.
-        const { collection, query, where, onSnapshot } = await loadFirestore();
-        const db = await loadDb();
-        if (cancelled) return;
+        const res = await fetch(`/api/chat?action=history&sessionId=${encodeURIComponent(sessionId)}`);
+        const data = await res.json().catch(() => null);
+        if (cancelled || !data?.ok || !data.messages?.length) return;
 
-        const messagesQuery = query(
-          collection(db, 'chatMessages'),
-          where('sessionId', '==', sessionId),
-        );
-
-        unsubscribe = onSnapshot(
-          messagesQuery,
-          (snapshot) => {
-            if (cancelled) return;
-            const incoming = snapshot.docs
-              .map(d => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0));
-
-            setMessages((prev) => {
-              // Keep whatever is on screen, and add anything new. Messages the
-              // browser already has (matched by id or by client id) are not
-              // repeated.
-              const known = new Set(prev.map(m => m.id || `${m.role}:${m.text}:${m.createdAt}`));
-              const additions = incoming
-                .filter(m => !known.has(m.id))
-                .map(m => ({
-                  id: m.id,
-                  role: m.sender === 'customer' ? 'user' : (m.sender === 'admin' ? 'admin' : 'ai'),
-                  text: m.message,
-                  createdAt: m.createdAt?.toDate?.()?.toISOString() || null,
-                }));
-              if (!additions.length) return prev;
-              return [...prev, ...additions];
-            });
-            setShowSuggestions(false);
-          },
-          () => {
-            // The rules may not be published yet - the chat still works, it just
-            // will not deliver an admin's reply live until they are.
-          },
-        );
+        setMessages((prev) => {
+          // Keep whatever is on screen, and add anything new. Messages the
+          // browser already has (matched by id, or by client id for the one
+          // it posted optimistically) are not repeated.
+          const known = new Set(prev.flatMap((m) => [m.id, m.clientMessageId].filter(Boolean)));
+          const additions = data.messages
+            .filter((m) => !known.has(m.id))
+            .map((m) => ({
+              id: m.id,
+              role: m.sender === 'customer' ? 'user' : (m.sender === 'admin' ? 'admin' : 'ai'),
+              text: m.message,
+              createdAt: m.createdAt,
+            }));
+          if (!additions.length) return prev;
+          return [...prev, ...additions];
+        });
+        if (data.conversation?.status === 'needs_human') setStatus('human');
       } catch {
-        // Firestore unavailable - the chat still answers over the API.
+        // The server is unreachable - the chat still works over the API; the
+        // live update just waits for the next poll.
       }
-    })();
+    };
 
-    return () => { cancelled = true; unsubscribe(); };
+    poll();
+    timer = setInterval(poll, POLL_INTERVAL_MS);
+
+    return () => { cancelled = true; if (timer) clearInterval(timer); };
   }, [open]);
 
   function toggleOpen() {

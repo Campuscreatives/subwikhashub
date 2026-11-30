@@ -1,13 +1,26 @@
-// The chat assistant - Groq Cloud API, FREE TIER only, stored in Firestore.
+// The chat assistant - a free-tier AI provider, stored in Firestore.
 //
-// The provider is Groq's OpenAI-compatible endpoint. The model is
-// `llama-3.1-8b-instant`, which is on Groq's free plan (the key is a free API
-// key, so the requests cost nothing). Nothing here can ever fall back to a
-// paid provider: if the key is missing or the quota is spent, the customer
-// gets a friendly message and the shop's contact details - never a fake
-// answer.
+// TWO providers are supported, and either one alone is enough:
 //
-// The key lives in the Vercel environment only. It is never sent to the
+//   Gemini  - GEMINI_API_KEY, the Google AI Studio key. The model is
+//             `gemini-3.5-flash-lite`, the small fast one, on the free tier.
+//             The key is passed in the `x-goog-api-key` header rather than the
+//             query string, so it never lands in a URL that could be logged.
+//
+//   Groq    - GROQ_API_KEY, the OpenAI-compatible endpoint. The model is
+//             `llama-3.1-8b-instant`, also free tier.
+//
+// Which one is used is decided by CHAT_PROVIDER, or by whichever key is
+// actually set: 'gemini' wins if GEMINI_API_KEY is present, otherwise Groq is
+// used. If the chosen provider fails - the key is missing, the quota is
+// spent, the model is busy - the OTHER one is tried, so a bad afternoon at
+// one provider does not take the assistant offline.
+//
+// Nothing here can ever fall back to a paid provider: if every provider
+// fails, the customer gets a friendly message and the shop's contact
+// details - never a fake answer.
+//
+// The keys live in the Vercel environment only. They are never sent to the
 // browser.
 //
 // Conversations live in Firestore, next to everything else this shop stores:
@@ -17,8 +30,9 @@
 // function, which uses the Admin SDK. That is what stops one customer
 // reading or writing another's conversation.
 //
-// Free-tier limits are on Groq's own plan (requests/minute, requests/day,
-// tokens/minute, tokens/day - see docs/CHATBOT.md). Two guards protect them:
+// Free-tier limits are on the provider's own plan (requests/minute,
+// requests/day, tokens/minute, tokens/day - see docs/CHATBOT.md). Two guards
+// protect them:
 //   * a per-IP rate limit (in memory, per serverless instance), and
 //   * a daily request budget for the whole site (counted in Firestore).
 // Both fail OPEN for the chat itself - a tracking problem must never stop a
@@ -29,16 +43,30 @@ import { FAQS } from '../src/data/faqs.js';
 import { products as staticProducts } from '../src/data/products.js';
 import { SITE } from '../src/data/site.js';
 
-// The free-tier chat model. Verified available on Groq's model list.
-// Override with GROQ_MODEL if Groq retires it - the endpoint will log the
-// "model not found" error rather than silently switching to anything else.
-const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
+// ── The providers ─────────────────────────────────────────────────────────
+//
+// Gemini. The model id is the small fast one: the chat asks short questions
+// about a small catalogue, and the "lite" model answers those quickest and
+// cheapest. Override with GEMINI_MODEL if Google retires it.
+//
+// The key goes in the `x-goog-api-key` header rather than the `?key=` query
+// string, because a query string is the part of a request that ends up in
+// access logs.
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+// Groq. The model id is the one this key can actually reach - the old
+// `llama-3.1-8b-instant` has been retired from the plan and now answers 404.
+// Override with GROQ_MODEL if Groq retires this one too - the endpoint will
+// log the "model not found" error rather than silently switching to anything
+// else.
+const GROQ_MODEL = process.env.GROQ_MODEL || 'qwen/qwen3.8-27b';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-// How long Groq gets to answer before we give up on it. The client's own
-// timeout is longer than this, so the server is always the one to decide -
-// the customer never waits to be told "timed out" by a stale request.
-const GROQ_TIMEOUT_MS = Number(process.env.GROQ_TIMEOUT_MS || 20000);
+// How long a provider gets to answer before we give up on it. The client's
+// own timeout is longer than this, so the server is always the one to decide
+// - the customer never waits to be told "timed out" by a stale request.
+const PROVIDER_TIMEOUT_MS = Number(process.env.CHAT_TIMEOUT_MS || 20000);
 
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_HISTORY_TURNS = 10;
@@ -156,6 +184,137 @@ const CONTACT_MESSAGE =
   + `We are open ${SITE.supportHours}. Someone will pick it up and help you directly.`;
 
 const sanitizeSessionId = (value) => (value || '').toString().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+
+// ── Asking a provider ─────────────────────────────────────────────────────
+//
+// Each provider takes the same thing - the system instruction, the recent
+// conversation and the customer's message - and returns the answer as a
+// string. Anything that goes wrong (no key, no quota, the model is busy, the
+// request took too long) comes back as { error } rather than an exception, so
+// the caller can try the next provider.
+
+/** One HTTP request with a deadline of its own. */
+async function fetchWithTimeout(url, options, timeoutMs = PROVIDER_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Gemini.
+ *
+ * The API takes the system instruction separately from the conversation, and
+ * calls the assistant turn "model" rather than "assistant".
+ */
+async function askGemini(system, history, message) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return { error: 'no_key' };
+
+  const contents = [
+    ...history.map(h => ({
+      role: h.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: h.content }],
+    })),
+    { role: 'user', parts: [{ text: message }] },
+  ];
+
+  let res;
+  try {
+    res = await fetchWithTimeout(GEMINI_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        // The key travels in a header, not in the URL, so it never reaches an
+        // access log.
+        'x-goog-api-key': key,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents,
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: MAX_OUTPUT_TOKENS,
+        },
+      }),
+    });
+  } catch (err) {
+    return { error: err?.name === 'AbortError' ? 'timeout' : 'network' };
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error('Gemini API error:', res.status, data?.error?.message || `HTTP ${res.status}`);
+    return { error: res.status === 429 ? 'quota' : 'upstream', status: res.status };
+  }
+
+  // The answer can be split across several parts, and a "thinking" model may
+  // include a part with no text - those are skipped.
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const text = parts.map(p => p.text || '').join('').trim();
+  if (!text) return { error: 'empty' };
+  return { text };
+}
+
+/** Groq, on its OpenAI-compatible endpoint. */
+async function askGroq(system, history, message) {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return { error: 'no_key' };
+
+  let res;
+  try {
+    res = await fetchWithTimeout(GROQ_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [
+          { role: 'system', content: system },
+          ...history,
+          { role: 'user', content: message },
+        ],
+        temperature: 0.4,
+        max_tokens: MAX_OUTPUT_TOKENS,
+      }),
+    });
+  } catch (err) {
+    return { error: err?.name === 'AbortError' ? 'timeout' : 'network' };
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error('Groq API error:', res.status, data?.error?.message || `HTTP ${res.status}`);
+    return { error: res.status === 429 ? 'quota' : 'upstream', status: res.status };
+  }
+
+  const text = data?.choices?.[0]?.message?.content?.trim();
+  if (!text) return { error: 'empty' };
+  return { text };
+}
+
+/**
+ * The providers to try, in order.
+ *
+ * CHAT_PROVIDER pins the first choice ('gemini' or 'groq'); the other is
+ * still tried if the first one fails. With nothing set, whichever key is
+ * present is used - Gemini first, because that is the key this shop has.
+ */
+function providerChain() {
+  const gemini = { name: 'gemini', model: GEMINI_MODEL, ask: askGemini };
+  const groq = { name: 'groq', model: GROQ_MODEL, ask: askGroq };
+
+  const pinned = (process.env.CHAT_PROVIDER || '').trim().toLowerCase();
+  if (pinned === 'gemini') return [gemini, groq];
+  if (pinned === 'groq') return [groq, gemini];
+  if (process.env.GEMINI_API_KEY) return [gemini, groq];
+  return [groq, gemini];
+}
 
 // ── Conversations ─────────────────────────────────────────────────────────
 // A conversation is found by its session id - a random string the browser
@@ -311,10 +470,10 @@ export default async function handler(req, res) {
     const sessionId = sanitizeSessionId(body.sessionId);
     const clientMessageId = (body.clientMessageId || '').toString().slice(0, 80) || null;
 
-    // The key is missing - the site has not been set up with Groq yet. Say so
-    // plainly, and point at the shop, instead of pretending.
-    if (!process.env.GROQ_API_KEY) {
-      console.error('chat: GROQ_API_KEY is not set in the environment.');
+    // No provider key at all - the site has not been set up with an AI yet. Say
+    // so plainly, and point at the shop, instead of pretending.
+    if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) {
+      console.error('chat: neither GEMINI_API_KEY nor GROQ_API_KEY is set in the environment.');
       res.status(503).json({ ok: false, error: UNAVAILABLE_MESSAGE, unavailable: true });
       return;
     }
@@ -382,62 +541,46 @@ export default async function handler(req, res) {
     }
 
     const catalog = await getCatalog();
+    const system = buildSystemInstruction(catalog);
 
-    // Groq is given a deadline of its own. Without one, an upstream that
+    // ── Ask the assistant ───────────────────────────────────────────────
+    //
+    // The providers are tried in order. Each one is given a deadline of its
+    // own (inside askGemini / askGroq) - without one, an upstream that
     // accepts the connection and then stalls holds the whole function open
-    // until Vercel's own limit - and the customer watches a spinner for ten
+    // until Vercel's own limit, and the customer watches a spinner for ten
     // seconds before being told nothing.
-    const groqController = new AbortController();
-    const groqTimer = setTimeout(() => groqController.abort(), GROQ_TIMEOUT_MS);
-    let groqRes;
-    try {
-      groqRes = await fetch(GROQ_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-        },
-        signal: groqController.signal,
-        body: JSON.stringify({
-          model: GROQ_MODEL,
-          messages: [
-            { role: 'system', content: buildSystemInstruction(catalog) },
-            ...cleanHistory,
-            { role: 'user', content: cleanMessage },
-          ],
-          temperature: 0.4,
-          max_tokens: MAX_OUTPUT_TOKENS,
-        }),
-      });
-    } finally {
-      clearTimeout(groqTimer);
+    //
+    // If the first provider cannot answer - its key is missing, its quota is
+    // spent, the model is busy - the next one is tried. Only when every
+    // provider has failed does the customer get the friendly message.
+    const chain = providerChain();
+    let reply = null;
+    let usedModel = null;
+    let lastFailure = null;
+
+    for (const provider of chain) {
+      const result = await provider.ask(system, cleanHistory, cleanMessage);
+      if (result.text) {
+        reply = result.text;
+        usedModel = provider.model;
+        break;
+      }
+      lastFailure = result;
+      console.error(`chat: ${provider.name} could not answer (${result.error}${result.status ? `, HTTP ${result.status}` : ''})`);
     }
 
-    const data = await groqRes.json().catch(() => ({}));
-
-    if (!groqRes.ok) {
-      const detail = data?.error?.message || `HTTP ${groqRes.status}`;
-      console.error('Groq API error:', groqRes.status, detail);
-
-      // 429 = the free-tier quota (per minute or per day) is spent. 400 with a
-      // "model" complaint = the model id was retired. Both are shown to the
-      // customer as the same friendly "try again" message - never a fake reply.
-      const quota = groqRes.status === 429;
+    if (!reply) {
+      // Every provider failed. 429 = the free-tier quota (per minute or per
+      // day) is spent; a 400 with a "model" complaint = the model id was
+      // retired. Both are shown to the customer as the same friendly "try
+      // again" message - never a fake reply.
+      const quota = lastFailure?.error === 'quota';
       res.status(503).json({
         ok: false,
         error: UNAVAILABLE_MESSAGE,
         unavailable: true,
         ...(quota ? { reason: 'rate_limited' } : {}),
-      });
-      return;
-    }
-
-    const reply = data?.choices?.[0]?.message?.content?.trim();
-    if (!reply) {
-      res.status(200).json({
-        ok: true,
-        reply: `Sorry, I could not quite answer that - could you rephrase, or DM us on Instagram @${SITE.instagramHandle.replace('@', '')}?`,
-        conversationId,
       });
       return;
     }
@@ -461,7 +604,7 @@ export default async function handler(req, res) {
       }
     }
 
-    res.status(200).json({ ok: true, reply, conversationId, messageId, createdAt, model: GROQ_MODEL });
+    res.status(200).json({ ok: true, reply, conversationId, messageId, createdAt, model: usedModel });
   } catch (err) {
     console.error('chat handler failed:', err);
     // An aborted request is an upstream that stopped answering, not a crash.

@@ -1,19 +1,19 @@
-# The AI chat assistant - Groq free tier, on Firestore
+# The AI chat assistant - Gemini and Groq, free tier, on Firestore
 
 The floating chat button on every page. It answers questions about the shop
 using the site's **real** product data, keeps the conversation, and lets a
 human take over.
 
 ```
-Customer's browser                Vercel                    Groq (free tier)
+Customer's browser                Vercel                 Gemini / Groq (free tier)
      │                              │                            │
      ├── POST /api/chat ───────────►│                            │
-     │   { message, sessionId }     ├── GET chat.completions ───►│
+     │   { message, sessionId }     ├── generateContent ────────►│
      │                              │◄─── the answer ────────────┤
      │◄── { reply } ────────────────┤                            │
      │                              │                            │
-     ├── onSnapshot ──► Firestore ◄─┤ writes chatConversations   │
-     │   (live admin replies)       │ and chatMessages          │
+     ├── GET ?action=history ──────►│ (Admin SDK - bypasses the   │
+     │   (live admin replies)       │  Firestore rules)          │
 ```
 
 ---
@@ -22,7 +22,24 @@ Customer's browser                Vercel                    Groq (free tier)
 
 There is exactly **one** credential to set, and one thing to publish.
 
-### 1. The Groq API key (free) - required
+### 1. An AI provider key (free) - required
+
+Either one is enough. The shop currently uses **Gemini** as the main provider
+and keeps **Groq** as a spare, so a busy afternoon at one does not take the
+assistant offline.
+
+**Gemini (the one this site uses)**
+
+1. Go to <https://aistudio.google.com/apikey> and sign in with a Google
+   account.
+2. Press **Create API key** and copy it.
+3. In Vercel: **your project → Settings → Environment Variables → Add**
+   - Name: `GEMINI_API_KEY`
+   - Value: `AQ.…`
+   - Environment: **Production** (tick Preview too, if you want the preview
+     deployments to work).
+
+**Groq (the spare)**
 
 1. Go to <https://console.groq.com/keys> and sign up (a GitHub or Google
    account is enough).
@@ -30,32 +47,49 @@ There is exactly **one** credential to set, and one thing to publish.
 3. In Vercel: **your project → Settings → Environment Variables → Add**
    - Name: `GROQ_API_KEY`
    - Value: `gsk_…`
-   - Environment: **Production** (tick Preview too, if you want the preview
-     deployments to work).
+   - Environment: **Production**.
 
-**This key is free.** Groq's free plan needs no card and no paid tier. The
-requests cost nothing. Nothing in this code can ever fall back to a paid
-provider - there is no paid provider configured anywhere.
-
-Optional, if Groq retires the model in future:
+**Both keys are free.** Neither plan needs a card. Nothing in this code can
+ever fall back to a paid provider - there is no paid provider configured
+anywhere.
 
 | Variable | Default | What it is |
 |---|---|---|
-| `GROQ_MODEL` | `llama-3.1-8b-instant` | The free-tier chat model |
+| `GEMINI_API_KEY` | - | The Gemini key. Without it, Groq is used instead |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | The small fast Gemini model |
+| `GROQ_API_KEY` | - | The Groq key. Without it, Gemini is used instead |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | The Groq model this key can reach |
+| `CHAT_PROVIDER` | - | `gemini` or `groq` - pins which one is tried first |
+| `CHAT_TIMEOUT_MS` | `20000` | How long a provider gets to answer |
 | `CHAT_DAILY_BUDGET` | `800` | How many answers the whole site may give per day |
+
+**Which provider answers** is decided by `CHAT_PROVIDER`, or by whichever key
+is actually set (Gemini first, because that is the key this shop has). If the
+provider in front fails - the key is missing, the quota is spent, the model
+is busy - the other one is tried before the customer is told anything. A
+failure is never shown as an answer.
 
 ### 2. The Firestore rules - required for the chat to remember and for the
 admin panel to work
 
-The chat stores two collections that the repo's rules file knows about but
-the live database does not yet. Publish them:
+The repo's rules file is [`firestore.rules`](../firestore.rules). To publish
+them from a machine with the Firebase CLI logged in:
 
 ```
 firebase deploy --only firestore:rules
 ```
 
-or paste [`firestore.rules`](../firestore.rules) into **Firebase Console →
-Firestore Database → Rules → Publish**.
+or paste the file into **Firebase Console → Firestore Database → Rules →
+Publish**.
+
+There is also a script that does it with the service account, without any
+interactive login:
+
+```
+node scripts/publish-firebase-rules.mjs
+```
+
+It prints the previous ruleset name so the change can be rolled back.
 
 Until that is done:
 - the chat still answers (the assistant's answers do not need Firestore),
@@ -71,10 +105,9 @@ does not send email.
 
 ## The free tier, and its limits
 
-Groq's free plan (developer plan) is per **organisation**, and the limits are
-per model. The model this site uses, `llama-3.1-8b-instant`, is one of the
-free-tier models. Two guards sit in front of it so the quota cannot be
-burned by accident:
+Both free plans cap requests per **organisation**, and the limits are per
+model. Two guards sit in front of them so the quota cannot be burned by
+accident:
 
 | Guard | Where | What it does |
 |---|---|---|
