@@ -58,8 +58,10 @@ Open TODOs are marked `TODO(owner)` in `src/data/site.js` (phone number, founder
 ```powershell
 npm run build            # prerenders every route and writes the crawl files
 npm run check:imports    # every relative import resolves (catches server-only typos)
+npm run check:products   # every product's built page agrees with the catalogue it was built from
 npm run check:seo        # validates the BUILT output in dist/
 npm run check:schema     # every page's JSON-LD: types, required fields, no duplicates, price matches
+npm run check:ids        # no JSON-LD duplicated, and no entity described two different ways
 npm run check:sitemap    # the sitemap parses, has no duplicates and only lists built pages
 npm run check:faq        # the FAQ data and the FAQPage schema agree; --built also checks dist/faq
 npm run check:payment    # the advance/COD split, and the guards against a tampered request

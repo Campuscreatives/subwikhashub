@@ -15,6 +15,13 @@
 //
 // It also lists what is MISSING for each product, so the gaps are visible
 // rather than silently absent.
+//
+// The catalogue it compares against is the one the BUILD used, not the static
+// one in src/data/products.js. When the owner edits a product in the admin
+// panel, the edited version is what the site shows and what the build
+// prerenders - so that is what the built page must match. The build writes the
+// catalogue it used to dist/build-catalogue.json, and this reads it from
+// there; without that file it falls back to the static catalogue.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +37,22 @@ if (!fs.existsSync(dist)) {
   process.exit(1);
 }
 
+// The catalogue this build used.
+let catalogue = products;
+let catalogueSource = 'the static catalogue (src/data/products.js)';
+const catalogueFile = path.join(dist, 'build-catalogue.json');
+if (fs.existsSync(catalogueFile)) {
+  try {
+    const built = JSON.parse(fs.readFileSync(catalogueFile, 'utf8'));
+    if (Array.isArray(built.products) && built.products.length) {
+      catalogue = built.products;
+      catalogueSource = `the catalogue this build used (${built.source}, ${built.firestoreCount} from Firestore)`;
+    }
+  } catch (err) {
+    console.error(`check-products: could not read ${catalogueFile} (${err.message}) - using the static catalogue.`);
+  }
+}
+
 const problems = [];
 const gaps = [];
 const titles = new Map();
@@ -37,7 +60,11 @@ const descriptions = new Map();
 
 const labelFor = (slug) => categories.find(c => c.id === slug)?.label || slug;
 
-for (const p of products) {
+// An image is either a file in the site (/images/x.webp) or an absolute URL
+// (an admin's Cloudinary photo). Both end up absolute in the schema.
+const absoluteImage = (src) => (/^https?:\/\//i.test(src) ? src : `${SITE_URL}${src}`);
+
+for (const p of catalogue) {
   const file = path.join(dist, 'product', p.slug, 'index.html');
   const where = `product/${p.slug}`;
 
@@ -90,7 +117,7 @@ for (const p of products) {
   // and simply has no `image` in its schema - pointing a search engine at a
   // file that is not there would be worse than pointing it at nothing.
   const images = (schema.image || []).map(String);
-  const expected = goodImages(p).map((src) => `${SITE_URL}${src}`);
+  const expected = goodImages(p).map(absoluteImage);
   if (expected.length === 0) {
     if (images.length) problems.push(`${where}: the schema has images but the product has none that exist`);
   } else {
@@ -144,7 +171,13 @@ for (const p of products) {
   const missing = [];
   if (!p.description) missing.push('description');
   if (!p.images?.length) missing.push('images');
-  else if (!fs.existsSync(path.join(root, 'public', p.images[0].replace(/^\//, '')))) missing.push(`image file ${p.images[0]}`);
+  // A photo the admin uploaded lives on Cloudinary, so it is already a full
+  // URL and there is no file in public/ to look for. Only a local path can be
+  // missing.
+  else if (!/^https?:\/\//i.test(p.images[0])
+    && !fs.existsSync(path.join(root, 'public', p.images[0].replace(/^\//, '')))) {
+    missing.push(`image file ${p.images[0]}`);
+  }
   if (!p.customOptions?.length && !p.variants?.length && p.customizable) missing.push('customization options');
   if (!p.includes?.length) missing.push('what is included');
   if (!p.deliveryDays) missing.push('making time');
@@ -157,8 +190,9 @@ for (const p of products) {
   if (!shown.has(lowShown)) problems.push(`${where}: the page never shows ${lowShown}`);
 }
 
-console.log(`check-products: ${products.length} products audited against their built pages`);
-console.log(`  unique titles: ${titles.size}/${products.length} · unique descriptions: ${descriptions.size}/${products.length}`);
+console.log(`check-products: ${catalogue.length} products audited against their built pages`);
+console.log(`  catalogue: ${catalogueSource}`);
+console.log(`  unique titles: ${titles.size}/${catalogue.length} · unique descriptions: ${descriptions.size}/${catalogue.length}`);
 
 if (gaps.length) {
   console.log(`\nProducts with missing information (${gaps.length}):`);

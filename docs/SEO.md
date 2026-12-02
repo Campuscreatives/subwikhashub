@@ -138,6 +138,26 @@ What that means, without overselling it:
 The fix, when a product matters, is to redeploy. There is no cron and no webhook in this
 codebase that rebuilds the site when a product is added.
 
+### The catalogue the build used
+
+The build writes `dist/build-catalogue.json`: the merged catalogue it actually prerendered
+from, with only the fields the site shows. `npm run check:products` reads it from there,
+so a product the owner has edited in the admin panel is compared against the **edited**
+version rather than the static one - otherwise every admin edit would look like a
+mismatch. If the file is missing, the check falls back to the static catalogue.
+
+### What the admin still has to fill in
+
+`check:products` reports what a product is missing rather than silently passing over it.
+Right now it reports:
+
+- five admin-created products say `customizable: true` but list no customization
+  options - the page cannot tell the customer what they can choose;
+- `customized-bouquet` lists no "what is included";
+- `custom-fridge-magnet` has no photograph (`/images/magnet-1.webp` is not in the repo)
+  and is marked out of stock, so its Product schema has no `image` and its offer says
+  `OutOfStock`. Google needs that photograph before it will show a product result.
+
 ## The production domain
 
 Every URL that a machine reads is absolute and on `https://subwikha.campuscreatives.in`:
@@ -155,6 +175,8 @@ Every URL that a machine reads is absolute and on `https://subwikha.campuscreati
 ```
 npm run check:seo        # validates the BUILT output in dist/
 npm run check:schema     # every page's JSON-LD: types, required fields, no duplicates, price matches
+npm run check:ids        # no JSON-LD duplicated, and no entity described two different ways
+npm run check:products   # every product's built page agrees with the catalogue it was built from
 npm run check:sitemap    # the sitemap parses, has no duplicates and only lists built pages
 npm run check:faq        # the FAQ data and the FAQPage schema agree; --built also checks dist/faq
 npm run check:seo:live   # the same checks, plus a live fetch of robots/sitemap/llms + a 404 test
@@ -162,6 +184,15 @@ npm run check:seo:live   # the same checks, plus a live fetch of robots/sitemap/
 
 `check:seo:live` points at the deployed site, so it is the one that answers "is it live
 yet" rather than "is the build right".
+
+`check:ids` is the one that looks at the whole site at once. `check:schema` looks at one
+page at a time, so it cannot see that the blog index and a guide's own page describe the
+same `@id` two slightly different ways - which is the kind of conflict a search engine
+complains about when it merges two descriptions of one thing. `check:ids` fails the build
+when that happens, and when the same JSON-LD block is written twice on one page (the
+prerender and React both writing it). A site-wide entity - the Organization, the store,
+the website, the founder - IS defined on several pages, and that is how the pages connect
+to it; `check:ids` only complains when a repeat describes the entity differently.
 
 ## What still needs a human
 

@@ -103,6 +103,33 @@ try {
     ...staticProducts.filter(sp => !firestoreProducts.some(fp => fp.slug === sp.slug)),
   ];
 
+  // Write the catalogue this build actually used, so the checks that compare a
+  // built page against the catalogue compare it against the RIGHT one. Without
+  // this, a product the owner has edited in the admin panel would look like a
+  // mismatch, because the check would still be holding the static catalogue.
+  //
+  // Only the fields the site shows are written: this file is served with the
+  // site, and there is no reason to publish the stock count or the provenance
+  // of a product along with it.
+  const PUBLIC_FIELDS = [
+    'name', 'slug', 'category', 'description', 'tagline', 'price', 'priceVariants',
+    'originalPrice', 'images', 'inStock', 'customizable', 'customOptions', 'variants',
+    'includes', 'deliveryDays', 'occasion', 'badge',
+  ];
+  fs.writeFileSync(
+    path.join(dist, 'build-catalogue.json'),
+    JSON.stringify({
+      builtAt: new Date().toISOString(),
+      source: firestoreProducts.length ? 'static + Firestore' : 'static only',
+      firestoreCount: firestoreProducts.length,
+      products: mergedProductList.map((p) => {
+        const out = {};
+        for (const key of PUBLIC_FIELDS) if (p[key] !== undefined) out[key] = p[key];
+        return out;
+      }),
+    }, null, 2),
+  );
+
   const routes = buildRoutes(mergedProductList);
   const notFound = buildNotFound();
   const problems = [];
