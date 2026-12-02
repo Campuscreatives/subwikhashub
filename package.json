@@ -15,6 +15,7 @@
     "check:seo": "node scripts/seo-check.mjs",
     "check:sitemap": "node scripts/check-sitemap.mjs",
     "check:schema": "node scripts/check-schema.mjs",
+    "check:ids": "node scripts/check-schema-ids.mjs",
     "check:tdz": "node scripts/check-tdz.mjs",
     "check:products": "node scripts/check-products.mjs",
     "check:payment": "node scripts/check-payment.mjs",

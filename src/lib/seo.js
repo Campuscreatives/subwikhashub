@@ -159,6 +159,36 @@ export function contactPageSchema() {
 }
 
 /**
+ * One guide, described once.
+ *
+ * The blog index lists every guide AND each guide has its own page, so the
+ * same @id would otherwise be defined twice with slightly different
+ * properties - which is exactly the kind of conflict a search engine
+ * complains about when it merges two descriptions of one thing. Both places
+ * use this one definition, so they cannot disagree.
+ */
+export function blogPostingSchema(post) {
+  return {
+    '@type': ['Article', 'BlogPosting'],
+    '@id': abs(`/blog/${post.slug}#article`),
+    url: abs(`/blog/${post.slug}`),
+    headline: post.title,
+    description: post.metaDescription,
+    image: abs(post.image),
+    datePublished: post.date,
+    dateModified: post.updatedDate || post.date,
+    mainEntityOfPage: { '@id': abs(`/blog/${post.slug}#article`) },
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': abs('/#website') },
+    // The guides are written by the shop itself, so the shop is the author.
+    // There is no separate named author with a profile page, and inventing one
+    // would be a fake author profile - so the Organization is named instead.
+    author: { '@id': abs('/#organization') },
+    publisher: { '@id': abs('/#organization') },
+  };
+}
+
+/**
  * The blog index - a Blog, with every guide it holds. This is what tells a
  * search engine that these are guides about gifting rather than nine
  * unrelated pages.
@@ -175,19 +205,7 @@ export function blogIndexSchema(posts) {
     isPartOf: { '@id': abs('/#website') },
     publisher: { '@id': abs('/#organization') },
     author: { '@id': abs('/#organization') },
-    blogPost: posts.map((p) => ({
-      '@type': 'BlogPosting',
-      '@id': abs(`/blog/${p.slug}#article`),
-      url: abs(`/blog/${p.slug}`),
-      headline: p.title,
-      description: p.metaDescription,
-      image: abs(p.image),
-      datePublished: p.date,
-      dateModified: p.updatedDate || p.date,
-      author: { '@id': abs('/#organization') },
-      publisher: { '@id': abs('/#organization') },
-      mainEntityOfPage: { '@id': abs(`/blog/${p.slug}#article`) },
-    })),
+    blogPost: posts.map((p) => blogPostingSchema(p)),
   };
 }
 
@@ -436,24 +454,8 @@ export function productSchema(p, { outOfStock, rating } = {}) {
 export function articleSchema(post) {
   return {
     '@context': 'https://schema.org',
-    // BlogPosting is the more specific type for a guide; Article stays in the
-    // list so both are recognised.
-    '@type': ['Article', 'BlogPosting'],
-    '@id': abs(`/blog/${post.slug}#article`),
-    url: abs(`/blog/${post.slug}`),
-    headline: post.title,
-    description: post.metaDescription,
-    image: abs(post.image),
-    datePublished: post.date,
-    dateModified: post.updatedDate || post.date,
-    mainEntityOfPage: { '@id': abs(`/blog/${post.slug}#article`) },
-    inLanguage: 'en-IN',
-    isPartOf: { '@id': abs('/#website') },
-    // The guides are written by the shop itself, so the shop is the author.
-    // There is no separate named author with a profile page, and inventing one
-    // would be a fake author profile - so the Organization is named instead.
-    author: { '@id': abs('/#organization') },
-    publisher: { '@id': abs('/#organization') },
+    // The same definition the blog index uses - see blogPostingSchema.
+    ...blogPostingSchema(post),
   };
 }
 
