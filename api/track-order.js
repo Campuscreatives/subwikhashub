@@ -47,6 +47,13 @@ export default async function handler(req, res) {
       orderId: order.orderId,
       items: (order.items || []).map(i => ({ name: i.name, qty: i.qty })),
       grandTotal: order.grandTotal,
+      // What the customer still has to pay on delivery - their own order,
+      // already identified by the order id and phone number, so this is
+      // their own money and their own balance.
+      advanceAmount: order.advanceAmount ?? order.grandTotal,
+      codAmount: order.codAmount ?? 0,
+      paymentMethod: order.paymentMethod || 'FULL_PREPAID',
+      codStatus: order.codStatus || 'NOT_APPLICABLE',
       // Only the order TYPE is exposed - never the recipient's name, address or
       // phone number, and never the buyer's details.
       orderType: normalizeOrderType(order.orderType),

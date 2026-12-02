@@ -31,6 +31,9 @@ export default function OrderSuccess() {
   const recipient = state?.recipient;
   const isSurprise = Boolean(state?.isSurpriseGift);
   const hideIdentity = Boolean(state?.hideSenderIdentity);
+  // A part-paid order still has a balance to pay on delivery. A full-payment
+  // order has nothing outstanding, so the COD notice is not shown at all.
+  const hasBalance = Number(state?.codAmount) > 0;
 
   useEffect(() => {
     if (!state) return;
@@ -156,9 +159,21 @@ export default function OrderSuccess() {
             <span className={styles.orderValue}>{state.orderId}</span>
           </div>
           <div className={styles.orderRow}>
-            <span>Amount Paid</span>
+            <span>Order Total</span>
             <span className={styles.orderAmount}>₹{state.total?.toLocaleString('en-IN')}</span>
           </div>
+          {hasBalance && (
+            <>
+              <div className={styles.orderRow}>
+                <span>Advance Paid ({state.advancePercent}% advance)</span>
+                <span className={styles.orderValue}>₹{state.advanceAmount?.toLocaleString('en-IN')}</span>
+              </div>
+              <div className={styles.orderRow}>
+                <span>Due on Delivery</span>
+                <span className={styles.codDue}>₹{state.codAmount?.toLocaleString('en-IN')}</span>
+              </div>
+            </>
+          )}
           <div className={styles.orderRow}>
             <span>{isGift ? 'Delivering To' : 'Deliver To'}</span>
             <span className={styles.orderValue}>
@@ -174,6 +189,24 @@ export default function OrderSuccess() {
             </div>
           )}
         </div>
+
+        {/* The advance receipt - only when there is a balance still to pay. */}
+        {hasBalance && (
+          <div className={styles.codNotice}>
+            <span className={styles.codNoticeIcon} aria-hidden="true">💵</span>
+            <div className={styles.codNoticeBody}>
+              <p className={styles.codNoticeTitle}>
+                Your order has been confirmed! We received your advance payment of ₹{state.advanceAmount?.toLocaleString('en-IN')}.
+              </p>
+              <p className={styles.codNoticeText}>
+                Please pay the remaining ₹{state.codAmount?.toLocaleString('en-IN')} when your order is delivered.
+              </p>
+              <p className={styles.codNoticeHint}>
+                Our delivery partner will collect it in cash. Please keep the exact amount ready - it makes the handover quicker.
+              </p>
+            </div>
+          </div>
+        )}
 
         {isGift && state.giftMessage?.trim() && (
           <div className={styles.giftNote}>

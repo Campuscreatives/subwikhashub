@@ -5,6 +5,9 @@ import toast from 'react-hot-toast';
 import { db } from '../../firebase';
 import { useAdminAuth } from '../../hooks/useAdminAuth';
 import { isGiftOrder, isSurpriseGiftOrder, GIFT_RECIPIENTS_COLLECTION } from '../../lib/giftOrders';
+// The payment plan - so the list shows the advance and the balance from the
+// same numbers the order records.
+import { outstandingBalance } from '../../lib/paymentPlan';
 import styles from './AdminOrders.module.css';
 
 const STATUS_LABELS = { paid: 'New Order', processing: 'Processing', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
@@ -105,7 +108,16 @@ export default function AdminOrders() {
 
   const stats = {
     total: orders.length,
+    // What the orders are worth in total. For a part-paid order this includes
+    // the balance that has not been collected yet - it is the order value,
+    // not the cash in hand. The two are separated below.
     revenue: orders.reduce((sum, o) => sum + (o.grandTotal || 0), 0),
+    // The money actually received online: the advance on a part-paid order,
+    // the whole total on a paid-in-full one.
+    collected: orders.reduce((sum, o) => sum + (o.advanceAmount ?? o.grandTotal ?? 0), 0),
+    // The cash still to be collected at the door.
+    codDue: orders.reduce((sum, o) => sum + outstandingBalance(o), 0),
+    codOrders: orders.filter(o => outstandingBalance(o) > 0).length,
     newOrders: orders.filter(o => o.status === 'paid').length,
     processing: orders.filter(o => o.status === 'processing').length,
     shipped: orders.filter(o => o.status === 'shipped').length,
@@ -187,6 +199,8 @@ export default function AdminOrders() {
         <div className={styles.statsRow}>
           <StatCard label="Total Orders" value={stats.total} />
           <StatCard label="Total Revenue" value={`₹${stats.revenue.toLocaleString('en-IN')}`} highlight />
+          <StatCard label="Collected Online" value={`₹${stats.collected.toLocaleString('en-IN')}`} color="#4ade80" />
+          <StatCard label="COD Due" value={`₹${stats.codDue.toLocaleString('en-IN')}`} color="#f5a623" />
           <StatCard label="New Orders" value={stats.newOrders} color="#c9a84c" />
           <StatCard label="Processing" value={stats.processing} color="#6c8ebf" />
           <StatCard label="Shipped" value={stats.shipped} color="#f5a623" />
@@ -267,6 +281,7 @@ export default function AdminOrders() {
                   <th>Customer</th>
                   <th>Items</th>
                   <th>Total</th>
+                  <th>Payment</th>
                   <th>Photos</th>
                   <th>Date</th>
                   <th>Status</th>
@@ -308,6 +323,20 @@ export default function AdminOrders() {
                       </td>
                       <td>
                         <span className={styles.amount}>₹{(order.grandTotal || 0).toLocaleString('en-IN')}</span>
+                      </td>
+                      <td>
+                        {outstandingBalance(order) > 0 ? (
+                          <span className={styles.codBadge}>
+                            <span className={styles.codBadgeTop}>
+                              ₹{(order.advanceAmount || 0).toLocaleString('en-IN')} paid
+                            </span>
+                            <span className={styles.codBadgeSub}>
+                              ₹{(order.codAmount || 0).toLocaleString('en-IN')} on delivery
+                            </span>
+                          </span>
+                        ) : (
+                          <span className={styles.paidBadge}>Paid in full</span>
+                        )}
                       </td>
                       <td>
                         {hasPhotos ? (

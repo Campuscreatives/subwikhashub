@@ -114,10 +114,15 @@ export function renderOrderEmail(data, { adminUrl } = {}) {
     orderId, createdAt, customer = {}, items = [], subtotal, discount, deliveryCharge,
     grandTotal, paymentId, paymentStatus, deliveryMethod, deliveryZoneName, deliveryPincode,
     pickupLocation, orderType, isSurpriseGift, hideSenderIdentity, giftMessage, recipient,
+    advancePercent, advanceAmount, codAmount, paymentMethodLabel,
   } = data;
 
   const isGift = orderType === 'GIFT_ORDER';
   const isPickup = deliveryMethod === 'PICKUP';
+  // A part-paid order: an advance was taken online and a balance is still
+  // owed. The shop needs to know that before the parcel goes out, so it is
+  // called out rather than buried in the totals.
+  const isPartPaid = Number(codAmount) > 0;
 
   const itemRows = items.map(i => `
               <tr>
@@ -145,11 +150,20 @@ export function renderOrderEmail(data, { adminUrl } = {}) {
         ['Subtotal', money(subtotal)],
         ['Discount', discount > 0 ? `− ${money(discount)}` : '-'],
         ['Delivery charge', deliveryCharge > 0 ? money(deliveryCharge) : 'FREE'],
-        ['Total paid', money(grandTotal)],
+        ['Order total', money(grandTotal)],
+        ...(isPartPaid ? [
+          ['Paid online (advance)', `${money(advanceAmount)} (${advancePercent || 25}%)`],
+          ['Balance due on delivery', money(codAmount)],
+        ] : [['Paid online', money(advanceAmount ?? grandTotal)]]),
+        ['Payment method', paymentMethodLabel || 'Paid in full (online)'],
         ['Payment status', paymentStatus],
         ['Payment ID', paymentId],
         ['Order date & time', createdAt],
       ])),
+      isPartPaid ? panel('Cash on delivery', `
+              <tr><td style="padding:12px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:${TEXT};line-height:1.8;">
+                ${escapeHtml(`Collect ${money(codAmount)} in cash from the customer when the order is ${isPickup ? 'collected' : 'delivered'}. The ${money(advanceAmount)} advance has already been paid online.`)}
+              </td></tr>`) : '',
       panel('Delivery', detailRows([
         ['Method', isPickup ? '🏠 Store pickup' : '🚚 Home delivery'],
         [isPickup ? 'Pickup location' : 'Delivery zone', isPickup ? pickupLocation : deliveryZoneName],
@@ -186,9 +200,15 @@ export function renderOrderEmail(data, { adminUrl } = {}) {
     `Subtotal: ${money(subtotal)}`,
     `Discount: ${discount > 0 ? `− ${money(discount)}` : '-'}`,
     `Delivery charge: ${deliveryCharge > 0 ? money(deliveryCharge) : 'FREE'}`,
-    `Total paid: ${money(grandTotal)}`,
+    `Order total: ${money(grandTotal)}`,
+    ...(isPartPaid ? [
+      `Paid online (advance): ${money(advanceAmount)} (${advancePercent || 25}%)`,
+      `Balance due on delivery: ${money(codAmount)}`,
+    ] : [`Paid online: ${money(advanceAmount ?? grandTotal)}`]),
+    `Payment method: ${paymentMethodLabel || 'Paid in full (online)'}`,
     `Payment status: ${paymentStatus || ''}`,
     `Payment ID: ${paymentId || ''}`,
+    ...(isPartPaid ? ['', `CASH ON DELIVERY: collect ${money(codAmount)} in cash at handover.`] : []),
     '',
     'DELIVERY',
     `Method: ${isPickup ? 'Store pickup' : 'Home delivery'}`,

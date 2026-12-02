@@ -27,6 +27,13 @@ It also generates `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, `404
 invalid schema, duplicate titles, or a product image that doesn't exist in `public/`. Title (50–60) and meta
 description (140–160) length problems are printed as warnings.
 
+**Products an admin created** (the Firestore `products` collection) are included in the build too: the
+prerender fetches them, merges them over the static catalogue by slug - exactly the rule
+`src/hooks/useAllProducts.js` follows in the browser - and prerenders a page, a Product schema and a
+sitemap entry for each one. The merge needs the Firebase service account in the build environment
+(`FIREBASE_SERVICE_ACCOUNT`); without it the build prints a note and uses the static catalogue on its own.
+See [docs/SEO.md](docs/SEO.md) for what that means for indexing, and what is left for a human to do.
+
 Where to edit things (one source each - everything else derives from it):
 
 | To change… | Edit |
@@ -54,6 +61,8 @@ npm run check:imports    # every relative import resolves (catches server-only t
 npm run check:seo        # validates the BUILT output in dist/
 npm run check:schema     # every page's JSON-LD: types, required fields, no duplicates, price matches
 npm run check:sitemap    # the sitemap parses, has no duplicates and only lists built pages
+npm run check:faq        # the FAQ data and the FAQPage schema agree; --built also checks dist/faq
+npm run check:payment    # the advance/COD split, and the guards against a tampered request
 npm run check:seo:live   # the same checks, plus a live fetch of robots/sitemap/llms + a 404 test
 ```
 

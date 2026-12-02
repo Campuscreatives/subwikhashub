@@ -22,7 +22,7 @@ const STEPS = [
   {
     n: '02',
     title: 'Pay securely on the website',
-    body: 'Pay by UPI, card, net banking or any wallet through Razorpay. The order is confirmed the moment the payment goes through - no waiting for a reply, and no cash on delivery.',
+    body: 'Pay by UPI, card, net banking or any wallet through Razorpay - the whole order, or a 25% or 50% advance with the balance in cash on delivery. The order is confirmed the moment the payment goes through - no waiting for a reply.',
     cta: { to: '/faq', label: 'Payment questions' },
   },
   {

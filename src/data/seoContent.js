@@ -8,8 +8,9 @@ import { products } from './products.js';
 import { SITE, rupee, priceOf, priceText, daysText, PRICE_RANGE } from './site.js';
 import { localBlogPosts } from './blogLocal.js';
 
-const live = products.filter((p) => p.inStock !== false);
-const bySlug = (slug) => products.find((p) => p.slug === slug);
+// The catalogue a page's product list is resolved from.
+// productsForPage() takes it as an argument so the build can pass the merged
+// static + Firestore list; the static catalogue is the default.
 
 export function listStats(list) {
   const lows = list.map((p) => priceOf(p).low);
@@ -307,8 +308,18 @@ export const giftPages = [
 
 // Resolve a page's product list (live products only, so an out-of-stock item is never
 // promoted on a landing page).
-export function productsForPage(page) {
-  const list = page.slugs ? page.slugs.map(bySlug).filter(Boolean) : live.filter(page.match);
+/**
+ * The products a category or gift landing page shows.
+ *
+ * `catalogue` is the list to pick from. It defaults to the static catalogue,
+ * and the build passes the merged static + Firestore list, so a product an
+ * admin created is listed on its category page too - and so the page's
+ * ItemList schema lists exactly the products the page shows.
+ */
+export function productsForPage(page, catalogue = products) {
+  const inStock = catalogue.filter((p) => p.inStock !== false);
+  const find = (slug) => catalogue.find((p) => p.slug === slug);
+  const list = page.slugs ? page.slugs.map(find).filter(Boolean) : inStock.filter(page.match);
   return list.filter((p) => p.inStock !== false);
 }
 

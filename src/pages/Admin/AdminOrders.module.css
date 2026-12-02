@@ -402,6 +402,43 @@
   margin: 0;
 }
 
+/* ── The payment column ────────────────────────────────────────────────────
+   A part-paid order shows what was taken and what is still owed; a paid-in-
+   full order says so. The two are different facts about the money, so they
+   are never collapsed into the total column. */
+.codBadge {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  white-space: nowrap;
+}
+
+.codBadgeTop {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4ade80;
+}
+
+.codBadgeSub {
+  font-size: 0.68rem;
+  color: #f5a623;
+}
+
+.paidBadge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  white-space: nowrap;
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .content { padding: 16px; }
@@ -409,6 +446,8 @@
   .filterGroup { flex-direction: column; align-items: flex-start; gap: 6px; }
   .filterTabs { overflow-x: auto; width: 100%; }
   .search { max-width: 100%; }
-  .table th:nth-child(5),
-  .table td:nth-child(5) { display: none; }
+  /* The Photos column (now the 6th) is the one that goes - the payment
+     column beside it is what the shop needs on a phone. */
+  .table th:nth-child(6),
+  .table td:nth-child(6) { display: none; }
 }

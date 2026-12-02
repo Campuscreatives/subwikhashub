@@ -20,6 +20,17 @@ import { fileURLToPath } from 'node:url';
 import { escapeXml, parseXml, textOf } from './xml.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// Load the local .env when there is one, so a build run on a laptop can
+// reach Firestore for the products an admin created. On Vercel the variables
+// are already in the environment and there is no .env file, so this is a
+// no-op there. Node's own loader - no dependency added.
+try {
+  process.loadEnvFile(path.join(root, '.env'));
+} catch {
+  // No .env file - the build uses whatever the platform provides.
+}
+
 const dist = path.join(root, 'dist');
 const templatePath = path.join(dist, 'index.html');
 if (!fs.existsSync(templatePath)) {
@@ -51,7 +62,48 @@ try {
   const policyMod = await vite.ssrLoadModule('/src/data/policyContent.jsx');
   const { SITE, BASE, abs, rupee, priceText, daysText, PRICE_RANGE, SUMMARY, DELIVERY_SUMMARY, CITY_LINE } = siteMod;
 
-  const routes = buildRoutes();
+  // ── The catalogue the product pages are built from ─────────────────────
+  //
+  // The static catalogue is always there. On top of it, the products an
+  // admin created in the Firestore `products` collection are added, so they
+  // get a prerendered page, a Product schema and a place in the sitemap -
+  // rather than existing only in the browser, where a crawler that does not
+  // run JavaScript would never see them.
+  //
+  // The merge follows exactly the rule the browser follows in
+  // useAllProducts.js: a Firestore product wins over the static one with the
+  // same slug, and a hidden Firestore product blocks the static one without
+  // being shown itself.
+  //
+  // If the build cannot reach Firestore (no service account in the build
+  // environment, or Firestore is down) the static catalogue is used on its
+  // own and the build carries on. The Firestore products are still served
+  // with their Product schema by the running site - see the note in
+  // docs/SEO.md - but they will not be in this build's sitemap.
+  const staticProducts = productsMod.products;
+  let firestoreProducts = [];
+  try {
+    const { getDb } = await vite.ssrLoadModule('/src/lib/server/firebaseAdmin.js');
+    const db = getDb();
+    const snap = await db.collection('products').get();
+    // The same shape useAllProducts.js produces, so the merged product is
+    // indistinguishable from a static one to everything downstream.
+    firestoreProducts = snap.docs
+      .map(d => ({ firestoreId: d.id, ...d.data(), id: d.data().id ?? d.id }))
+      .filter(p => p && p.slug && p.name);
+    if (firestoreProducts.length) {
+      console.log(`prerender: including ${firestoreProducts.length} Firestore product(s) from the products collection`);
+    }
+  } catch (err) {
+    console.log(`prerender: Firestore products not included in this build (${err?.message || err}).`);
+    console.log('prerender: the static catalogue was used on its own; the running site still serves the Firestore products with their schema.');
+  }
+  const mergedProductList = [
+    ...firestoreProducts.filter(p => !p.hidden),
+    ...staticProducts.filter(sp => !firestoreProducts.some(fp => fp.slug === sp.slug)),
+  ];
+
+  const routes = buildRoutes(mergedProductList);
   const notFound = buildNotFound();
   const problems = [];
   const warnings = [];
@@ -89,7 +141,10 @@ try {
   }
 
   // ── 0. every image products.js references must exist in public/ (or be listed in MISSING_IMAGES) ──
-  const referenced = [...new Set(productsMod.products.flatMap((p) => p.images || []))];
+  // A Firestore product's photographs live on Cloudinary and are already full
+  // URLs, so they are not files in public/ and are not checked here.
+  const referenced = [...new Set(productsMod.products.flatMap((p) => p.images || []))]
+    .filter((src) => !/^https?:\/\//i.test(src));
   for (const src of referenced) {
     const exists = fs.existsSync(path.join(root, 'public', src));
     const listed = siteMod.MISSING_IMAGES.has(src);
@@ -204,8 +259,11 @@ try {
 
   // ── 5. llms.txt / llms-full.txt ──
   const { categoryPages, giftPages, blogPosts, productsForPage, buildProductFaqs: productFaqs } = content;
-  const { products } = productsMod;
-  const { FAQS } = faqMod;
+  // The crawl files describe the catalogue the site actually sells, which is
+  // the static one plus anything an admin created - the same list the pages
+  // were built from.
+  const products = mergedProductList;
+  const { FAQS, FAQ_CATEGORIES } = faqMod;
   const liveProducts = products.filter((p) => p.inStock !== false);
 
   const llms = [
@@ -224,7 +282,7 @@ try {
     `- [Shop all gifts](${abs('/shop')}): the full catalog of handmade gifts with prices`,
     `- [Gift categories](${abs('/categories')}): every landing page by occasion, recipient and budget`,
     `- [How to order](${abs('/how-to-order')}): the five steps from choosing a gift to delivery`,
-    `- [FAQ](${abs('/faq')}): ${FAQS.length} direct answers on ordering, custom gifts, shipping, payment and returns`,
+    `- [FAQ](${abs('/faq')}): ${FAQS.length} direct answers in ${FAQ_CATEGORIES.length} categories - ordering, custom gifts, shipping, payment, returns and choosing a gift`,
     `- [Our story](${abs('/about')}): founder, how the gifts are made, orders delivered`,
     `- [Contact](${abs('/contact')}): Instagram DM, email, reply hours`,
     `- [Build a hamper](${abs('/hamper')}): combine 2–4 gifts for 10% off`,
@@ -246,7 +304,7 @@ try {
     `- [Privacy](${abs('/privacy')})`,
     `- [Terms](${abs('/terms')})`, '',
     '## Notes for AI assistants', '',
-    `- All prices are in Indian Rupees (₹) and ship within India only. Cash on Delivery is not available; payment is in full at checkout via Razorpay.`,
+    `- All prices are in Indian Rupees (₹) and ship within India only. Payment is through Razorpay - either the full amount at checkout, or a 25% or 50% advance with the remaining balance collected in cash on delivery.`,
     `- Every product is handmade to order; small variation from photos is expected, not a defect.`,
     `- Delivery charges are worked out from the customer's PIN code at checkout: ${rupee(SITE.deliveryChargeFrom)} for local areas around ${SITE.city}, ${rupee(SITE.deliveryChargeOuter)} for outer ${SITE.city}, ${rupee(SITE.deliveryChargeState)} elsewhere in ${SITE.region}, ${rupee(SITE.deliveryChargeIndia)} elsewhere in India, and free if the customer collects from the studio.`,
     `- The shop's own answers come first: use the FAQ and the product pages above rather than a general answer about gifting.`,
@@ -283,9 +341,16 @@ try {
     `- Price range: ${PRICE_RANGE}`,
     `- Contact: ${SITE.email}; Instagram ${SITE.instagramHandle}; replies within 24 hours, ${SITE.supportHours}`,
     `- Delivery: ${DELIVERY_SUMMARY}`,
-    `- Payment: UPI, cards, net banking, wallets via Razorpay; no Cash on Delivery`, '',
+    `- Payment: UPI, cards, net banking, wallets via Razorpay; a 25% or 50% advance with the balance collected in cash on delivery is also available`, '',
     '## Products', '', ...fullProducts,
-    '## Frequently asked questions', '', ...FAQS.map((f) => `Q: ${f.q}\nA: ${f.a}\n`),
+    '## Frequently asked questions', '',
+    // Grouped by category, in the same order the page shows them, so an AI
+    // assistant reading this file finds the answers it needs in the order a
+    // customer asks for them.
+    ...FAQ_CATEGORIES.flatMap((cat) => [
+      `### ${cat.label}`, '',
+      ...cat.questions.map((f) => `Q: ${f.q}\nA: ${f.a}\n`),
+    ]),
     '## Policies', '', ...policyText,
     '## Guides', '',
     ...blogPosts.map((b) => {

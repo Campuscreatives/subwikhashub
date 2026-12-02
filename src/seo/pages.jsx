@@ -1,7 +1,7 @@
 import { smallSrcFor } from '../lib/imageSrcset';
 /* eslint-disable react-refresh/only-export-components -- build-time (Node/SSR) module, not a Fast Refresh boundary; page-body components live beside the route table they feed. */
 import { products, testimonials } from '../data/products.js';
-import { FAQS } from '../data/faqs.js';
+import { FAQS, FAQ_CATEGORIES, faqId } from '../data/faqs.js';
 import { policies } from '../data/policyContent.jsx';
 import {
   storyParagraphs, storyHighlight, storyThanks, milestones, values, howItsMade, aboutFacts,
@@ -192,8 +192,8 @@ function ShopBody() {
   );
 }
 
-function CategoryBody({ c }) {
-  const list = productsForPage(c);
+function CategoryBody({ c, catalogue }) {
+  const list = productsForPage(c, catalogue);
   const s = listStats(list);
   return (
     <>
@@ -209,8 +209,8 @@ function CategoryBody({ c }) {
   );
 }
 
-function GiftBody({ g }) {
-  const list = productsForPage(g);
+function GiftBody({ g, catalogue }) {
+  const list = productsForPage(g, catalogue);
   const s = listStats(list);
   return (
     <>
@@ -328,17 +328,32 @@ function ContactBody() {
 }
 
 function FaqBody() {
+  // The same questions, in the same categories and with the same ids as the
+  // live page - the crawler reads this file, the reader reads the page, and
+  // neither should get a different answer.
   return (
     <>
       <Breadcrumbs items={[HOME_CRUMB, { name: 'FAQ', path: '/faq' }]} />
       <h1>Frequently Asked Questions</h1>
       <p>Direct answers about ordering, custom gifts, shipping across India, payment, returns and gift ideas from {SITE.name}.</p>
-      {FAQS.map(({ q, a }) => (
-        <section key={q}>
-          <h2>{q}</h2>
-          <p>{a}</p>
+      <AnswerBox>{`${SITE.name} is a handmade gift studio in ${SITE.city}, ${SITE.region}, and delivers across ${SITE.countryName}. ${DELIVERY_SUMMARY} Payment is through Razorpay (UPI, cards, net banking, wallets) - you can pay the whole order at checkout, or pay an advance of 25% or 50% now and the balance in cash on delivery.`}</AnswerBox>
+      {FAQ_CATEGORIES.map((cat) => (
+        <section key={cat.id} id={`faq-category-${cat.id}`}>
+          <h2>{cat.label}</h2>
+          <p>{cat.blurb}</p>
+          {cat.questions.map((item, index) => (
+            <div key={item.q} id={faqId(cat.id, index)}>
+              <h3>{item.q}</h3>
+              <p>{item.a}</p>
+            </div>
+          ))}
         </section>
       ))}
+      <section>
+        <h2>Still have a question?</h2>
+        <p>We reply within 24 hours, {SITE.supportHours}. Call or WhatsApp {SITE.phoneDisplay}, message {SITE.instagramHandle}, or <a href="/contact">send us a note</a>.</p>
+        <p><a href="/shop">Browse the shop</a> · <a href="/gift-finder">Find a gift in seconds</a> · <a href="/shipping">Shipping</a> · <a href="/returns">Returns</a></p>
+      </section>
     </>
   );
 }
@@ -515,7 +530,22 @@ function NotFoundBody() {
 }
 
 // ───────────── route table ─────────────
-export function buildRoutes() {
+/**
+ * Every public page, with its head and its prerendered body.
+ *
+ * `productList` is the catalogue the product pages are built from. It is the
+ * static catalogue by default, and the merged static + Firestore list when
+ * the build can reach Firestore (see scripts/prerender.mjs) - so a product
+ * an admin created also gets a prerendered page, a Product schema and a
+ * place in the sitemap, instead of existing only in the browser.
+ *
+ * The merge itself lives in the build script, because that is where the
+ * Firestore list is fetched, and it follows exactly the rule the browser
+ * follows in useAllProducts.js: a Firestore product wins over the static
+ * one with the same slug, and a hidden Firestore product blocks the static
+ * one without being shown itself.
+ */
+export function buildRoutes(productList = products) {
   const R = [];
   const add = (path, head, el, files, extra = {}) =>
     R.push({ path, head, body: withShell(el), files, changefreq: 'monthly', priority: 0.7, ...extra });
@@ -524,9 +554,9 @@ export function buildRoutes() {
   add('/shop', staticHeads.shop(), <ShopBody />, ['src/data/products.js', 'src/pages/Shop/Shop.jsx'], { changefreq: 'weekly', priority: 0.9 });
   add('/categories', staticHeads.categories(), <CategoriesBody />, ['src/data/seoContent.js', 'src/pages/Categories/Categories.jsx'], { changefreq: 'weekly', priority: 0.8 });
   add('/how-to-order', staticHeads.howToOrder(), <HowToOrderBody />, ['src/data/site.js', 'src/pages/HowToOrder/HowToOrder.jsx'], { priority: 0.8 });
-  categoryPages.forEach((c) => add(`/category/${c.slug}`, categoryHead(c, productsForPage(c)), <CategoryBody c={c} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
-  giftPages.forEach((g) => add(`/gifts/${g.slug}`, giftHead(g, productsForPage(g)), <GiftBody g={g} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
-  products.forEach((p) => add(`/product/${p.slug}`, productHead(p), <ProductBody p={p} />, ['src/data/products.js'], {
+  categoryPages.forEach((c) => add(`/category/${c.slug}`, categoryHead(c, productsForPage(c, productList)), <CategoryBody c={c} catalogue={productList} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
+  giftPages.forEach((g) => add(`/gifts/${g.slug}`, giftHead(g, productsForPage(g, productList)), <GiftBody g={g} catalogue={productList} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
+  productList.forEach((p) => add(`/product/${p.slug}`, productHead(p), <ProductBody p={p} />, ['src/data/products.js'], {
     priority: 0.8,
     // The product's real photos, so they can be listed in the image sitemap -
     // image search is a genuine source of traffic for a gift shop.

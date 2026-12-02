@@ -244,10 +244,22 @@ export function webPageSchema({
   };
 }
 
-export function faqSchema(faqs) {
+/**
+ * The FAQPage schema.
+ *
+ * The questions come from `src/data/faqs.js` (or, for a product or category
+ * page, from that page's own list) - the same list the page shows, so the
+ * schema and the visible content cannot disagree.
+ *
+ * `url` is the page the FAQ appears on. It is passed in rather than assumed,
+ * because the same builder is used for /faq, for a product page's own
+ * questions and for a category page's - and each must point at itself.
+ */
+export function faqSchema(faqs, url = abs('/faq')) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    url,
     mainEntity: faqs.map(({ q, a }) => ({
       '@type': 'Question',
       name: q,
@@ -403,6 +415,9 @@ export function productSchema(p, { outOfStock, rating } = {}) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     '@id': `${url}#product`,
+    // The product's own page. Without it the entity has an @id but no
+    // addressable URL of its own.
+    url,
     name: p.name,
     ...(p.description ? { description: p.description } : {}),
     sku: p.slug,
@@ -613,6 +628,49 @@ function fitToRange(variants, min, max) {
     || [...variants].sort((a, b) => Math.abs(a.length - (min + max) / 2) - Math.abs(b.length - (min + max) / 2))[0];
 }
 
+/**
+ * Shortens a long product name on a word boundary.
+ *
+ * Some product names are long enough that no title template fits the window
+ * Google shows (roughly 60 characters). A name that is cut at a word
+ * boundary and given an ellipsis reads as an intentional title; a name cut
+ * mid-word reads as a mistake.
+ */
+function shortenName(name, maxLength) {
+  const text = String(name || '').trim();
+  if (text.length <= maxLength) return text;
+  const cut = text.slice(0, maxLength - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  const kept = lastSpace > maxLength * 0.5 ? cut.slice(0, lastSpace) : cut;
+  return `${kept.replace(/[\s\-–—,&]+$/, '')}…`;
+}
+
+/**
+ * The product's title.
+ *
+ * Most products fit one of the wording templates inside the window a search
+ * result shows. A long name fits none of them, so the name itself is
+ * shortened on a word boundary - which reads as an intentional title rather
+ * than a truncated one.
+ */
+function productTitle(p, titles) {
+  const fitted = fitToRange(titles, 50, 60);
+  if (fitted.length <= 60) return fitted;
+  return `${shortenName(p.name, 60 - suffix.length)}${suffix}`;
+}
+
+/**
+ * The product's meta description, shortened the same way when the name is
+ * long enough to push it past the window.
+ */
+function productDescription(p, descs, lead) {
+  const fitted = fitToRange(descs, 140, 160);
+  if (fitted.length <= 160) return fitted;
+  const shortName = shortenName(p.name, 60);
+  const shortLead = lead.replace(p.name, shortName);
+  return fitToRange(descs.map((d) => d.replace(lead, shortLead)), 140, 160);
+}
+
 export function productHead(p, opts = {}) {
   const { low, high } = priceOf(p);
   const priceLine = low === high ? rupee(low) : `${rupee(low)}–${rupee(high)}`;
@@ -636,8 +694,8 @@ export function productHead(p, opts = {}) {
     `${lead} Handmade to order in ${SITE.city}, ${priceLine}, ready in ${days}. Delivered across India. Secure Razorpay checkout.`,
   ];
   return head({
-    title: fitToRange(titles, 50, 60),
-    description: fitToRange(descs, 140, 160),
+    title: productTitle(p, titles),
+    description: productDescription(p, descs, lead),
     path: `/product/${p.slug}`,
     image: goodImages(p)[0],
     imageAlt: productImageAlt(p, 0),
@@ -652,7 +710,7 @@ export function productHead(p, opts = {}) {
     pageSchema: productSchema(p, opts),
     jsonLd: [
       breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(p.name, `/product/${p.slug}`)]),
-      faqSchema(buildProductFaqs(p)),
+      faqSchema(buildProductFaqs(p), abs(`/product/${p.slug}`)),
     ],
   });
 }
@@ -666,7 +724,7 @@ export function categoryHead(c, list) {
     pageSchema: itemListSchema(list, c.h1, `/category/${c.slug}`),
     jsonLd: [
       breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(c.name, `/category/${c.slug}`)]),
-      faqSchema(c.faqs || []),
+      faqSchema(c.faqs || [], abs(`/category/${c.slug}`)),
     ],
   });
 }
@@ -701,7 +759,7 @@ export function localLandingHead(page) {
     jsonLd: [
       orgAndStoreSchema(),
       breadcrumbSchema([HOME, crumb('Gift Shops in Coimbatore', '/gift-shops-in-coimbatore')]),
-      faqSchema(page.faqs),
+      faqSchema(page.faqs, abs('/gift-shops-in-coimbatore')),
     ],
   });
 }

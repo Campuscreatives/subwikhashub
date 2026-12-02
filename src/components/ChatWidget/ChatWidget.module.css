@@ -98,6 +98,10 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* The conversation scrolls on its own, and stops there. Without this, the
+     moment the reader reached the end of the chat the scroll carried on into
+     the page behind it - so the page moved while they were reading. */
+  overscroll-behavior-y: contain;
   padding: 16px;
   display: flex;
   flex-direction: column;

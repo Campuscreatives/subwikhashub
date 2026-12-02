@@ -39,7 +39,7 @@
 // customer being answered.
 import admin from 'firebase-admin';
 import { getDb } from '../src/lib/server/firebaseAdmin.js';
-import { FAQS } from '../src/data/faqs.js';
+import { FAQ_CATEGORIES } from '../src/data/faqs.js';
 import { products as staticProducts } from '../src/data/products.js';
 import { SITE } from '../src/data/site.js';
 
@@ -146,7 +146,12 @@ async function getCatalog() {
 }
 
 function buildSystemInstruction(products) {
-  const faqBlock = FAQS.map(({ q, a }) => `Q: ${q}\nA: ${a}`).join('\n\n');
+  // Grouped by category, exactly as the FAQ page groups them. The headings
+  // tell the model which part of the shop a question belongs to, which is
+  // what makes it pick the right answer instead of a similar-sounding one.
+  const faqBlock = FAQ_CATEGORIES
+    .map((cat) => `[${cat.label}]\n${cat.questions.map(({ q, a }) => `Q: ${q}\nA: ${a}`).join('\n\n')}`)
+    .join('\n\n');
   const catalogBlock = products
     .map(p => `- ${p.name} (${p.category}): ₹${p.price}${p.originalPrice ? ` (was ₹${p.originalPrice})` : ''}, delivery in ${p.deliveryDays} business days${p.customizable ? ', customizable' : ''}${p.inStock === false ? ' - CURRENTLY OUT OF STOCK, cannot be ordered right now' : ''}. ${p.tagline}`)
     .join('\n');

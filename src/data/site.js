@@ -68,7 +68,21 @@ export const SITE = {
 };
 
 export const BASE = SITE.url;
-export const abs = (path = '/') => `${BASE}${path.startsWith('/') ? path : `/${path}`}`;
+
+/**
+ * Turns a site path into a full URL.
+ *
+ * A path that is already a full URL is returned untouched. That matters:
+ * an admin-created product's photographs live on Cloudinary, and prefixing
+ * the site's domain onto one of those would produce a broken address like
+ * "https://subwikha.campuscreatives.in/https://res.cloudinary.com/…" - which
+ * would then be published in the product's schema and in the sitemap.
+ */
+export const abs = (path = '/') => {
+  const p = path == null ? '/' : String(path);
+  if (/^https?:\/\//i.test(p)) return p;
+  return `${BASE}${p.startsWith('/') ? p : `/${p}`}`;
+};
 
 export const rupee = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 

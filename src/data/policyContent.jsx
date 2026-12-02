@@ -101,9 +101,11 @@ export const policies = {
       { title: 'Products', body: <p>All products are handmade and may have slight variations in colour, size, or texture compared to photos: this is the nature of handcraft and makes each piece unique. These variations are not defects.</p> },
       { title: 'Orders & Payment', body: (
         <ul>
-          <li>All orders must be paid in full at the time of purchase via Razorpay</li>
-          <li>We do not offer Cash on Delivery</li>
-          <li>An order is confirmed only after successful payment</li>
+          <li>You can pay the whole order at checkout via Razorpay (UPI, card, net banking or wallet)</li>
+          <li>Or pay an advance of 25% or 50% now and the balance in cash when your order is delivered</li>
+          <li>Cash on delivery applies only to the remaining balance of a part-paid order - it is never the whole order</li>
+          <li>An order is confirmed only after the advance payment has gone through successfully</li>
+          <li>If a payment fails, your order stays pending and you can retry - nothing is confirmed until the money has moved</li>
         </ul>
       ) },
       { title: 'Custom Orders', body: <p>For photo keychains and personalized items, you are responsible for providing correct details (photo, name, etc.) at the time of ordering. We are not liable for errors arising from incorrect information provided by the customer.</p> },

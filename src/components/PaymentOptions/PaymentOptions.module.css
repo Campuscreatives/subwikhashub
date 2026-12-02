@@ -1,0 +1,174 @@
+/* The payment options - three cards, gold-on-black, matching the rest of the
+   checkout. */
+
+.group {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--white);
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--black-card);
+  border: 1px solid var(--black-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition), transform var(--transition);
+}
+
+.option:hover {
+  border-color: rgba(201, 168, 76, 0.4);
+  transform: translateY(-1px);
+}
+
+.optionSelected {
+  border-color: var(--gold);
+  background: rgba(201, 168, 76, 0.07);
+}
+
+.optionSelected:hover {
+  border-color: var(--gold);
+}
+
+/* The radio itself is kept for screen readers and keyboard behaviour, but the
+   card is what you see. */
+.input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.option:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.icon {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.4;
+}
+
+.optionSelected .title { color: var(--gold); }
+
+.note {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* The two amounts, side by side. */
+.amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.now,
+.later {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.now {
+  background: rgba(201, 168, 76, 0.13);
+  border: 1px solid rgba(201, 168, 76, 0.35);
+}
+
+.later {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--black-border);
+}
+
+.nowLabel,
+.laterLabel {
+  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+}
+
+.nowValue {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.laterValue {
+  font-weight: 600;
+  color: var(--white-muted);
+}
+
+/* The tick in the corner - the visible "you picked this" mark. */
+.tick {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--black-border);
+  flex-shrink: 0;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.optionSelected .tick {
+  border-color: var(--gold);
+  background: var(--gold);
+  box-shadow: inset 0 0 0 3px var(--black-card);
+}
+
+.footnote {
+  margin: 14px 0 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .option { padding: 14px; gap: 11px; }
+  .title { font-size: 0.88rem; }
+  .now,
+  .later { flex: 1; justify-content: space-between; }
+}

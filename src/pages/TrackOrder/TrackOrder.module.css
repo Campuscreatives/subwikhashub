@@ -92,6 +92,30 @@
   border-radius: 8px;
 }
 
+/* The balance still owed on delivery - shown only for a part-paid order. */
+.balanceBox {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  text-align: center;
+  background: rgba(201, 168, 76, 0.07);
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  border-radius: 8px;
+}
+
+.balanceTitle {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--gold);
+}
+
+.balanceText {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--white-muted);
+}
+
 .submitBtn {
   min-height: 48px;
 }

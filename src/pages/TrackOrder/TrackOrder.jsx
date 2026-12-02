@@ -92,6 +92,19 @@ export default function TrackOrder() {
               🎁 This is a gift order - tracked with the buyer's phone number.
             </p>
           )}
+          {/* What is still owed on delivery - only for a part-paid order. */}
+          {Number(order.codAmount) > 0 && (
+            <div className={styles.balanceBox}>
+              <p className={styles.balanceTitle}>
+                💵 ₹{Number(order.codAmount).toLocaleString('en-IN')} due on delivery
+              </p>
+              <p className={styles.balanceText}>
+                You paid ₹{Number(order.advanceAmount).toLocaleString('en-IN')} as an advance.
+                The balance is collected in cash when your order is delivered
+                {order.codStatus === 'COLLECTED' ? ' - and has now been collected.' : '.'}
+              </p>
+            </div>
+          )}
           <OrderTimeline status={order.status} />
         </div>
       )}

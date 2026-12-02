@@ -24,6 +24,13 @@ import {
   resolveDelivery,
 } from '../src/lib/delivery.js';
 import { CHECKOUT_STATUS, FOLLOW_UP_STATUS, PAYMENT_STATUS } from '../src/lib/checkoutLeads.js';
+// The payment plan - one file, so the amount charged, the amount shown and the
+// amount recorded can never disagree. The browser sends only the percentage
+// the customer chose; the split is worked out here, from the total THIS
+// function computed.
+import {
+  splitPayment, normalizeAdvancePercent,
+} from '../src/lib/paymentPlan.js';
 import { upsertCheckoutLead } from '../src/lib/server/leads.js';
 // The Admin app is set up in one place, so a service account that is missing
 // or pasted with its newlines escaped is reported clearly instead of turning
@@ -227,6 +234,7 @@ export default async function handler(req, res) {
       items, phone, referralCode, discountPercent,
       orderType, buyer, recipient, isSurpriseGift, hideSenderIdentity,
       preferredDeliveryDate, giftMessage, deliveryMethod, checkoutSessionId,
+      requestedAdvancePercent,
     } = req.body || {};
 
     if (!Array.isArray(items) || items.length === 0 || items.length > MAX_ITEMS) {
@@ -419,6 +427,19 @@ export default async function handler(req, res) {
       return;
     }
 
+    // ── The payment plan ─────────────────────────────────────────────────
+    //
+    // The customer may pay a part of the order now and the rest on delivery.
+    // The percentage they chose is normalised against the allowed list (25,
+    // 50, 100) - anything else falls back to paying in full, so a tampered
+    // request cannot produce a split that was never offered.
+    //
+    // The split is worked out HERE, from the total this function just
+    // computed from the owner's own prices and delivery zones. The browser
+    // never sends an amount, so there is nothing here for it to tamper with.
+    const plan = splitPayment(grandTotal, normalizeAdvancePercent(requestedAdvancePercent));
+    const { advanceAmount, codAmount, advancePercent, paymentMethod } = plan;
+
     // ── Save the checkout lead BEFORE the payment gateway opens ─────────
     // Everything the customer typed is captured here, so a checkout that is
     // abandoned, fails, or is closed halfway through still leaves us a lead
@@ -488,6 +509,12 @@ export default async function handler(req, res) {
         giftMessage: cleanMultiline(giftMessage, giftOrder ? MAX_GIFT_MESSAGE_LENGTH : MAX_SELF_GIFT_MESSAGE_LENGTH),
         // Money
         grandTotal,
+        // The payment plan the customer chose - so the admin knows what is
+        // still owed even if the checkout is never completed.
+        advancePercent,
+        advanceAmount,
+        codAmount,
+        paymentMethod,
         // Payment - not started yet
         paymentStatus: PAYMENT_STATUS.NOT_INITIATED,
         paymentId: null,
@@ -513,7 +540,11 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Basic ${auth}` },
       body: JSON.stringify({
-        amount: grandTotal * 100,
+        // ONLY the advance is charged online. For a full-payment order this is
+        // the whole total, exactly as before. For a part-payment order this is
+        // the advance - the balance is collected on delivery and never goes
+        // through the gateway.
+        amount: advanceAmount * 100,
         currency: 'INR',
         receipt: `rcpt_${Date.now()}`,
       }),
@@ -554,6 +585,15 @@ export default async function handler(req, res) {
       freeShippingReason,
       referralCode: freeShippingReason === 'referral' ? referralCode : null,
       grandTotal,
+      // ── The payment plan (server-computed) ──
+      // The advance being charged now, and the balance to be collected on
+      // delivery. The final order inherits these from here - this is the only
+      // place the split is decided, so the charged amount and the recorded
+      // amount can never drift apart.
+      advancePercent,
+      advanceAmount,
+      codAmount,
+      paymentMethod,
       // The checkout lead this pending order belongs to. When the payment is
       // captured, the lead is converted and linked to the order in the same
       // transaction that creates the order.
@@ -598,6 +638,13 @@ export default async function handler(req, res) {
         shipping,
         freeShippingReason,
         grandTotal,
+        // The payment plan, as the SERVER worked it out. The checkout shows
+        // these - not its own guess - so what the customer sees is exactly
+        // what is charged and exactly what is owed on delivery.
+        advancePercent,
+        advanceAmount,
+        codAmount,
+        paymentMethod,
         // The delivery decision the server made - the checkout shows these so
         // the customer sees exactly what they are paying for.
         deliveryMethod: delivery.method,

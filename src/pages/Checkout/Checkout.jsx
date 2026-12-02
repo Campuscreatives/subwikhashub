@@ -26,6 +26,10 @@ import {
   resolveDelivery,
 } from '../../lib/delivery';
 import { whatsappLink } from '../../data/site';
+// The payment plan - the same split the server works out. See
+// src/lib/paymentPlan.js for why there is only one of it.
+import { splitPayment, describePayment, FULL_ADVANCE_PERCENT } from '../../lib/paymentPlan';
+import PaymentOptions from '../../components/PaymentOptions/PaymentOptions';
 import styles from './Checkout.module.css';
 
 // Razorpay's checkout.js used to sit in index.html's <head> and load on every page -
@@ -136,6 +140,13 @@ export default function Checkout() {
   const [orderType, setOrderType] = useState(ORDER_TYPE.SELF);
   const [isSurprise, setIsSurprise] = useState(false);
   const [hideIdentity, setHideIdentity] = useState(true);
+  // ── How the order is paid ───────────────────────────────────────────────
+  // The percentage of the total paid now. 100 = pay everything up front (the
+  // way the shop has always worked); 25 or 50 = pay that much now and the
+  // balance on delivery. The amount is worked out from the order total - the
+  // customer never chooses it - and the server works it out again from its
+  // own total before charging anything.
+  const [advancePercent, setAdvancePercent] = useState(FULL_ADVANCE_PERCENT);
   const [form, setForm] = useState({
     firstName: '', lastName: '', email: '', phone: '',
     address: '', city: '', state: '', pincode: '',
@@ -231,6 +242,17 @@ export default function Checkout() {
     : (zoneCharge > 0 && hasReferral ? 'referral' : null);
   const shipping = freeShippingReason ? 0 : zoneCharge;
   const grandTotal = total - discountAmount + shipping;
+
+  // What is payable now, and what is owed on delivery.
+  //
+  // This is the DISPLAY estimate, computed from the same function the server
+  // uses. The server recomputes it from its own total before charging, and
+  // the amounts it returns are what the payment modal shows - so a customer
+  // is never charged a different number from the one they were shown.
+  const paymentPlan = describePayment(splitPayment(grandTotal, advancePercent));
+  const amountDueNow = paymentPlan?.amountDueNow ?? grandTotal;
+  const amountDueOnDelivery = paymentPlan?.amountDueOnDelivery ?? 0;
+  const isPartPayment = paymentPlan?.isCod === true;
 
   // Flatten bundle components so each product needing a photo (custom or hamper) gets its own upload slot
   const photoItems = items.flatMap(item => {
@@ -487,6 +509,10 @@ export default function Checkout() {
           checkoutSessionId: getCheckoutSessionId(items),
           referralCode: hasReferral ? refCode : null,
           discountPercent: appliedDiscountPercent || 0,
+          // The percentage the customer picked - NOT an amount. The server
+          // works out what that is worth against its own total and charges
+          // only the advance, so a tampered request cannot change the price.
+          advancePercent,
         }),
       });
       created = await res.json();
@@ -511,11 +537,14 @@ export default function Checkout() {
 
     const options = {
       key: created.keyId,
+      // The amount the SERVER charged - the advance. Not the order total.
       amount: created.amount,
       currency: created.currency,
       order_id: created.razorpayOrderId,
       name: "Subwikha's Hub",
-      description: `${items.length} Gift${items.length > 1 ? 's' : ''}: Where Memories Become Gifts`,
+      description: isPartPayment
+        ? `Advance payment (${created.breakdown?.advancePercent ?? advancePercent}%) for ${items.length} Gift${items.length > 1 ? 's' : ''}`
+        : `${items.length} Gift${items.length > 1 ? 's' : ''}: Where Memories Become Gifts`,
       image: '/logo.png',
       handler: async function (response) {
         // Photos are keyed by the server-issued Razorpay order id, so this is always
@@ -593,6 +622,13 @@ export default function Checkout() {
               orderId: verified.orderId,
               items,
               total: verified.grandTotal,
+              // The payment plan, as the SERVER worked it out - so the receipt
+              // shows the same numbers the order records, not the ones the
+              // page guessed before the order was created.
+              advancePercent: verified.advancePercent ?? created.breakdown?.advancePercent,
+              advanceAmount: verified.advanceAmount ?? created.breakdown?.advanceAmount,
+              codAmount: verified.codAmount ?? created.breakdown?.codAmount,
+              paymentMethod: verified.paymentMethod ?? created.breakdown?.paymentMethod,
               address: form,
               buyer: buildBuyer(),
               recipient: buildRecipient(),
@@ -676,7 +712,7 @@ export default function Checkout() {
       <div className={styles.header}>
         <span className="section-label">Secure Checkout</span>
         <h1 className={styles.title}>Complete Your Order</h1>
-        <p className={styles.codNotice}>⚡ We accept online payments only: no Cash on Delivery</p>
+        <p className={styles.codNotice}>⚡ Pay in full online, or pay an advance now and the balance on delivery</p>
       </div>
 
       <div className={styles.inner}>
@@ -1067,6 +1103,15 @@ export default function Checkout() {
             )}
           </div>
 
+          {/* ── Payment option ── */}
+          <div className={styles.formSection}>
+            <PaymentOptions
+              total={grandTotal}
+              value={advancePercent}
+              onChange={setAdvancePercent}
+            />
+          </div>
+
           {/* Payment Notice */}
           <div className={styles.paymentNotice}>
             <div className={styles.paymentIcon}>🔒</div>
@@ -1075,6 +1120,10 @@ export default function Checkout() {
               <p className={styles.paymentDesc}>
                 Pay with UPI, Credit/Debit Card, Net Banking, or Wallet.
                 Your payment information is encrypted and secure.
+                {isPartPayment && (
+                  <> The balance of ₹{amountDueOnDelivery.toLocaleString('en-IN')} is collected in
+                    cash when your order is delivered.</>
+                )}
               </p>
             </div>
           </div>
@@ -1086,6 +1135,8 @@ export default function Checkout() {
           >
             {loading ? (
               <span className={styles.spinner} />
+            ) : isPartPayment ? (
+              `Pay ₹${amountDueNow.toLocaleString('en-IN')} Advance Now`
             ) : (
               `Pay ₹${grandTotal.toLocaleString('en-IN')} Securely`
             )}
@@ -1181,6 +1232,18 @@ export default function Checkout() {
               <span>Total</span>
               <span className={styles.grandTotal}>₹{grandTotal.toLocaleString('en-IN')}</span>
             </div>
+            {isPartPayment && (
+              <>
+                <div className={`${styles.summaryRow} ${styles.payNowRow}`}>
+                  <span>Pay now ({paymentPlan.advancePercent}% advance)</span>
+                  <span className={styles.payNowValue}>₹{amountDueNow.toLocaleString('en-IN')}</span>
+                </div>
+                <div className={`${styles.summaryRow} ${styles.codRow}`}>
+                  <span>On delivery</span>
+                  <span className={styles.codValue}>₹{amountDueOnDelivery.toLocaleString('en-IN')}</span>
+                </div>
+              </>
+            )}
             <p className={styles.optional} style={{ marginTop: 8 }}>
               Final total (including any loyalty or referral shipping perks) is confirmed at payment.
             </p>

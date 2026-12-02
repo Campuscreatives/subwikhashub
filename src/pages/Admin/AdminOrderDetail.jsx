@@ -17,6 +17,11 @@ import {
   GIFT_RECIPIENTS_COLLECTION,
 } from '../../lib/giftOrders';
 import styles from './AdminOrderDetail.module.css';
+// The payment plan - the same vocabulary the server and the checkout use, so
+// the admin panel reads the order exactly as it was written.
+import {
+  PAYMENT_METHOD, PAYMENT_STATUS, PAYMENT_STATUS_LABELS, outstandingBalance,
+} from '../../lib/paymentPlan';
 
 const WHATSAPP_STATUS_MESSAGE = {
   paid: 'Hi! We\'ve received your order at Subwikha\'s Hub and are getting it ready. Thank you for shopping with us! 💛',
@@ -243,6 +248,42 @@ export default function AdminOrderDetail() {
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
 
+  /**
+   * Records that the cash-on-delivery balance was collected.
+   *
+   * The order's money state moves to "collected" and the order is fully
+   * paid. This is the one write on an order that is about money, so it is
+   * the one that is deliberate - a button press, with the amount on it.
+   */
+  const recordCodCollected = async () => {
+    if (!order || updating) return;
+    const amount = outstandingBalance(order);
+    if (!amount) return;
+    setUpdating(true);
+    try {
+      await updateDoc(doc(db, 'orders', orderId), {
+        codStatus: 'COLLECTED',
+        codCollectedAmount: amount,
+        codCollectedAt: serverTimestamp(),
+        paymentStatus: PAYMENT_STATUS.COD_COLLECTED,
+        updatedAt: serverTimestamp(),
+      });
+      setOrder(prev => ({
+        ...prev,
+        codStatus: 'COLLECTED',
+        codCollectedAmount: amount,
+        paymentStatus: PAYMENT_STATUS.COD_COLLECTED,
+      }));
+      toast.success(`✓ ₹${amount.toLocaleString('en-IN')} recorded as collected`, {
+        style: { background: '#111', color: '#fff', border: '1px solid rgba(201,168,76,0.3)' },
+      });
+    } catch {
+      toast.error('Could not record the collection');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   if (checking || !authed || loading) {
     return (
       <div className={styles.loadingPage}>
@@ -267,6 +308,9 @@ export default function AdminOrderDetail() {
     && order.status === 'delivered'
     && !recipientPurged
     && hasRecipientContact(recipientRecord);
+  // A part-paid order: an advance was taken online and a balance is still
+  // owed on delivery. An order with no balance was paid in full.
+  const isPartPaid = outstandingBalance(order) > 0;
 
   return (
     <div className={styles.page}>
@@ -537,6 +581,70 @@ export default function AdminOrderDetail() {
                 <InfoRow label="Grand Total" value={`₹${(order.grandTotal || 0).toLocaleString('en-IN')}`} bold gold />
               </div>
             </div>
+
+            {/* ── The payment plan ────────────────────────────────────────────
+                How the order was paid: what was taken online, what is still
+                owed on delivery, and whether that balance has been collected.
+
+                An order placed before partial payment existed has no plan -
+                it was paid in full, which is exactly what it shows. */}
+            <div className={`${styles.card} ${isPartPaid ? styles.paymentPlanCard : ''}`}>
+              <h3 className={styles.cardTitle}>
+                {isPartPaid ? '💵 Advance & Balance' : '✅ Paid in Full'}
+              </h3>
+              <div className={styles.infoList}>
+                <InfoRow label="Payment Method" value={paymentMethodLabel(order)} />
+                <InfoRow label="Payment Status" value={paymentStatusLabel(order)} />
+                {isPartPaid ? (
+                  <>
+                    <InfoRow
+                      label={`Advance (${order.advancePercent || 25}%)`}
+                      value={`₹${(order.advanceAmount || 0).toLocaleString('en-IN')}`}
+                      bold
+                    />
+                    <InfoRow
+                      label="Due on Delivery"
+                      value={`₹${(order.codAmount || 0).toLocaleString('en-IN')}`}
+                      gold
+                    />
+                    <InfoRow label="Balance Status" value={codStatusLabel(order)} />
+                    {order.codCollectedAt && (
+                      <InfoRow label="Collected On" value={formatDate(order.codCollectedAt)} />
+                    )}
+                  </>
+                ) : (
+                  <InfoRow
+                    label="Paid Online"
+                    value={`₹${(order.advanceAmount ?? order.grandTotal ?? 0).toLocaleString('en-IN')}`}
+                    bold
+                  />
+                )}
+                {order.amountMismatch && (
+                  <InfoRow label="⚠ Amount Mismatch" value={order.amountMismatch} />
+                )}
+              </div>
+
+              {isPartPaid && order.codStatus !== 'COLLECTED' && (
+                <div className={styles.codActions}>
+                  <p className={styles.cardNote}>
+                    Mark the balance as collected once you have the cash in hand at handover.
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.updateBtn}
+                    onClick={recordCodCollected}
+                    disabled={updating}
+                  >
+                    {updating ? 'Saving...' : `Record ₹${(order.codAmount || 0).toLocaleString('en-IN')} Collected`}
+                  </button>
+                </div>
+              )}
+              {isPartPaid && order.codStatus === 'COLLECTED' && (
+                <p className={styles.codCollectedNote}>
+                  ✓ The balance of ₹{(order.codAmount || 0).toLocaleString('en-IN')} was collected in full.
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Right */}
@@ -651,4 +759,32 @@ function deliverySummary(order) {
   if (order.deliveryMethod === 'PICKUP') return '🏠 Store Pickup';
   const zone = order.deliveryZoneName || 'Delivery';
   return order.deliveryPincode ? `${zone} (PIN ${order.deliveryPincode})` : zone;
+}
+
+/**
+ * How the order was paid, in words.
+ *
+ * An order placed before partial payment existed has no plan recorded - it
+ * was paid in full online, which is what it says.
+ */
+function paymentMethodLabel(order) {
+  if (!order) return 'Paid in full (online)';
+  if (order.paymentMethod === PAYMENT_METHOD.ADVANCE_COD) {
+    return `${order.advancePercent || 25}% advance + ${100 - (order.advancePercent || 25)}% on delivery`;
+  }
+  return 'Paid in full (online)';
+}
+
+/** The state of the money on the order. */
+function paymentStatusLabel(order) {
+  if (!order) return PAYMENT_STATUS_LABELS.PAID;
+  return PAYMENT_STATUS_LABELS[order.paymentStatus] || PAYMENT_STATUS_LABELS.PAID;
+}
+
+/** Whether the balance is still to be collected, or has been. */
+function codStatusLabel(order) {
+  if (!order) return '-';
+  if (order.codStatus === 'COLLECTED') return '✓ Collected in full';
+  if (order.codStatus === 'PENDING') return '⏳ Still to be collected';
+  return '-';
 }

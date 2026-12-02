@@ -1,0 +1,145 @@
+/* The search box and the category tabs. */
+
+.tools {
+  margin-bottom: 40px;
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 16px;
+  display: flex;
+  color: var(--gold);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 13px 84px 13px 44px;
+  background: var(--black-card);
+  border: 1px solid var(--black-border);
+  border-radius: 10px;
+  color: var(--white);
+  font-family: var(--font-sans);
+  font-size: 0.93rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.searchInput::placeholder { color: #6f6f6f; }
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+}
+
+/* The native clear button in some engines would sit on top of ours. */
+.searchInput::-webkit-search-cancel-button { display: none; }
+
+.clear {
+  position: absolute;
+  right: 12px;
+  padding: 4px 10px;
+  background: none;
+  border: 1px solid var(--black-border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.clear:hover { color: var(--gold); border-color: var(--gold); }
+
+.clear:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.hint {
+  padding: 5px 9px;
+  background: var(--black-card);
+  border: 1px solid var(--black-border);
+  border-radius: 6px;
+  color: #6f6f6f;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+/* The category tabs. */
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: none;
+  border: 1px solid var(--black-border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.tab:hover { color: var(--gold); border-color: rgba(212, 175, 55, 0.4); }
+
+.tab:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.tabActive {
+  background: var(--gold-muted);
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+.tabCount {
+  padding: 1px 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: #8d8d8d;
+}
+
+.tabActive .tabCount {
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--gold-light);
+}
+
+.status {
+  margin: 12px 0 0;
+  color: #6f6f6f;
+  font-size: 0.8rem;
+  min-height: 1.2em;
+}
+
+@media (max-width: 600px) {
+  .hint { display: none; }
+  .searchInput { padding: 12px 76px 12px 40px; }
+  .tab { padding: 7px 12px; font-size: 0.8rem; }
+}

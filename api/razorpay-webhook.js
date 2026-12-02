@@ -1,6 +1,10 @@
 import crypto from 'crypto';
 import { getDb, createPaidOrder } from '../src/lib/server/orderCreation.js';
 import { sendOrderNotifications } from './verify-payment.js';
+// The payment plan and the amount check - the same ones the browser path
+// uses, so both paths judge a payment the same way.
+import { splitPayment } from '../src/lib/paymentPlan.js';
+import { checkCapturedAmount } from '../src/lib/server/razorpayPayment.js';
 
 /**
  * Razorpay webhook - the safety net for the order.
@@ -97,10 +101,34 @@ export default async function handler(req, res) {
 
   try {
     const db = getDb();
+
+    // ── How much was captured? ──────────────────────────────────────────
+    //
+    // The webhook payload is signed by Razorpay, so the amount in it is
+    // trustworthy - it is Razorpay's own record of what it took. It is
+    // checked against the advance the server worked out, so an order paid
+    // less than agreed is flagged for a human rather than quietly accepted.
+    let amountMismatch = null;
+    const pendingSnap = await db.collection('pendingOrders').doc(orderId).get();
+    if (pendingSnap.exists) {
+      const pending = pendingSnap.data();
+      const expected = splitPayment(pending.grandTotal, pending.advancePercent);
+      amountMismatch = checkCapturedAmount(payment?.amount, expected.advanceAmount * 100);
+      if (amountMismatch) {
+        console.error('razorpay-webhook: captured amount does not match the amount due -', amountMismatch, {
+          orderId,
+          paymentId,
+          expected: expected.advanceAmount,
+          captured: payment?.amount,
+        });
+      }
+    }
+
     const result = await createPaidOrder(db, {
       razorpayOrderId: orderId,
       razorpayPaymentId: paymentId,
       photos: null, // the browser uploads these; the webhook has no way to know them
+      amountMismatch,
     });
 
     if (!result.alreadyProcessed) {

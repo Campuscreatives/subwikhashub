@@ -379,6 +379,15 @@ export default function ChatWidget() {
           role="dialog"
           aria-modal="true"
           aria-label="Chat with Subwikha's Hub assistant"
+          // data-lenis-prevent: the site-wide Lenis smooth-scroll listens for
+          // wheel events on the window and calls preventDefault() on them, so
+          // a wheel over the chat scrolled the PAGE behind it instead of the
+          // conversation. Lenis skips any event whose path contains an
+          // element with this attribute, which hands the wheel back to the
+          // browser - and the browser scrolls the conversation, because that
+          // is the scroll container under the pointer. The cart drawer and
+          // the admin drawer already opt out the same way.
+          data-lenis-prevent
         >
           <div className={styles.header}>
             <div className={styles.headerTitle}>

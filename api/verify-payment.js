@@ -7,6 +7,12 @@ import { sendNotification, sendCustomerEmail } from '../src/lib/server/emailServ
 import { renderOrderEmail } from '../src/lib/server/emailTemplates.js';
 import { NOTIFICATION_TYPE } from '../src/lib/emailConfig.js';
 import { SITE } from '../src/data/site.js';
+// The payment plan - used to work out what the advance SHOULD have been, so
+// the amount Razorpay actually captured can be checked against it.
+import { splitPayment } from '../src/lib/paymentPlan.js';
+// Reading the captured amount straight from Razorpay, so the amount is never
+// taken from the browser.
+import { fetchRazorpayPayment, checkCapturedAmount } from '../src/lib/server/razorpayPayment.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -45,6 +51,47 @@ export default async function handler(req, res) {
 
     const db = getDb();
 
+    // ── How much was actually captured? ────────────────────────────────
+    //
+    // The signature proves Razorpay signed THIS payment id for THIS order id.
+    // It does not say how much moved. Now that an order can be paid in two
+    // parts, the captured amount has to be checked against the advance the
+    // server worked out - otherwise a customer could pay less than agreed and
+    // still produce a valid signature.
+    //
+    // The amount is read from Razorpay's own API, never from the browser.
+    // If Razorpay cannot be reached the order is still created (the money has
+    // demonstrably moved - a valid signature proves that), but the mismatch
+    // is recorded on the order so a human can look at it.
+    const pendingSnap = await db.collection('pendingOrders').doc(razorpay_order_id).get();
+    const pendingData = pendingSnap.exists ? pendingSnap.data() : null;
+
+    let amountMismatch = null;
+    if (pendingData) {
+      const expected = splitPayment(pendingData.grandTotal, pendingData.advancePercent);
+      const payment = await fetchRazorpayPayment(razorpay_payment_id);
+      if (payment) {
+        amountMismatch = checkCapturedAmount(payment.amount, expected.advanceAmount * 100);
+      }
+      // A payment that is not captured is not a paid order, whatever the
+      // signature says. (Razorpay only signs completed payments, so this
+      // should not happen - but it is cheap to be sure.)
+      if (payment && payment.status && payment.status !== 'captured') {
+        res.status(400).json({
+          ok: false,
+          error: `Your payment is ${payment.status}, not completed. If you were charged, contact us with your payment ID.`,
+        });
+        return;
+      }
+      if (amountMismatch) {
+        console.error('verify-payment: captured amount does not match the amount due -', amountMismatch, {
+          razorpayOrderId: razorpay_order_id,
+          razorpayPaymentId: razorpay_payment_id,
+          expected: expected.advanceAmount,
+        });
+      }
+    }
+
     // The order itself is created from the PENDING order - the copy the server
     // validated when the customer pressed Pay. Nothing the browser sends here
     // is trusted for anything except the photos it uploaded to Cloudinary.
@@ -52,6 +99,7 @@ export default async function handler(req, res) {
       razorpayOrderId: razorpay_order_id,
       razorpayPaymentId: razorpay_payment_id,
       photos,
+      amountMismatch,
       // Only used for pending orders created before the server began capturing
       // the buyer's details itself (i.e. a checkout started before a deploy).
       fallbackCustomer: customer,
@@ -74,6 +122,10 @@ export default async function handler(req, res) {
 
     const { pending, orderDetails, stockIssue } = result;
 
+    // The payment plan, as it was actually recorded - so the receipt the
+    // customer sees carries the same numbers the order does.
+    const plan = splitPayment(pending.grandTotal, pending.advancePercent);
+
     if (pending.referralCode) {
       const refSnap = await db.collection('referrals').where('code', '==', pending.referralCode).limit(1).get();
       if (!refSnap.empty) await refSnap.docs[0].ref.update({ uses: admin.firestore.FieldValue.increment(1) });
@@ -90,7 +142,18 @@ export default async function handler(req, res) {
       razorpayPaymentId: razorpay_payment_id,
     });
 
-    res.status(200).json({ ok: true, orderId: razorpay_order_id, paymentId: razorpay_payment_id, grandTotal: pending.grandTotal });
+    res.status(200).json({
+      ok: true,
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      grandTotal: pending.grandTotal,
+      // The payment plan - so the customer's receipt shows the advance paid
+      // and the balance still due, straight from the server's own figures.
+      advancePercent: plan.advancePercent,
+      advanceAmount: plan.advanceAmount,
+      codAmount: plan.codAmount,
+      paymentMethod: plan.paymentMethod,
+    });
   } catch (err) {
     if (err.userMessage) {
       res.status(400).json({ ok: false, error: err.userMessage });
@@ -122,6 +185,11 @@ export async function sendOrderNotifications({
   const isGift = orderDetails?.orderType === ORDER_TYPE.GIFT;
   const adminUrl = `${SITE.url}/admin/orders/${razorpayOrderId}`;
 
+  // The payment plan, as it was recorded - so the email carries the same
+  // numbers the order does.
+  const plan = splitPayment(pending.grandTotal, pending.advancePercent);
+  const isPartPaid = plan.codAmount > 0;
+
   const email = renderOrderEmail({
     orderId: razorpayOrderId,
     createdAt: new Date().toLocaleString('en-IN', {
@@ -141,7 +209,15 @@ export async function sendOrderNotifications({
     deliveryCharge: pending.shipping,
     grandTotal: pending.grandTotal,
     paymentId: razorpayPaymentId,
-    paymentStatus: stockIssue ? 'Paid (⚠ stock issue - please check)' : 'Paid',
+    paymentStatus: stockIssue
+      ? 'Paid (⚠ stock issue - please check)'
+      : (isPartPaid ? `Advance paid - ₹${plan.codAmount} due on delivery` : 'Paid'),
+    advancePercent: plan.advancePercent,
+    advanceAmount: plan.advanceAmount,
+    codAmount: plan.codAmount,
+    paymentMethodLabel: isPartPaid
+      ? `${plan.advancePercent}% advance + ${100 - plan.advancePercent}% on delivery`
+      : 'Paid in full (online)',
     deliveryMethod: pending.deliveryMethod,
     deliveryZoneName: pending.deliveryZoneName,
     deliveryPincode: pending.deliveryPincode,
@@ -179,6 +255,15 @@ export async function sendOrderNotifications({
       ? `\n\n🎁 This is a GIFT order.\nDelivering to: ${orderDetails.recipient.name}${orderDetails.recipient.city ? `, ${orderDetails.recipient.city}` : ''}\nSurprise gift: ${orderDetails.isSurpriseGift ? 'Yes - we will not reveal your name' : 'No'}\nPreferred delivery date: ${orderDetails.preferredDeliveryDate || 'As soon as possible'}\n\nYour gift message:\n"${orderDetails.giftMessage || '-'}"`
       : `\n\n${pending.deliveryMethod === 'PICKUP' ? 'Collection from our studio' : `Delivering to:\n${orderDetails.addressLine || ''}`}`;
 
+    // What is still owed on delivery, said plainly. The customer needs to
+    // know the exact amount to hand over.
+    const balanceLine = isPartPaid
+      ? `\n\n💵 ADVANCE PAYMENT RECEIVED: ₹${plan.advanceAmount}\n`
+        + `BALANCE DUE ON DELIVERY: ₹${plan.codAmount}\n`
+        + `Please keep the exact amount ready - our delivery partner will collect it in cash`
+        + `${pending.deliveryMethod === 'PICKUP' ? ' when you collect your order' : ' when your order is delivered'}.`
+      : `\n\nTotal paid: ₹${plan.advanceAmount}`;
+
     await sendCustomerEmail(db, {
       to: orderDetails.buyer.email,
       name: orderDetails.buyer.firstName,
@@ -187,7 +272,10 @@ export async function sendOrderNotifications({
         + `Order ID: ${razorpayOrderId}\n`
         + pending.items.map(i => `• ${i.name}${i.variant ? ` (${i.variant})` : ''} × ${i.qty} - ₹${i.price * i.qty}`).join('\n')
         + `\n\nSubtotal: ₹${pending.subtotal}\nDiscount: ₹${pending.discountAmount}\n`
-        + `Delivery Charge: ${pending.shipping === 0 ? 'Free' : `₹${pending.shipping}`}\nTotal paid: ₹${pending.grandTotal}${giftLine}\n\n`
+        + `Delivery Charge: ${pending.shipping === 0 ? 'Free' : `₹${pending.shipping}`}\n`
+        + `Order Total: ₹${pending.grandTotal}`
+        + (isPartPaid ? balanceLine : `\nTotal paid: ₹${plan.advanceAmount}`)
+        + `${giftLine}\n\n`
         + `We'll keep you posted on WhatsApp${orderDetails.buyer.email ? ' and email' : ''} as it moves along.\n\n`
         + `With love,\nSubwikha's Hub - Where Memories Become Gifts`,
     });

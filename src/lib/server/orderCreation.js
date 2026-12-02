@@ -27,6 +27,12 @@ import {
 } from '../giftOrders.js';
 import { DELIVERY_METHOD } from '../delivery.js';
 import { CHECKOUT_LEADS_COLLECTION, PAYMENT_STATUS, CHECKOUT_STATUS, FOLLOW_UP_STATUS } from '../checkoutLeads.js';
+// The payment plan. The split was decided in api/create-order.js and is
+// carried on the pending order; it is copied onto the order here so the
+// order records what was paid and what is still owed.
+import {
+  PAYMENT_METHOD, PAYMENT_STATUS as ORDER_PAYMENT_STATUS,
+} from '../paymentPlan.js';
 // The Admin app is set up in one place, so a service account that is missing
 // or pasted with its newlines escaped is reported clearly instead of turning
 // every endpoint into a silent 500. See src/lib/server/firebaseAdmin.js.
@@ -108,7 +114,9 @@ export function recipientProblem(recipient, deliveryMethod) {
  * simultaneous calls (the browser callback and the webhook) can never both
  * create an order: the second one sees `consumed: true` and does nothing.
  */
-export async function createPaidOrder(db, { razorpayOrderId, razorpayPaymentId, photos, fallbackCustomer, fallbackRecipient }) {
+export async function createPaidOrder(db, {
+  razorpayOrderId, razorpayPaymentId, photos, fallbackCustomer, fallbackRecipient, amountMismatch = null,
+}) {
   const pendingRef = db.collection('pendingOrders').doc(razorpayOrderId);
   // The order's document id IS the Razorpay order id, so a second call (or a
   // retry) can find the same order instead of creating a duplicate.
@@ -271,6 +279,32 @@ export async function createPaidOrder(db, { razorpayOrderId, razorpayPaymentId, 
         preferredDeliveryDate: finalDeliveryDate,
         photos: photos && typeof photos === 'object' ? photos : {},
         status: 'paid',
+        // ── Payment ──────────────────────────────────────────────────────
+        // The split comes from the pending order, where api/create-order.js
+        // computed it from the authoritative total. It is copied here rather
+        // than recalculated, so the amount charged and the amount recorded
+        // are the same number by construction.
+        //
+        // An order placed before partial payment existed has none of these
+        // fields - and it was paid in full, which is what they mean.
+        paymentMethod: pending.paymentMethod || PAYMENT_METHOD.FULL_PREPAID,
+        advancePercent: pending.advancePercent ?? 100,
+        advanceAmount: pending.advanceAmount ?? pending.grandTotal,
+        codAmount: pending.codAmount ?? 0,
+        // 'PAID' when the whole order was paid online; 'ADVANCE_PAID' when a
+        // balance is still owed on delivery.
+        paymentStatus: (pending.codAmount ?? 0) > 0
+          ? ORDER_PAYMENT_STATUS.ADVANCE_PAID
+          : ORDER_PAYMENT_STATUS.PAID,
+        // Whether the cash-on-delivery balance has been collected. Only
+        // meaningful for a part-paid order.
+        codStatus: (pending.codAmount ?? 0) > 0 ? 'PENDING' : 'NOT_APPLICABLE',
+        // Set when the amount Razorpay captured did not match the amount the
+        // server expected. The order is still created - the money really did
+        // move - but a human needs to look at it.
+        amountMismatch: amountMismatch || null,
+        // When the money actually moved.
+        paymentTimestamp: admin.firestore.FieldValue.serverTimestamp(),
         stockIssue,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });

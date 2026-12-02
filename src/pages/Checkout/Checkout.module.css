@@ -191,6 +191,28 @@
   padding: 8px 18px;
 }
 
+/* ── The payment split, in the order summary ────────────────────────────────
+   The two rows that say what is charged now and what is owed on delivery.
+   They sit under the total, because the total is still the total - it is
+   just paid in two parts. */
+.payNowRow {
+  color: var(--gold);
+}
+
+.payNowValue {
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.codRow {
+  color: var(--white-muted);
+}
+
+.codValue {
+  font-weight: 600;
+  color: var(--white-muted);
+}
+
 /* Summary */
 .summary {
   background: var(--black-card);
