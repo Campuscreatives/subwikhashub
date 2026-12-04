@@ -7,6 +7,7 @@ import {
   personalizationHash,
   slotAspect,
 } from '../../lib/personalization';
+import { useProductCustomizationConfig, isConfigReady } from '../../lib/productCustomization';
 import PhotoCropper from './PhotoCropper';
 import styles from './PersonalizeModal.module.css';
 
@@ -31,6 +32,9 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
   const [step, setStep] = useState('photos');
   const fileInputs = useRef({});
   const scrollRef = useRef(null);
+
+  // Load the admin-configured mockup overlay for this product (if any).
+  const { config: mockupConfig } = useProductCustomizationConfig(product?.slug);
 
   // Escape closes, and the page behind must not scroll while the studio is up.
   useEffect(() => {
@@ -193,23 +197,53 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
           {/* ── Live preview ── */}
           <aside className={styles.previewCol}>
             <div className={styles.previewFrame} data-frame={preset.frame}>
-              <div className={styles.previewInner}>
-                {preset.slots.map(slot => (
-                  <SlotPreview key={slot.id} slot={slot} photos={photosFor(slot.id)} />
-                ))}
-              </div>
-              {(fields.title || fields.date) && (
-                <p className={styles.previewTitle}>{[fields.title, fields.date].filter(Boolean).join(' · ')}</p>
+              {/* Admin-configured mockup overlay: real product image with transparent photo area */}
+              {isConfigReady(mockupConfig) ? (
+                <MockupOverlayPreview
+                  config={mockupConfig}
+                  photos={photosFor(preset.slots[0]?.id)}
+                />
+              ) : (preset.frame === 'keychain' || preset.frame === 'coaster') ? (
+                /* Keychain / coaster: circular charm mockup (CSS fallback) */
+                <div className={styles.charmMockup}>
+                  {preset.frame === 'keychain' && <div className={styles.charmRing} />}
+                  <div className={styles.charmCircle}>
+                    {preset.slots.map(slot => (
+                      <SlotPreview key={slot.id} slot={slot} photos={photosFor(slot.id)} isInsideCharm />
+                    ))}
+                  </div>
+                  {preset.frame === 'coaster' && fields.engraveText && (
+                    <p className={styles.charmEngraving}>{fields.engraveText}</p>
+                  )}
+                  {preset.frame === 'keychain' && fields.note && (
+                    <p className={styles.charmNote}>{fields.note}</p>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div className={styles.previewInner}>
+                    {preset.slots.map(slot => (
+                      <SlotPreview key={slot.id} slot={slot} photos={photosFor(slot.id)} />
+                    ))}
+                  </div>
+                  {(fields.title || fields.date) && (
+                    <p className={styles.previewTitle}>{[fields.title, fields.date].filter(Boolean).join(' · ')}</p>
+                  )}
+                  {fields.message && <p className={styles.previewMessage}>{fields.message}</p>}
+                  {fields.spotify && (
+                    <p className={styles.previewSpotify}>
+                      ♪ <span>{fields.spotify.replace(/^https?:\/\/open\.spotify\.com\/\w+\//, '')}</span>
+                    </p>
+                  )}
+                  {fields.signature && <p className={styles.previewSignature}>- {fields.signature}</p>}
+                </>
               )}
-              {fields.message && <p className={styles.previewMessage}>{fields.message}</p>}
-              {fields.spotify && (
-                <p className={styles.previewSpotify}>
-                  ♪ <span>{fields.spotify.replace(/^https?:\/\/open\.spotify\.com\/\w+\//, '')}</span>
-                </p>
-              )}
-              {fields.signature && <p className={styles.previewSignature}>- {fields.signature}</p>}
             </div>
-            <p className={styles.previewNote}>This is how your frame will look. Our makers print it by hand.</p>
+            <p className={styles.previewNote}>
+              {(preset.frame === 'keychain' || preset.frame === 'coaster')
+                ? 'This is how your photo will appear in the finished product.'
+                : 'This is how your frame will look. Our makers print it by hand.'}
+            </p>
           </aside>
 
           {/* ── Controls ── */}
@@ -231,58 +265,117 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
 
             {step === 'photos' && (
               <div className={styles.panel}>
-                {preset.slots.map(slot => {
-                  const slotPhotos = photosFor(slot.id);
-                  return (
-                    <div key={slot.id} className={styles.slotBlock}>
-                      <div className={styles.slotHead}>
-                        <h3 className={styles.slotTitle}>{slot.label}</h3>
-                        <span className={styles.slotCount}>
-                          {slotPhotos.length}/{slot.max}
-                          {slot.required && <em> · required</em>}
-                        </span>
-                      </div>
-
-                      <div className={styles.slotGrid}>
-                        {slotPhotos.map(photo => (
-                          <div key={photo.id} className={styles.thumb}>
-                            <img src={photo.localUrl || photo.url} alt={photo.name} />
-                            <div className={styles.thumbActions}>
-                              <button type="button" onClick={() => setEditing({ ...photo, slot })}>Adjust</button>
-                              <button type="button" onClick={() => removePhoto(photo.id)}>Remove</button>
-                            </div>
-                            {photo.status === 'uploading' && <span className={styles.thumbStatus}>Uploading…</span>}
-                            {photo.status === 'error' && <span className={styles.thumbStatusError}>Failed</span>}
-                          </div>
-                        ))}
-
-                        {slotPhotos.length < slot.max && (
-                          <button
-                            type="button"
-                            className={styles.uploadBox}
-                            onClick={() => fileInputs.current[slot.id]?.click()}
-                          >
-                            <span className={styles.uploadIcon}>↑</span>
-                            <span className={styles.uploadText}>Upload photo</span>
-                            <span className={styles.uploadHint}>JPG or PNG</span>
-                          </button>
-                        )}
-                      </div>
-
-                      <input
-                        ref={el => { fileInputs.current[slot.id] = el; }}
-                        type="file"
-                        accept="image/*"
-                        multiple={slot.max > 1}
-                        hidden
-                        onChange={e => {
-                          handleFiles(slot, e.target.files);
-                          e.target.value = '';
-                        }}
-                      />
+                {/* ── Photo grid: for collage frames with 4+ individual slots ── */}
+                {preset.slots.length >= 4 && preset.slots.every(s => s.max === 1) ? (
+                  <div>
+                    <div className={styles.slotHead}>
+                      <h3 className={styles.slotTitle}>Add your memories</h3>
+                      <span className={styles.slotCount}>
+                        {photos.length} of {preset.slots.length} photos
+                        {photos.length === 0 && <em> · at least 1 required</em>}
+                      </span>
                     </div>
-                  );
-                })}
+                    <div className={styles.photoGrid}>
+                      {preset.slots.map((slot, i) => {
+                        const slotPhoto = photosFor(slot.id)[0];
+                        return (
+                          <div key={slot.id} className={styles.photoSlot}>
+                            {slotPhoto ? (
+                              <div className={styles.photoSlotFilled}>
+                                <img src={slotPhoto.localUrl || slotPhoto.url} alt="" />
+                                <div className={styles.photoSlotOverlay}>
+                                  <button
+                                    type="button"
+                                    className={styles.photoSlotBtn}
+                                    onClick={() => setEditing({ ...slotPhoto, slot })}
+                                  >✏</button>
+                                  <button
+                                    type="button"
+                                    className={styles.photoSlotBtn}
+                                    onClick={() => removePhoto(slotPhoto.id)}
+                                  >✕</button>
+                                </div>
+                                {slotPhoto.status === 'uploading' && <span className={styles.thumbStatus}>↑</span>}
+                                {slotPhoto.status === 'error'    && <span className={styles.thumbStatusError}>!</span>}
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                className={styles.photoSlotEmpty}
+                                onClick={() => fileInputs.current[slot.id]?.click()}
+                              >
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                  <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
+                                </svg>
+                                <span className={styles.photoSlotNum}>Photo {i + 1}</span>
+                                {slot.required && <em className={styles.photoSlotRequired}>Required</em>}
+                              </button>
+                            )}
+                            <input
+                              ref={el => { fileInputs.current[slot.id] = el; }}
+                              type="file"
+                              accept="image/*"
+                              hidden
+                              onChange={e => { handleFiles(slot, e.target.files); e.target.value = ''; }}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className={styles.photoGridHint}>Tap a slot to upload · ✏ to crop and position</p>
+                  </div>
+                ) : (
+                  /* ── Standard slot list (frames with 1-3 slots or multi-photo slots) ── */
+                  preset.slots.map(slot => {
+                    const slotPhotos = photosFor(slot.id);
+                    return (
+                      <div key={slot.id} className={styles.slotBlock}>
+                        <div className={styles.slotHead}>
+                          <h3 className={styles.slotTitle}>{slot.label}</h3>
+                          <span className={styles.slotCount}>
+                            {slotPhotos.length}/{slot.max}
+                            {slot.required && <em> · required</em>}
+                          </span>
+                        </div>
+
+                        <div className={styles.slotGrid}>
+                          {slotPhotos.map(photo => (
+                            <div key={photo.id} className={styles.thumb}>
+                              <img src={photo.localUrl || photo.url} alt={photo.name} />
+                              <div className={styles.thumbActions}>
+                                <button type="button" onClick={() => setEditing({ ...photo, slot })}>Adjust</button>
+                                <button type="button" onClick={() => removePhoto(photo.id)}>Remove</button>
+                              </div>
+                              {photo.status === 'uploading' && <span className={styles.thumbStatus}>Uploading…</span>}
+                              {photo.status === 'error'    && <span className={styles.thumbStatusError}>Failed</span>}
+                            </div>
+                          ))}
+
+                          {slotPhotos.length < slot.max && (
+                            <button
+                              type="button"
+                              className={styles.uploadBox}
+                              onClick={() => fileInputs.current[slot.id]?.click()}
+                            >
+                              <span className={styles.uploadIcon}>↑</span>
+                              <span className={styles.uploadText}>Upload photo</span>
+                              <span className={styles.uploadHint}>JPG or PNG</span>
+                            </button>
+                          )}
+                        </div>
+
+                        <input
+                          ref={el => { fileInputs.current[slot.id] = el; }}
+                          type="file"
+                          accept="image/*"
+                          multiple={slot.max > 1}
+                          hidden
+                          onChange={e => { handleFiles(slot, e.target.files); e.target.value = ''; }}
+                        />
+                      </div>
+                    );
+                  })
+                )}
               </div>
             )}
 
@@ -349,12 +442,18 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
   );
 }
 
-/** One photo area of the frame, in the preview. */
-function SlotPreview({ slot, photos }) {
+/** One photo area of the frame, in the preview.
+ *  `isInsideCharm` - when true the slot is wrapped in a `.charmCircle`, so we
+ *  skip the slot's own clip-shape class (the outer circle handles clipping). */
+function SlotPreview({ slot, photos, isInsideCharm = false }) {
   const aspect = slotAspect(slot);
+  // Apply a circular clip directly on the slot when it is NOT inside a charm
+  // container (which already handles the circle).
+  const clipClass = !isInsideCharm && slot.clipShape === 'circle' ? styles.clipCircle : '';
+
   if (!photos.length) {
     return (
-      <div className={`${styles.slotEmpty} ${styles[`slot${slot.shape}`] || ''}`} style={{ aspectRatio: `${aspect}` }}>
+      <div className={`${styles.slotEmpty} ${styles[`slot${slot.shape}`] || ''} ${clipClass}`} style={{ aspectRatio: isInsideCharm ? undefined : `${aspect}` }}>
         <span>{slot.label}</span>
       </div>
     );
@@ -364,7 +463,7 @@ function SlotPreview({ slot, photos }) {
   // side, not on top of each other.
   if (slot.max > 1) {
     return (
-      <div className={`${styles.slotCollage} ${styles[`slot${slot.shape}`] || ''}`} style={{ aspectRatio: `${aspect}` }}>
+      <div className={`${styles.slotCollage} ${styles[`slot${slot.shape}`] || ''} ${clipClass}`} style={{ aspectRatio: isInsideCharm ? undefined : `${aspect}` }}>
         {photos.map(p => (
           <div key={p.id} className={styles.slotCell}>
             <img src={p.localUrl || p.url} alt="" />
@@ -375,9 +474,9 @@ function SlotPreview({ slot, photos }) {
   }
 
   return (
-    <div className={`${styles.slotFilled} ${styles[`slot${slot.shape}`] || ''}`} style={{ aspectRatio: `${aspect}` }}>
+    <div className={`${styles.slotFilled} ${styles[`slot${slot.shape}`] || ''} ${clipClass}`} style={{ aspectRatio: isInsideCharm ? undefined : `${aspect}` }}>
       {photos.map(p => (
-        <img key={p.id} src={p.localUrl || p.url} alt="" style={photoStyle(p, aspect)} />
+        <img key={p.id} src={p.localUrl || p.url} alt="" style={photoStyle(p, isInsideCharm ? 1 : aspect)} />
       ))}
     </div>
   );
@@ -386,30 +485,97 @@ function SlotPreview({ slot, photos }) {
 /**
  * Draws a photo in a slot exactly as the cropper framed it.
  *
- * The crop is stored as a zoom plus an offset in fractions of the slot, and
- * the photo is drawn at "cover" size for that zoom - so the preview is the
- * same picture the customer framed, at whatever size the preview happens to
- * be.
+ * The transform is stored as fractions of the crop box so the same crop looks
+ * identical in the preview and in the final print, whatever size they are.
+ * Rotation and a forced crop aspect (from the aspect-ratio presets) are also
+ * accounted for here.
  */
-function photoStyle(photo, aspect) {
+function photoStyle(photo, slotAsp) {
   const nat = photo.natural;
-  const t = photo.transform || { x: 0, y: 0, scale: 1 };
+  const t   = photo.transform || { x: 0, y: 0, scale: 1 };
+  const rot = t.rotation  || 0;
+  // Use the aspect the customer cropped at; fall back to the slot's natural aspect.
+  const aspect = t.cropAspect ?? slotAsp;
+
   if (!nat || !nat.w || !nat.h) {
-    return { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' };
+    return {
+      position: 'absolute', inset: 0,
+      width: '100%', height: '100%',
+      objectFit: 'cover',
+      transform: `rotate(${rot}deg)`,
+    };
   }
-  const scale = t.scale || 1;
-  const fw = Math.max(1, nat.w / (aspect * nat.h)) * scale;   // width vs. the slot
-  const fh = Math.max(1, (aspect * nat.h) / nat.w) * scale;   // height vs. the slot
+
+  // When rotated 90°/270° the natural w/h swap before the cover calculation.
+  const swapped = rot % 180 !== 0;
+  const natW = swapped ? nat.h : nat.w;
+  const natH = swapped ? nat.w : nat.h;
+
+  const s  = t.scale || 1;
+  const fw = Math.max(1, natW / (aspect * natH)) * s;
+  const fh = Math.max(1, (aspect * natH) / natW) * s;
+
   return {
-    position: 'absolute',
-    left: `calc(50% + ${(t.x || 0) * 100}%)`,
-    top: `calc(50% + ${(t.y || 0) * 100}%)`,
-    width: `${fw * 100}%`,
-    height: `${fh * 100}%`,
-    marginLeft: `${-fw * 50}%`,
+    position:  'absolute',
+    left:      `calc(50% + ${(t.x || 0) * 100}%)`,
+    top:       `calc(50% + ${(t.y || 0) * 100}%)`,
+    width:     `${fw * 100}%`,
+    height:    `${fh * 100}%`,
+    marginLeft:`${-fw * 50}%`,
     marginTop: `${-fh * 50}%`,
     objectFit: 'fill',
-    maxWidth: 'none',
+    maxWidth:  'none',
+    transform: `rotate(${rot}deg)`,
+    transformOrigin: 'center',
     willChange: 'transform',
   };
+}
+
+/**
+ * Mockup overlay preview — shown instead of the CSS charm/frame when the
+ * admin has uploaded a real blank mockup PNG and configured the printable area.
+ *
+ * Layer order (bottom → top):
+ *   1. Customer's photo, positioned and clipped to `config.printableArea`
+ *   2. Mockup PNG (transparent hole reveals the photo underneath)
+ */
+function MockupOverlayPreview({ config, photos }) {
+  const pa = config.printableArea;
+  const isCircle = config.shape === 'circle';
+  return (
+    <div className={styles.mockupOverlay}>
+      {/* Customer photo — positioned inside the printable area */}
+      <div
+        className={styles.mockupPhotoZone}
+        style={{
+          left: `${pa.x * 100}%`,
+          top: `${pa.y * 100}%`,
+          width: `${pa.w * 100}%`,
+          height: `${pa.h * 100}%`,
+          borderRadius: isCircle ? '50%' : '4px',
+        }}
+      >
+        {photos.length ? (
+          photos.map(p => (
+            <img
+              key={p.id}
+              src={p.localUrl || p.url}
+              alt=""
+              style={photoStyle(p, pa.w / pa.h)}
+            />
+          ))
+        ) : (
+          <div className={styles.mockupPhotoPlaceholder}>
+            <span>Your photo</span>
+          </div>
+        )}
+      </div>
+      {/* Mockup PNG on top — transparent hole lets the photo show through */}
+      <img
+        src={config.mockupSrc}
+        alt=""
+        className={styles.mockupOverlayImg}
+      />
+    </div>
+  );
 }

@@ -61,7 +61,7 @@ export default function Contact() {
 
       <div className={styles.header}>
         <span className="section-label">Get In Touch</span>
-        <h1 className={styles.title}>Contact Us</h1>
+        <h1 className={styles.title}>Contact Our Gift Shop in Coimbatore</h1>
         <p className={styles.subtitle}>
           Send us a question, an idea for a custom gift, or the details of an order. We reply
           within 24 hours, Monday to Saturday.

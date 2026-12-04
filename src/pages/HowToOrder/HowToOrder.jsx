@@ -61,7 +61,7 @@ export default function HowToOrder() {
       <section className={styles.hero}>
         <Breadcrumbs LinkComp={Link} items={[{ name: 'Home', path: '/' }, { name: 'How to Order', path: '/how-to-order' }]} />
         <span className={styles.eyebrow}>How to Order</span>
-        <h1 className={styles.heroTitle}>From our studio to their hands</h1>
+        <h1 className={styles.heroTitle}>How to order handmade gifts — from our studio to their hands</h1>
         <p className={styles.heroText}>
           Five steps, none of them complicated. You choose the gift, you tell us what to put on
           it, and we do the rest - made by hand, wrapped properly, and delivered anywhere in India.

@@ -60,15 +60,23 @@ export const PERSONALIZATION_PRESETS = {
   },
   'custom-a4-birthday-frame': {
     title: 'Personalize - Custom A4 Birthday Frame',
-    subtitle: 'Add up to six photos, the date and a message for their day.',
+    subtitle: 'Upload up to 6 photos, add the date and a birthday message.',
     frame: 'collage',
     replacesCustomOptions: true,
+    // Six individual slots (max=1 each) so every photo can be cropped
+    // and positioned independently. The preview places them in a 3×2 grid
+    // that mirrors the actual printed A4 layout.
     slots: [
-      { id: 'collage', label: 'Collage photos', max: 6, required: true, shape: 'landscape' },
+      { id: 'p1', label: 'Photo 1', max: 1, required: true,  shape: 'landscape' },
+      { id: 'p2', label: 'Photo 2', max: 1, required: false, shape: 'landscape' },
+      { id: 'p3', label: 'Photo 3', max: 1, required: false, shape: 'landscape' },
+      { id: 'p4', label: 'Photo 4', max: 1, required: false, shape: 'landscape' },
+      { id: 'p5', label: 'Photo 5', max: 1, required: false, shape: 'landscape' },
+      { id: 'p6', label: 'Photo 6', max: 1, required: false, shape: 'landscape' },
     ],
     fields: [
-      { key: 'title', label: 'Title', placeholder: 'e.g. Happy Birthday, Me', maxLength: 40 },
-      { key: 'date', label: 'Special date', placeholder: 'e.g. 12.08.2026', maxLength: 24 },
+      { key: 'title', label: 'Name / Title', placeholder: 'e.g. Happy Birthday, Meera', maxLength: 40 },
+      { key: 'date', label: 'Birthday date', placeholder: 'e.g. 12 August 2026', maxLength: 24 },
       { key: 'message', label: 'Your message', placeholder: 'A few words for them', maxLength: 180, type: PERSONALIZATION_FIELD_TYPE.TEXTAREA },
     ],
   },
@@ -85,6 +93,37 @@ export const PERSONALIZATION_PRESETS = {
       { key: 'title', label: 'Names', placeholder: 'e.g. Aarav & Diya', maxLength: 40 },
       { key: 'date', label: 'Wedding date', placeholder: 'e.g. 12.08.2026', maxLength: 24 },
       { key: 'message', label: 'Your message', placeholder: 'A line from the heart', maxLength: 180, type: PERSONALIZATION_FIELD_TYPE.TEXTAREA },
+    ],
+  },
+
+  // ── Round-charm products ────────────────────────────────────────────────
+  // These use clipShape: 'circle' on their slot so the preview shows the
+  // photo inside a circle rather than a rectangle, matching the actual
+  // product shape (a ~4 cm round resin charm / ~10 cm round coaster).
+
+  'resin-photo-keychain': {
+    title: 'Personalize - Resin Photo Keychain',
+    subtitle: 'Upload your photo and see it set inside the round resin charm.',
+    frame: 'keychain',
+    replacesCustomOptions: true,
+    slots: [
+      { id: 'main', label: 'Your photo', max: 1, required: true, shape: 'square', clipShape: 'circle' },
+    ],
+    fields: [
+      { key: 'note', label: 'Special note (optional)', placeholder: 'e.g. Always with you', maxLength: 60 },
+    ],
+  },
+
+  'custom-resin-photo-coaster': {
+    title: 'Personalize - Resin Photo Coaster',
+    subtitle: 'Upload your photo and see it in the centre of the resin coaster.',
+    frame: 'coaster',
+    replacesCustomOptions: true,
+    slots: [
+      { id: 'main', label: 'Your photo', max: 1, required: true, shape: 'square', clipShape: 'circle' },
+    ],
+    fields: [
+      { key: 'engraveText', label: 'Name / Date to Engrave', placeholder: 'e.g. Aarav & Diya · 12.08.2026', maxLength: 40 },
     ],
   },
 };

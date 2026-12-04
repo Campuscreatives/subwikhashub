@@ -295,7 +295,7 @@ export const giftPages = [
     slug: 'under-1000',
     name: 'Gifts Under ₹1000',
     h1: 'Gifts Under ₹1000 - Premium Handmade Picks',
-    metaTitle: "Premium Handmade Gifts Under ₹1000 | Subwikha's Hub",
+    metaTitle: "Premium Handmade Gifts Under ₹1000 in India | Subwikha's Hub",
     metaDescription: 'Premium handmade gifts under ₹1000: personalized frames, chocolate bouquets in three sizes and a colour-changing panda lamp, delivered across India.',
     // The upper-mid tier of the catalog. Every item is under ₹1000 (the top price is ₹699);
     // this page focuses on the ₹300+ pieces so it isn't a duplicate of the under-₹500 page.

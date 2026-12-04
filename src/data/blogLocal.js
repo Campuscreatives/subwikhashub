@@ -11,7 +11,7 @@ export const localBlogPosts = [
   {
     slug: 'how-to-choose-a-birthday-gift',
     title: 'How to Choose a Birthday Gift That Fits the Person',
-    metaTitle: 'How to Choose a Birthday Gift That Fits | Subwikha\'s Hub',
+    metaTitle: 'How to Choose a Birthday Gift in India | Subwikha\'s Hub',
     metaDescription:
       'How to pick a birthday gift that feels personal without guessing: a simple rule for choosing by recipient, budget and occasion, plus handmade options from ₹49.',
     date: BLOG_DATE,
@@ -95,7 +95,7 @@ export const localBlogPosts = [
   {
     slug: 'personalized-gift-ideas',
     title: 'Personalized Gifts: 9 Ideas Built Around One Person',
-    metaTitle: 'Personalized Gifts in Coimbatore | Subwikha\'s Hub',
+    metaTitle: 'Personalized Gift Ideas in Coimbatore | Subwikha\'s Hub',
     metaDescription:
       'Nine personalized gift ideas you can upload a photo and personalize: frames, keychains, coasters and magnets, made to order in Coimbatore from ₹89.',
     date: BLOG_DATE,
@@ -140,7 +140,7 @@ export const localBlogPosts = [
   {
     slug: 'affordable-customized-gifts',
     title: 'Affordable Customized Gifts: What You Can Personalize Under ₹500',
-    metaTitle: 'Affordable Customized Gifts Under ₹500 | Subwikha\'s Hub',
+    metaTitle: 'Affordable Customized Gifts India | Subwikha\'s Hub',
     metaDescription:
       'Customized gifts under ₹500 that are still made to order: photo magnets, pipe cleaner keychains, resin charms, desk frames and bouquets from ₹49 in Coimbatore.',
     date: BLOG_DATE,
@@ -187,7 +187,7 @@ export const localBlogPosts = [
   {
     slug: 'personalized-photo-frame-ideas',
     title: 'Personalized Photo Frame Ideas: 8 Ways to Turn One Photo into a Gift',
-    metaTitle: 'Personalized Photo Frame Ideas | Subwikha\'s Hub',
+    metaTitle: 'Personalized Photo Frame Gift Ideas | Subwikha\'s Hub',
     metaDescription:
       'Eight ways to turn one photograph into a handmade personalized frame - Polaroid collages, wedding cutouts, desk frames and resin keepsakes, made to order in Coimbatore.',
     date: BLOG_DATE,

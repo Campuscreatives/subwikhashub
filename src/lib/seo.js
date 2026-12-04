@@ -59,7 +59,7 @@ export function orgAndStoreSchema() {
         '@type': 'Organization',
         '@id': abs('/#organization'),
         name: SITE.name,
-        alternateName: SITE.tagline,
+        alternateName: ['Subwikha Hub', 'Subwikha'],
         url: BASE,
         logo: { '@type': 'ImageObject', url: abs(SITE.logo) },
         image: abs(SITE.ogImage),
@@ -85,7 +85,7 @@ export function orgAndStoreSchema() {
         '@type': ['LocalBusiness', 'OnlineStore'],
         '@id': abs('/#store'),
         name: SITE.name,
-        alternateName: SITE.tagline,
+        alternateName: ['Subwikha Hub', 'Subwikha'],
         url: BASE,
         image: abs(SITE.ogImage),
         logo: abs(SITE.logo),
@@ -215,6 +215,7 @@ export function websiteSchema() {
     '@type': 'WebSite',
     '@id': abs('/#website'),
     name: SITE.name,
+    alternateName: ['Subwikha Hub', 'Subwikha'],
     url: BASE,
     inLanguage: 'en-IN',
     publisher: { '@id': abs('/#organization') },
@@ -513,7 +514,7 @@ function categoryLabel(slug) {
 
 export const staticHeads = {
   home: () => head({
-    title: "Subwikha Hub | Where Memories Become Gifts",
+    title: `Personalized Gifts in Coimbatore | ${SITE.name}`,
     description: `Handmade and customized gifts from Subwikha's Hub in Coimbatore: chocolate bouquets, resin art, personalized photo frames, keychains and night lights, made to order and delivered across India.`,
     path: '/',
     // The homepage hero's first slide (HeroShowcase SLIDE_IDS[0] = product id 8) is the LCP

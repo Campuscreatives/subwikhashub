@@ -87,7 +87,6 @@ export const products = [
       "Small wooden easel",
       "Gift box",
     ],
-    variants: ["Send your photo, date & name via Instagram DM after ordering"],
     customOptions: [
       { key: "engraveText", label: "Name / Date to Engrave", type: "text" },
     ],
@@ -449,7 +448,6 @@ export const products = [
       "Silver keyring",
       "Gift box",
     ],
-    variants: ["Send your photo at checkout via Instagram DM or WhatsApp"],
     customOptions: [
       { key: "note", label: "Special Note (optional)", type: "text" },
     ],

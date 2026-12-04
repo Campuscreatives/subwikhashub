@@ -1,48 +1,57 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { slotAspect } from '../../lib/personalization';
 import styles from './PersonalizeModal.module.css';
 
 /**
- * The crop box.
+ * Photo crop editor — drag / pinch / wheel to zoom and pan.
  *
- * Performance notes - this is the one part of the modal that runs at 60fps, so
- * it deliberately does NOT re-render React on every pointer move:
+ * Performance: RAF-only DOM writes during drag; React state only for the zoom
+ * slider, aspect preset, and rotation (each of which triggers a render anyway).
  *
- *  • While dragging, the transform is written straight to the DOM node
- *    (requestAnimationFrame → `style.transform`). React state is only touched
- *    when the drag ends (or when the zoom slider moves).
- *  • The photo is a single <img> moved with `transform` only - no width/height
- *    changes, no layout, so the browser keeps it on the GPU.
- *  • The zoom slider and the buttons are the accessible equivalents of pinch,
- *    so nothing here depends on a touch gesture.
- *
- * The crop is stored as a ZOOM plus an OFFSET IN FRACTIONS of the crop box, so
- * the same crop looks identical in the preview, in the cart and on the print -
- * whatever size it is drawn at.
+ * Stored transform: { x, y, scale, rotation, cropAspect }
+ *   x / y        — pan offset as fractions of the crop box
+ *   scale        — zoom multiplier (1 = cover-fit at the chosen aspect)
+ *   rotation     — 0 | 90 | 180 | 270 degrees
+ *   cropAspect   — number (forced ratio) | null (use slot's natural aspect)
  */
+
+const ASPECT_PRESETS = [
+  { label: 'Auto',  value: null },
+  { label: '1:1',   value: 1 },
+  { label: '4:5',   value: 4 / 5 },
+  { label: '3:4',   value: 3 / 4 },
+  { label: '2:3',   value: 2 / 3 },
+  { label: '3:2',   value: 3 / 2 },
+  { label: '16:9',  value: 16 / 9 },
+];
+
 export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
   const canvasRef = useRef(null);
-  const frameRef = useRef(null);
+  const frameRef  = useRef(null);
 
-  // The live crop, mirrored in a ref so the drag handler never waits for a
-  // render. x and y are fractions of the crop box.
+  // Rotation stored in a ref so the paint RAF callback always has the latest
+  // value without depending on React's render cycle.
+  const rotationRef  = useRef(photo?.transform?.rotation  || 0);
+  const cropAspectRef = useRef(photo?.transform?.cropAspect ?? null);
+
+  const [rotation,  setRotation]  = useState(rotationRef.current);
+  const [cropAspect, setCropAspect] = useState(cropAspectRef.current);
+  const [scale,     setScale]     = useState(photo?.transform?.scale || 1);
+  const [natural,   setNatural]   = useState(null);  // { w, h } of the image
+  const [box,       setBox]       = useState(null);  // { w, h } of the crop canvas
+
+  // The live crop, mirrored in a ref so the drag handler skips React renders.
   const live = useRef({
-    x: photo?.transform?.x || 0,
-    y: photo?.transform?.y || 0,
+    x:     photo?.transform?.x     || 0,
+    y:     photo?.transform?.y     || 0,
     scale: photo?.transform?.scale || 1,
   });
-  const [scale, setScale] = useState(live.current.scale);
 
-  const pointers = useRef(new Map());
+  const pointers   = useRef(new Map());
   const pinchStart = useRef(null);
-  const rafId = useRef(0);
+  const rafId      = useRef(0);
 
-  const [natural, setNatural] = useState(null);   // { w, h } of the photo
-  const [box, setBox] = useState(null);           // { w, h } of the crop box
-
-  // Keep the box size in state so the photo can be sized to cover it. The
-  // measurement happens after the first paint, so the browser has laid the
-  // element out and the number is the real one.
+  // ── Canvas size ─────────────────────────────────────────────────────────
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return undefined;
@@ -51,56 +60,62 @@ export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     ro?.observe(el);
     window.addEventListener('resize', measure);
-    return () => {
-      cancelAnimationFrame(raf);
-      ro?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); window.removeEventListener('resize', measure); };
   }, []);
 
-  /** The size the photo must be drawn at to cover the box at scale 1. */
-  const cover = (() => {
+  // ── Cover size (rotation-aware) ──────────────────────────────────────────
+  // When rotated 90°/270° the image's screen-space w and h swap.
+  const cover = useMemo(() => {
     if (!natural || !box || !box.w || !box.h) return null;
-    const scaleToCover = Math.max(box.w / natural.w, box.h / natural.h);
-    return { w: natural.w * scaleToCover, h: natural.h * scaleToCover };
-  })();
+    const swapped = rotation % 180 !== 0;
+    const nw = swapped ? natural.h : natural.w;
+    const nh = swapped ? natural.w : natural.h;
+    const s  = Math.max(box.w / nw, box.h / nh);
+    // DOM element dimensions (before CSS rotate):
+    return {
+      domW: swapped ? nh * s : nw * s,
+      domH: swapped ? nw * s : nh * s,
+    };
+  }, [natural, box, rotation]);
 
-  /**
-   * Keeps the crop inside the photo: the edges of the frame may never show.
-   * The limits are in fractions of the box, so they hold at any size.
-   */
+  // ── Clamp: photo edges never expose the canvas background ───────────────
   const clamp = useCallback((x, y, s) => {
     if (!cover || !box) return { x, y, scale: s };
-    const fw = cover.w / box.w;   // how much wider the photo is than the box
-    const fh = cover.h / box.h;
-    const maxX = Math.max(0, (fw * s - 1) / 2);
-    const maxY = Math.max(0, (fh * s - 1) / 2);
+    const swapped = rotationRef.current % 180 !== 0;
+    // After CSS rotation, the DOM element's visible size on screen swaps:
+    const visW = swapped ? cover.domH : cover.domW;
+    const visH = swapped ? cover.domW : cover.domH;
+    const maxX = Math.max(0, (visW / box.w * s - 1) / 2);
+    const maxY = Math.max(0, (visH / box.h * s - 1) / 2);
     return {
-      x: Math.min(maxX, Math.max(-maxX, x)),
-      y: Math.min(maxY, Math.max(-maxY, y)),
+      x:     Math.min(maxX, Math.max(-maxX, x)),
+      y:     Math.min(maxY, Math.max(-maxY, y)),
       scale: s,
     };
   }, [cover, box]);
 
-  /** Writes the transform to the DOM without going through React. */
+  // ── Paint: direct DOM write, no React re-render ──────────────────────────
   const paint = useCallback(() => {
     const el = frameRef.current;
     if (!el || !box) return;
     const t = live.current;
+    // Order: translate (screen space pan) → scale → rotate.
+    // This means: rotate the image, scale it up, then slide it.
     el.style.transform =
-      `translate3d(${t.x * box.w}px, ${t.y * box.h}px, 0) scale(${t.scale})`;
+      `translate3d(${t.x * box.w}px, ${t.y * box.h}px, 0) scale(${t.scale}) rotate(${rotationRef.current}deg)`;
   }, [box]);
 
   const schedule = useCallback(() => {
     if (rafId.current) return;
-    rafId.current = requestAnimationFrame(() => {
-      rafId.current = 0;
-      paint();
-    });
+    rafId.current = requestAnimationFrame(() => { rafId.current = 0; paint(); });
   }, [paint]);
 
   useEffect(() => () => { if (rafId.current) cancelAnimationFrame(rafId.current); }, []);
 
+  // Repaint when rotation or cropAspect change (triggers re-render → new paint closure)
+  useEffect(() => { schedule(); }, [rotation, schedule]);
+
+  // ── Pointer events ───────────────────────────────────────────────────────
   const onPointerDown = (e) => {
     e.currentTarget.setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -118,18 +133,18 @@ export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
     const prev = pointers.current.get(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    // Two fingers: pinch to zoom.
+    // Two fingers → pinch zoom
     if (pointers.current.size === 2 && pinchStart.current) {
       const [a, b] = [...pointers.current.values()];
-      const distance = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-      const next = Math.min(4, Math.max(1, pinchStart.current.scale * (distance / pinchStart.current.distance)));
+      const dist  = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const next  = Math.min(5, Math.max(1, pinchStart.current.scale * (dist / pinchStart.current.distance)));
       live.current = clamp(live.current.x, live.current.y, next);
       setScale(live.current.scale);
       schedule();
       return;
     }
 
-    // One finger: drag the photo around.
+    // One finger / mouse → pan
     const dx = box ? (e.clientX - prev.x) / box.w : 0;
     const dy = box ? (e.clientY - prev.y) / box.h : 0;
     live.current = clamp(live.current.x + dx, live.current.y + dy, live.current.scale);
@@ -143,15 +158,13 @@ export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
 
   const onWheel = (e) => {
     e.preventDefault();
-    const next = Math.min(4, Math.max(1, live.current.scale * (e.deltaY > 0 ? 0.92 : 1.08)));
+    const next = Math.min(5, Math.max(1, live.current.scale * (e.deltaY > 0 ? 0.92 : 1.08)));
     live.current = clamp(live.current.x, live.current.y, next);
     setScale(live.current.scale);
     schedule();
   };
 
-  // The wheel listener is attached by hand because React registers its own
-  // wheel handlers as passive - a passive listener cannot stop the page from
-  // scrolling behind the cropper.
+  // Passive-false wheel listener (React registers wheel as passive by default)
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return undefined;
@@ -159,8 +172,9 @@ export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
     return () => el.removeEventListener('wheel', onWheel);
   });
 
+  // ── Controls ─────────────────────────────────────────────────────────────
   const setZoom = (value) => {
-    const s = Math.min(4, Math.max(1, value));
+    const s = Math.min(5, Math.max(1, value));
     live.current = clamp(live.current.x, live.current.y, s);
     setScale(live.current.scale);
     schedule();
@@ -172,32 +186,75 @@ export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
     schedule();
   };
 
-  const aspect = slotAspect(slot);
+  const rotate = (dir) => {
+    const next = ((rotationRef.current + (dir === 'left' ? -90 : 90)) + 360) % 360;
+    rotationRef.current = next;
+    setRotation(next);           // triggers re-render + cover recalculation
+    live.current = { x: 0, y: 0, scale: 1 };
+    setScale(1);
+    // schedule() is called by the useEffect on [rotation] after re-render
+  };
+
+  const changeAspect = (val) => {
+    cropAspectRef.current = val;
+    setCropAspect(val);
+    // Reset pan/zoom so the new canvas shape fills correctly
+    live.current = { x: 0, y: 0, scale: 1 };
+    setScale(1);
+  };
+
+  // ── Canvas aspect ─────────────────────────────────────────────────────────
+  const slotAsp     = slotAspect(slot);
+  const displayAspect = cropAspect ?? slotAsp;
+
+  // ── Apply ────────────────────────────────────────────────────────────────
+  const apply = () => onApply({
+    ...live.current,
+    rotation:   rotationRef.current,
+    cropAspect: cropAspectRef.current,
+  });
 
   return (
-    <div className={styles.cropOverlay} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={endPointer}>
+    <div
+      className={styles.cropOverlay}
+      onPointerMove={onPointerMove}
+      onPointerUp={endPointer}
+      onPointerCancel={endPointer}
+    >
       <div className={styles.cropBox}>
-        <p className={styles.cropHint}>Drag to reposition · scroll or pinch to zoom</p>
+        <p className={styles.cropHint}>Drag · scroll / pinch to zoom · buttons to rotate</p>
 
+        {/* ── Aspect ratio presets ── */}
+        <div className={styles.aspectPresets}>
+          {ASPECT_PRESETS.map(p => (
+            <button
+              key={String(p.value)}
+              type="button"
+              className={`${styles.aspectBtn} ${cropAspect === p.value ? styles.aspectBtnActive : ''}`}
+              onClick={() => changeAspect(p.value)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+
+        {/* ── Crop canvas ── */}
         <div
           ref={canvasRef}
           className={styles.cropCanvas}
-          style={{ aspectRatio: `${aspect}` }}
+          style={{ aspectRatio: `${displayAspect}` }}
           onPointerDown={onPointerDown}
         >
-          {/* The frame is always rendered - the photo has to be in the DOM to
-              report its own size, which is what makes the "cover" size
-              possible. Until then it simply fills the box. */}
           <div
             ref={frameRef}
             className={styles.cropFrame}
             style={{
-              width: cover ? `${cover.w}px` : '100%',
-              height: cover ? `${cover.h}px` : '100%',
-              marginLeft: cover ? `${-cover.w / 2}px` : 0,
-              marginTop: cover ? `${-cover.h / 2}px` : 0,
-              left: '50%',
-              top: '50%',
+              width:      cover ? `${cover.domW}px` : '100%',
+              height:     cover ? `${cover.domH}px` : '100%',
+              marginLeft: cover ? `${-cover.domW / 2}px` : 0,
+              marginTop:  cover ? `${-cover.domH / 2}px` : 0,
+              left:  '50%',
+              top:   '50%',
             }}
           >
             <img
@@ -210,31 +267,43 @@ export default function PhotoCropper({ photo, slot, onCancel, onApply }) {
               }}
             />
           </div>
-          <div className={styles.cropGrid} />
+
+          {slot?.clipShape === 'circle' ? (
+            <>
+              <div className={styles.cropCircleOverlay} />
+              <div className={styles.cropCircleGuide} />
+            </>
+          ) : (
+            <div className={styles.cropGrid} />
+          )}
         </div>
 
+        {/* ── Zoom + rotate controls ── */}
         <div className={styles.cropControls}>
-          <button type="button" className={styles.cropBtn} onClick={reset}>Reset</button>
+          <button type="button" className={styles.cropBtn} onClick={() => rotate('left')}  title="Rotate left">↺</button>
+          <button type="button" className={styles.cropBtn} onClick={() => rotate('right')} title="Rotate right">↻</button>
           <input
             className={styles.cropZoom}
             type="range"
             min="1"
-            max="4"
+            max="5"
             step="0.02"
             value={scale}
             onChange={e => setZoom(parseFloat(e.target.value))}
             aria-label="Zoom"
           />
           <span className={styles.cropZoomLabel}>{Math.round(scale * 100)}%</span>
+          <button type="button" className={styles.cropBtn} onClick={reset}>Reset</button>
         </div>
 
+        {rotation !== 0 && (
+          <p className={styles.cropRotationNote}>Rotated {rotation}°</p>
+        )}
+
+        {/* ── Apply / Cancel ── */}
         <div className={styles.cropActions}>
           <button type="button" className={styles.cropSecondary} onClick={onCancel}>Cancel</button>
-          <button
-            type="button"
-            className={styles.cropPrimary}
-            onClick={() => onApply({ ...live.current })}
-          >
+          <button type="button" className={styles.cropPrimary} onClick={apply}>
             Use this crop
           </button>
         </div>

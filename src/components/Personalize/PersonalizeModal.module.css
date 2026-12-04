@@ -539,6 +539,294 @@
   cursor: pointer;
 }
 
+/* ── Clip shapes ────────────────────────────────────────────────────────── */
+/* Applied to the slot div when slot.clipShape === 'circle' */
+.clipCircle {
+  border-radius: 50% !important;
+  border-style: solid !important;
+  border-color: rgba(201, 168, 76, 0.5) !important;
+}
+
+/* ── Keychain / coaster frame backgrounds ────────────────────────────────── */
+.previewFrame[data-frame='keychain'],
+.previewFrame[data-frame='coaster'] {
+  background: #111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px 28px;
+  gap: 0;
+}
+
+/* ── Circular charm mockup (keychain and coaster) ────────────────────────── */
+.charmMockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* The small ring at the top of a keychain charm */
+.charmRing {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #c9a84c;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 6px rgba(201, 168, 76, 0.4);
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 1;
+}
+
+/* The circular photo container - clips whatever slot is inside it */
+.charmCircle {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid #c9a84c;
+  box-shadow:
+    0 0 0 2px rgba(201, 168, 76, 0.18),
+    0 10px 32px rgba(0, 0, 0, 0.6);
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* The slot inside the charm fills the full circle */
+.charmCircle > * {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  position: absolute;
+  inset: 0;
+}
+
+/* Text shown below the charm */
+.charmEngraving,
+.charmNote {
+  margin: 14px 0 0;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  letter-spacing: 0.08em;
+  font-style: italic;
+  max-width: 180px;
+}
+
+/* ── Circle crop guide (shown in PhotoCropper for circular slots) ─────────── */
+/* A radial-gradient that dims the corners, leaving only the inscribed circle
+   visible — so the customer sees exactly what will be clipped. */
+.cropCircleOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    transparent 48%,
+    rgba(0, 0, 0, 0.55) 49%
+  );
+}
+
+/* A thin gold ring at the circle boundary */
+.cropCircleGuide {
+  position: absolute;
+  /* 2% inset matches the 48% radius in the gradient above */
+  inset: 2%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 168, 76, 0.7);
+  pointer-events: none;
+}
+
+/* ── Mockup overlay preview (admin-configured real product mockup) ──────── */
+/* Container fills the previewFrame; keeps the same aspect as the mockup image. */
+.mockupOverlay {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The customer's photo is placed at the printable area coordinates */
+.mockupPhotoZone {
+  position: absolute;
+  overflow: hidden;
+}
+
+.mockupPhotoZone img {
+  position: absolute;
+  max-width: none;
+}
+
+.mockupPhotoPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 0.06em;
+}
+
+/* The blank mockup PNG sits on top; transparent hole reveals the photo */
+.mockupOverlayImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ── 6-slot photo grid (birthday / multi-photo collage frames) ─────────── */
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.photoSlot {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Empty slot — tap to upload */
+.photoSlotEmpty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1.5px dashed rgba(201, 168, 76, 0.4);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+.photoSlotEmpty:hover {
+  background: rgba(201, 168, 76, 0.08);
+  border-color: #c9a84c;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.photoSlotNum {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.photoSlotRequired {
+  font-size: 0.6rem;
+  color: #c9a84c;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+
+/* Filled slot — photo inside */
+.photoSlotFilled {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.photoSlotFilled img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Adjust / Remove buttons on hover */
+.photoSlotOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.photoSlotFilled:hover .photoSlotOverlay { opacity: 1; }
+
+.photoSlotBtn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.photoSlotBtn:hover { background: rgba(201, 168, 76, 0.5); }
+
+.photoGridHint {
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.3);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ── Collage frame preview: 3-column grid for birthday frame ─────────────── */
+.previewFrame[data-frame='collage'] .previewInner {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+/* ── Crop editor: aspect ratio presets ──────────────────────────────────── */
+.aspectPresets {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.aspectBtn {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.aspectBtn:hover { background: rgba(255, 255, 255, 0.13); color: #fff; }
+.aspectBtnActive {
+  background: rgba(201, 168, 76, 0.14);
+  border-color: rgba(201, 168, 76, 0.5);
+  color: #c9a84c;
+}
+
+/* Rotation indicator below the crop canvas */
+.cropRotationNote {
+  margin: 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: rgba(201, 168, 76, 0.7);
+}
+
 /* ── Responsive ────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .overlay { padding: 0; align-items: stretch; }

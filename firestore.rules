@@ -271,6 +271,15 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Product customization configs - per-product mockup image URL and
+    // printable-area coordinates, set by the admin via /admin/customization.
+    // Publicly readable so the personalization studio can load them on the
+    // product page without requiring login; only the admin can write.
+    match /productCustomizations/{slug} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Deny everything else by default.
     match /{document=**} {
       allow read, write: if false;

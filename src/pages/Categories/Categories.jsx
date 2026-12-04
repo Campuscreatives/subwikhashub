@@ -67,7 +67,7 @@ export default function Categories() {
       <section className={styles.hero}>
         <Breadcrumbs LinkComp={Link} items={[{ name: 'Home', path: '/' }, { name: 'Categories', path: '/categories' }]} />
         <span className={styles.eyebrow}>Categories</span>
-        <h1 className={styles.heroTitle}>Every way in</h1>
+        <h1 className={styles.heroTitle}>Browse Our Handmade Gift Categories</h1>
         <p className={styles.heroText}>
           Start with an occasion, or with the kind of thing you are looking for. Every gift we make
           is handmade in {SITE.city} and delivered across India.

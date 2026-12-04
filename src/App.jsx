@@ -55,6 +55,7 @@ const AdminDelivery = lazy(() => import('./pages/Admin/AdminDelivery'));
 const AdminFeedback = lazy(() => import('./pages/Admin/AdminFeedback'));
 const AdminChat = lazy(() => import('./pages/Admin/AdminChat'));
 const AdminEmailSettings = lazy(() => import('./pages/Admin/AdminEmailSettings'));
+const AdminCustomization = lazy(() => import('./pages/Admin/AdminCustomization'));
 
 function PageFallback() {
   return (
@@ -163,7 +164,8 @@ function AdminRoutes() {
         <Route path="/admin/delivery"  element={<AdminDelivery />} />
         <Route path="/admin/feedback"  element={<AdminFeedback />} />
             <Route path="/admin/chat"      element={<AdminChat />} />
-        <Route path="/admin/settings"  element={<AdminEmailSettings />} />
+        <Route path="/admin/settings"       element={<AdminEmailSettings />} />
+        <Route path="/admin/customization"  element={<AdminCustomization />} />
       </Routes>
     </Suspense>
   );

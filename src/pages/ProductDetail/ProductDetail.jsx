@@ -429,8 +429,7 @@ export default function ProductDetail() {
             <div className={styles.optionSection}>
               <h4 className={styles.optionTitle}>Make It Yours</h4>
               <p className={styles.studioHint}>
-                Upload your photos, see them in the frame straight away, then add a name, a message
-                and a Spotify link.
+                {preset.subtitle || 'Upload your photo, see a live preview straight away, then add to cart.'}
               </p>
 
               {personalization ? (

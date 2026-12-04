@@ -20,7 +20,7 @@ export default function About() {
         <div className={styles.heroContent}>
           <span className="section-label">Our Story</span>
           <h1 className={styles.heroTitle}>
-            A small Coimbatore studio,<br />
+            A small handmade gift studio in Coimbatore,<br />
             <em>making gifts one at a time</em>
           </h1>
         </div>
