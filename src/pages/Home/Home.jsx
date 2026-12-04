@@ -17,6 +17,17 @@ import styles from './Home.module.css';
 // loaded separately and never delays the homepage's first paint.
 const ReviewsSection = lazy(() => import('../../components/Reviews/ReviewsSection'));
 
+const OCCASION_PILLS = [
+  { to: '/gifts/birthday', label: 'Birthday' },
+  { to: '/gifts/anniversary', label: 'Anniversary' },
+  { to: '/gifts/for-her', label: 'For Her' },
+  { to: '/gifts/for-him', label: 'For Him' },
+  { to: '/gifts/for-couples', label: 'For Couples' },
+  { to: '/category/personalized', label: 'Personalized' },
+  { to: '/gifts/under-500', label: 'Under ₹500' },
+  { to: '/gifts/under-1000', label: 'Under ₹1000' },
+];
+
 /**
  * The eight ways in.
  *
@@ -125,8 +136,8 @@ export default function Home() {
             the person you have in mind, and delivered anywhere in India.
           </p>
           <div className={styles.heroBtns}>
-            <Link to="/shop" className="btn-gold">Browse the Shop</Link>
-            <Link to="/gift-finder" className="btn-outline">Find a Gift</Link>
+            <Link to="/gift-finder" className="btn-gold">Find Their Perfect Gift</Link>
+            <Link to="/shop" className="btn-outline">Browse All Gifts</Link>
           </div>
           <p className={styles.heroNote}>
             From {rupee(PRICE_MIN)} · Delivery charged by PIN code · Free collection from our studio
@@ -146,11 +157,21 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ── 2. SHOP BY CATEGORY ─────────────────────────────────────────── */}
+      {/* ── Occasion quick-browse ────────────────────────────────────────── */}
+      <div className={styles.occasionStrip}>
+        <span className={styles.occasionLabel}>What&rsquo;s the occasion?</span>
+        <div className={styles.occasionPills}>
+          {OCCASION_PILLS.map(({ to, label }) => (
+            <Link key={to} to={to} className={styles.occasionPill}>{label}</Link>
+          ))}
+        </div>
+      </div>
+
+      {/* ── 2. SHOP BY OCCASION ─────────────────────────────────────────── */}
       <section className={styles.section}>
         <RevealSection>
           <div className={styles.sectionHead}>
-            <span className="section-label">Shop by Category</span>
+            <span className="section-label">Shop by Occasion</span>
             <h2 className={styles.sectionTitle}>Find the gift that fits</h2>
             <div className="divider" />
           </div>
@@ -192,8 +213,8 @@ export default function Home() {
       <section className={`${styles.section} ${styles.sectionAlt}`}>
         <RevealSection>
           <div className={styles.sectionHead}>
-            <span className="section-label">Best Sellers</span>
-            <h2 className={styles.sectionTitle}>The ones people come back for</h2>
+            <span className="section-label">Most Loved Gifts</span>
+            <h2 className={styles.sectionTitle}>The ones that made someone&rsquo;s day</h2>
             <div className="divider" />
           </div>
         </RevealSection>
@@ -220,8 +241,8 @@ export default function Home() {
       <section className={styles.section}>
         <RevealSection>
           <div className={styles.sectionHead}>
-            <span className="section-label">Why Choose Us</span>
-            <h2 className={styles.sectionTitle}>Four things we never cut corners on</h2>
+            <span className="section-label">What Makes Us Different</span>
+            <h2 className={styles.sectionTitle}>Every detail matters when it&rsquo;s a gift</h2>
             <div className="divider" />
           </div>
         </RevealSection>
@@ -243,8 +264,8 @@ export default function Home() {
       <section className={`${styles.section} ${styles.stepsBand} on-dark`}>
         <RevealSection>
           <div className={styles.sectionHead}>
-            <span className={styles.sectionLabelLight}>How It Works</span>
-            <h2 className={styles.sectionTitleLight}>Three steps, start to doorstep</h2>
+            <span className={styles.sectionLabelLight}>From Your Idea to Their Door</span>
+            <h2 className={styles.sectionTitleLight}>Three easy steps, made personal</h2>
             <div className="divider" />
           </div>
         </RevealSection>

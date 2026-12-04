@@ -270,9 +270,9 @@ export default function Shop() {
         {filtered.length === 0 ? (
           <div className={styles.empty}>
             <span className={styles.emptyIcon}>◇</span>
-            <h3>No gifts found</h3>
-            <p>Try adjusting your search or filters</p>
-            <button className="btn-gold" onClick={clearAll}>View All Gifts</button>
+            <h3>No gifts match those filters</h3>
+            <p>Try a broader search, or start fresh to see everything we make.</p>
+            <button className="btn-gold" onClick={clearAll}>Show All Gifts</button>
           </div>
         ) : (
           <div className={styles.grid} style={{ '--cols': gridCols }}>

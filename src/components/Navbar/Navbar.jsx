@@ -3,19 +3,19 @@ import { Link, NavLink, useLocation, useNavigate, useMatch } from 'react-router-
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../hooks/useWishlist';
 import BrandLogo from '../BrandLogo/BrandLogo';
+import SearchOverlay from '../SearchOverlay/SearchOverlay';
 import styles from './Navbar.module.css';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [overlayOpen, setOverlayOpen] = useState(false);
   const [query, setQuery] = useState('');
   const { ids: wishlistIds } = useWishlist();
   const wishlistCount = wishlistIds.length;
   const { count, dispatch } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
-  const searchRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -25,7 +25,7 @@ export default function Navbar() {
 
   useEffect(() => {
     setMenuOpen(false);
-    setSearchOpen(false);
+    setOverlayOpen(false);
     setQuery('');
   }, [location]);
 
@@ -47,15 +47,11 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
-  useEffect(() => {
-    if (searchOpen) searchRef.current?.focus();
-  }, [searchOpen]);
-
   const handleSearch = (e) => {
     e.preventDefault();
     if (query.trim()) {
       navigate(`/shop?q=${encodeURIComponent(query.trim())}`);
-      setSearchOpen(false);
+      setMenuOpen(false);
       setQuery('');
     }
   };
@@ -115,28 +111,13 @@ export default function Navbar() {
           <NavLink to="/track-order" className={styles.utilLink}>Track Order</NavLink>
 
           {/* Search */}
-          <div className={`${styles.searchWrap} ${searchOpen ? styles.searchOpen : ''}`}>
-            <form onSubmit={handleSearch} className={styles.searchForm}>
-              <input
-                ref={searchRef}
-                type="text"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Search gifts..."
-                className={styles.searchInput}
-              />
-              <button type="submit" className={styles.searchSubmit} aria-label="Search">
-                <SearchIcon />
-              </button>
-            </form>
-            <button
-              className={styles.searchToggle}
-              onClick={() => setSearchOpen(v => !v)}
-              aria-label="Toggle search"
-            >
-              {searchOpen ? <CloseIcon /> : <SearchIcon />}
-            </button>
-          </div>
+          <button
+            className={styles.searchToggle}
+            onClick={() => setOverlayOpen(true)}
+            aria-label="Open search"
+          >
+            <SearchIcon />
+          </button>
 
           {/* Wishlist */}
           <Link to="/wishlist" className={styles.iconNavBtn} aria-label="Wishlist">
@@ -215,6 +196,8 @@ export default function Navbar() {
         </div>
       </div>
     </nav>
+
+    <SearchOverlay isOpen={overlayOpen} onClose={() => setOverlayOpen(false)} />
     </header>
   );
 }
