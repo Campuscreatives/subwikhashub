@@ -652,13 +652,16 @@ export default function AdminFeedback() {
             <section className={styles.card}>
               <h4 className={styles.cardTitle}>💬 Feedback</h4>
               <div className={styles.starsRow}>
-                {[1, 2, 3, 4, 5].map(n => (
-                  <span key={n} className={n <= (open.rating || 0) ? styles.starOn : styles.starOff}>★</span>
-                ))}
+                {(() => {
+                  const displayRating = open.rating || Number(open.details?.productQuality) || 0;
+                  return [1, 2, 3, 4, 5].map(n => (
+                    <span key={n} className={n <= displayRating ? styles.starOn : styles.starOff}>★</span>
+                  ));
+                })()}
                 {open.rating && <span className={styles.ratingText}>{RATING_LABELS[open.rating]}</span>}
               </div>
               <div className={styles.ratingBreakdown}>
-                <MiniRating label="Product quality" value={open.product_quality_rating} />
+                <MiniRating label="Product quality" value={open.product_quality_rating || Number(open.details?.productQuality) || null} />
                 <MiniRating label="Packaging" value={open.packaging_rating} />
                 <MiniRating label="Delivery" value={open.delivery_rating} />
               </div>

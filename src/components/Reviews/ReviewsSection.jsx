@@ -151,7 +151,7 @@ export function ReviewCard({ review }) {
           <span className={styles.verified} title="Verified purchase">✓ Verified</span>
         )}
       </div>
-      <Stars rating={review.rating} />
+      {review.rating > 0 && <Stars rating={review.rating} />}
       {review.productName && <span className={styles.cardProduct}>{review.productName}</span>}
       {review.message && <p className={styles.cardText}>{review.message}</p>}
       {review.adminReply && (

@@ -71,13 +71,13 @@
 
 .drawerOverlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: flex; justify-content: flex-end; }
 .drawer { width: min(560px, 100%); height: 100%; background: #0f0f0f; border-left: 1px solid rgba(201,168,76,0.2); padding: 24px 28px 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-.drawerHead { display: flex; align-items: flex-start; justify-content: space-between; }
+.drawerHead { display: flex; align-items: flex-start; justify-content: space-between; flex-shrink: 0; }
 .drawerTitle { font-size: 1.05rem; font-weight: 600; margin: 0 0 4px; }
 .drawerSub { font-size: 0.76rem; color: rgba(255,255,255,0.4); margin: 0; }
 .closeBtn { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 1rem; cursor: pointer; padding: 4px 8px; }
 .closeBtn:hover { color: #fff; }
 
-.card { background: #111; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 16px 18px; }
+.card { background: #111; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 16px 18px; flex-shrink: 0; }
 .cardTitle { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.7); margin: 0 0 12px; }
 .row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
 .row:last-child { border-bottom: none; }
@@ -105,7 +105,7 @@
 .textarea:focus { outline: none; border-color: rgba(201,168,76,0.45); }
 .primaryBtn { padding: 9px 18px; background: linear-gradient(135deg, #c9a84c, #a8823a); border: none; border-radius: 8px; color: #000; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .primaryBtn:disabled { opacity: 0.4; cursor: not-allowed; }
-.dangerZone { display: flex; justify-content: flex-end; padding-top: 8px; }
+.dangerZone { display: flex; justify-content: flex-end; padding-top: 8px; flex-shrink: 0; }
 .dangerBtn { padding: 9px 18px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; color: #f87171; font-size: 0.8rem; cursor: pointer; }
 .dangerBtn:hover { background: rgba(239,68,68,0.18); }
 
