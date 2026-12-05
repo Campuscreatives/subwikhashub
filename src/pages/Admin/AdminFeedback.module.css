@@ -113,14 +113,22 @@
 .drawerBody {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow-y: scroll;   /* 'scroll' keeps scrollbar always visible, 'auto' hides it */
   overflow-x: hidden;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 16px 24px 24px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201,168,76,0.4) rgba(255,255,255,0.04);
 }
+
+.drawerBody::-webkit-scrollbar { width: 5px; }
+.drawerBody::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 3px; }
+.drawerBody::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.4); border-radius: 3px; }
+.drawerBody::-webkit-scrollbar-thumb:hover { background: rgba(201,168,76,0.65); }
 
 /* Bottom — always visible, never scrolls */
 .drawerFooter {
