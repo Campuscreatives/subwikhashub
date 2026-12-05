@@ -15,6 +15,7 @@ import {
   FEEDBACK_STATUS,
   FEEDBACK_STATUS_LABELS,
   RATING_LABELS,
+  feedbackCategoryConfig,
 } from '../../lib/feedback';
 import styles from './AdminFeedback.module.css';
 
@@ -73,6 +74,19 @@ export default function AdminFeedback() {
   // The personal review link for an order, so it can be copied and sent by
   // hand (WhatsApp, Instagram DM) instead of by email.
   const [manualLink, setManualLink] = useState(null);
+
+  // ── Escape key + body scroll lock when drawer is open ─────────────────
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(null); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   // ── Load everything the panel needs ───────────────────────────────────
   useEffect(() => {
@@ -265,7 +279,7 @@ export default function AdminFeedback() {
     const avg = rated.length ? (rated.reduce((s, i) => s + i.rating, 0) / rated.length) : 0;
     return {
       total: items.length,
-      average: avg.toFixed(1),
+      average: rated.length ? `${avg.toFixed(1)}★` : '—',
       positive: items.filter(i => i.rating >= 4).length,
       negative: items.filter(i => i.rating && i.rating <= 2).length,
       pending: items.filter(i => i.status === FEEDBACK_STATUS.NEW || i.status === FEEDBACK_STATUS.UNDER_REVIEW || i.status === FEEDBACK_STATUS.IN_PROGRESS).length,
@@ -333,7 +347,7 @@ export default function AdminFeedback() {
           <>
             <div className={styles.statsRow}>
               <Stat label="Total Feedback" value={stats.total} />
-              <Stat label="Average Rating" value={stats.average ? `${stats.average}★` : '-'} color="#c9a84c" />
+              <Stat label="Average Rating" value={stats.average} color={stats.average !== '—' ? '#c9a84c' : undefined} />
               <Stat label="Approved" value={stats.approved} color="#4ade80" />
               <Stat label="Rejected" value={stats.rejected} color="#f87171" />
               <Stat label="Pending" value={stats.pending} color="#f5a623" />
@@ -649,56 +663,98 @@ export default function AdminFeedback() {
               <button className={styles.closeBtn} onClick={() => setOpen(null)}>✕</button>
             </div>
 
-            <section className={styles.card}>
-              <h4 className={styles.cardTitle}>💬 Feedback</h4>
-              <div className={styles.starsRow}>
-                {(() => {
-                  const displayRating = open.rating || Number(open.details?.productQuality) || 0;
-                  return [1, 2, 3, 4, 5].map(n => (
-                    <span key={n} className={n <= displayRating ? styles.starOn : styles.starOff}>★</span>
-                  ));
-                })()}
-                {open.rating && <span className={styles.ratingText}>{RATING_LABELS[open.rating]}</span>}
-              </div>
-              <div className={styles.ratingBreakdown}>
-                <MiniRating label="Product quality" value={open.product_quality_rating || Number(open.details?.productQuality) || null} />
-                <MiniRating label="Packaging" value={open.packaging_rating} />
-                <MiniRating label="Delivery" value={open.delivery_rating} />
-              </div>
-              {open.recommendation !== null && open.recommendation !== undefined && (
-                <p className={styles.recommendLine}>
-                  {open.recommendation ? '👍 Would recommend us' : '👎 Would not recommend us'}
-                </p>
-              )}
-              <p className={styles.messageFull}>{open.feedback_message || '-'}</p>
-              {Object.keys(open.details || {}).length > 0 && (
-                <div className={styles.detailsList}>
-                  {Object.entries(open.details).map(([k, v]) => (
-                    <div key={k} className={styles.detailRow}>
-                      <span>{k}</span><span>{v}</span>
+            {(() => {
+              const catConfig = feedbackCategoryConfig(open.feedback_category);
+              return (
+                <section className={styles.card}>
+                  <h4 className={styles.cardTitle}>💬 Feedback</h4>
+
+                  {/* Overall rating */}
+                  {open.rating ? (
+                    <div className={styles.overallRating}>
+                      <span className={styles.overallLabel}>Overall rating</span>
+                      <div className={styles.starsRow}>
+                        {[1,2,3,4,5].map(n => (
+                          <span key={n} className={n <= open.rating ? styles.starOn : styles.starOff}>★</span>
+                        ))}
+                        <span className={styles.ratingNumeric}>{open.rating}/5</span>
+                        <span className={styles.ratingText}>{RATING_LABELS[open.rating]}</span>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              )}
-              {(open.attachment_urls || []).length > 0 && (
-                <div className={styles.attachments}>
-                  {open.attachment_urls.map(url => (
-                    <a key={url} href={url} target="_blank" rel="noreferrer">
-                      <img src={url} alt="Feedback attachment" />
-                    </a>
-                  ))}
-                </div>
-              )}
-            </section>
+                  ) : (
+                    <p className={styles.noRatingNote}>No overall rating submitted</p>
+                  )}
+
+                  {/* Standard sub-ratings */}
+                  {(open.product_quality_rating || open.packaging_rating || open.delivery_rating) && (
+                    <div className={styles.ratingBreakdown}>
+                      <MiniRating label="Product quality" value={open.product_quality_rating} />
+                      <MiniRating label="Packaging" value={open.packaging_rating} />
+                      <MiniRating label="Delivery" value={open.delivery_rating} />
+                    </div>
+                  )}
+
+                  {/* Category-specific fields with proper labels */}
+                  {catConfig && Object.keys(open.details || {}).length > 0 && (
+                    <div className={styles.detailsList}>
+                      {catConfig.fields.map(field => {
+                        const val = open.details?.[field.key];
+                        if (!val) return null;
+                        return (
+                          <div key={field.key} className={styles.detailRow}>
+                            <span className={styles.detailLabel}>{field.label}</span>
+                            {field.type === 'rating' ? (
+                              <span className={styles.detailRating}>
+                                {[1,2,3,4,5].map(n => (
+                                  <span key={n} className={n <= Number(val) ? styles.starOn : styles.starOff}>★</span>
+                                ))}
+                                <span className={styles.detailRatingNum}>{val}/5</span>
+                              </span>
+                            ) : (
+                              <span className={styles.detailValue}>{val}</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {open.recommendation !== null && open.recommendation !== undefined && (
+                    <p className={styles.recommendLine}>
+                      {open.recommendation ? '👍 Would recommend us' : '👎 Would not recommend us'}
+                    </p>
+                  )}
+                  {open.feedback_message && (
+                    <p className={styles.messageFull}>{open.feedback_message}</p>
+                  )}
+                  {(open.attachment_urls || []).length > 0 && (
+                    <div className={styles.attachments}>
+                      {open.attachment_urls.map(url => (
+                        <a key={url} href={url} target="_blank" rel="noreferrer">
+                          <img src={url} alt="Feedback attachment" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+            })()}
+
+            {(open.product_name || open.product_id || open.source_page) && (
+              <section className={styles.card}>
+                <h4 className={styles.cardTitle}>📦 Product</h4>
+                {open.product_name && <Row label="Product" value={open.product_name} />}
+                {open.product_id && <Row label="Product ID" value={open.product_id} mono />}
+                {open.source_page && <Row label="Source page" value={open.source_page} />}
+              </section>
+            )}
 
             <section className={styles.card}>
               <h4 className={styles.cardTitle}>👤 Customer</h4>
               <Row label="Name" value={open.is_anonymous ? 'Anonymous' : open.customer_name} />
               <Row label="Phone" value={open.customer_phone} />
               <Row label="Email" value={open.customer_email} />
-              <Row label="Source page" value={open.source_page} />
               <Row label="Order" value={open.order_id} mono />
-              <Row label="Product" value={open.product_name || (open.product_ids || []).join(', ')} />
               <Row label="Verified purchase" value={open.is_verified_purchase ? 'Yes' : 'No'} />
             </section>
 
