@@ -22,7 +22,7 @@ export default function SearchOverlay({ isOpen, onClose }) {
         p.tagline?.toLowerCase().includes(q) ||
         p.description?.toLowerCase().includes(q) ||
         p.category?.toLowerCase().includes(q) ||
-        p.occasion?.toLowerCase().includes(q) ||
+        (Array.isArray(p.occasion) ? p.occasion.join(' ') : p.occasion)?.toLowerCase().includes(q) ||
         p.badge?.toLowerCase().includes(q)
       )
       .slice(0, 8);
