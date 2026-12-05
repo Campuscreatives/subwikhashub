@@ -653,7 +653,7 @@ export default function AdminFeedback() {
 
       {open && (
         <div className={styles.drawerOverlay} onClick={() => setOpen(null)}>
-          <div className={styles.drawer} onClick={e => e.stopPropagation()}>
+          <div className={styles.drawer} onClick={e => e.stopPropagation()} data-lenis-prevent>
 
             {/* ── Fixed header ── */}
             <div className={styles.drawerHead}>
