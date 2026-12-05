@@ -134,10 +134,13 @@ function toIso(value) {
 /** The public shape of an approved review - no phone, no email, no notes. */
 function publicReview(doc) {
   const d = doc.data ? doc.data() : doc;
+  // Fall back to details.productQuality so product feedback (which may not
+  // have an overall rating) still shows stars on the card and in the average.
+  const effectiveRating = d.rating || parseInt(d.details?.productQuality, 10) || null;
   return {
     reference: d.feedback_reference || doc.id,
     name: d.is_anonymous ? 'Anonymous' : (d.customer_name || 'A customer'),
-    rating: d.rating || null,
+    rating: effectiveRating,
     productQualityRating: d.product_quality_rating || null,
     packagingRating: d.packaging_rating || null,
     deliveryRating: d.delivery_rating || null,
@@ -556,7 +559,9 @@ async function handleSummary({ db, res, query }) {
   let sum = 0;
   let rated = 0;
   docs.forEach((d) => {
-    const r = parseInt(d.rating, 10);
+    // Fall back to details.productQuality so product feedback (no overall
+    // rating) is still counted in the average and distribution.
+    const r = parseInt(d.rating, 10) || parseInt(d.details?.productQuality, 10) || 0;
     if (r >= 1 && r <= 5) {
       distribution[r] += 1;
       sum += r;
