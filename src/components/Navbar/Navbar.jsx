@@ -73,6 +73,7 @@ export default function Navbar() {
     { to: '/how-to-order', label: 'How to Order' },
     { to: '/about', label: 'About Us' },
     { to: '/contact', label: 'Contact' },
+    { to: '/feedback', label: 'Feedback' },
     { to: '/hamper', label: 'Build a Hamper' },
     { to: '/game', label: '✦ Play & Win', highlight: true },
   ];

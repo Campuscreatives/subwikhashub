@@ -4,7 +4,29 @@
   display: flex;
   flex-direction: column;
   gap: 34px;
+  background: linear-gradient(160deg, #0b0b0b 0%, #130f06 55%, #0b0b0b 100%);
+  border-radius: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.14);
+  position: relative;
+  overflow: hidden;
 }
+
+/* Ambient gold glow behind the heading */
+.section::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  width: 560px;
+  height: 320px;
+  background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.07) 0%, transparent 70%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Keep all direct children above the glow layer */
+.section > * { position: relative; z-index: 1; }
 
 .head {
   display: flex;
@@ -88,13 +110,18 @@
   flex-direction: column;
   gap: 10px;
   padding: 22px 24px;
-  background: var(--black-card);
-  border: 1px solid var(--black-border);
+  background: linear-gradient(145deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.018) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.13);
   border-radius: 14px;
-  transition: border-color 0.25s, transform 0.25s;
+  backdrop-filter: blur(4px);
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.card:hover { border-color: var(--gold-dark); transform: translateY(-3px); }
+.card:hover {
+  border-color: rgba(212, 175, 55, 0.45);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(212, 175, 55, 0.08);
+}
 
 .cardTop {
   display: flex;
@@ -161,7 +188,7 @@
   padding-top: 4px;
 }
 
-.cardDate { font-size: 0.68rem; color: #555; }
+.cardDate { font-size: 0.68rem; color: rgba(255,255,255,0.3); }
 
 .recommend, .notRecommend { font-size: 0.66rem; letter-spacing: 0.06em; }
 .recommend { color: #4ade80; }
@@ -200,7 +227,7 @@
 }
 
 @media (max-width: 600px) {
-  .section { padding: 50px 20px; }
+  .section { padding: 48px 20px; border-radius: 16px; }
 }
 
 /* The loading skeleton. It is the same shape as a real review card, so the

@@ -3,16 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import FeedbackForm from '../../components/Feedback/FeedbackForm';
 import { verifyFeedbackToken } from '../../lib/reviewsApi';
-import { FEEDBACK_CATEGORY_CONFIG } from '../../lib/feedback';
+import { useAllProducts } from '../../hooks/useAllProducts';
 import styles from './Feedback.module.css';
 
 export default function Feedback() {
   const [params] = useSearchParams();
 
-  // The link we email the customer after their order carries a TOKEN, not the
-  // order id. The token is the only thing that proves the review belongs to
-  // that order - the server checks it, and only the server knows what is
-  // behind it.
   const token = params.get('token') || '';
   const linkedOrder = params.get('order') || '';
   const linkedProduct = params.get('product') || '';
@@ -41,10 +37,6 @@ export default function Feedback() {
     })();
     return () => { cancelled = true; };
   }, [token]);
-
-  // A customer arriving from their order is almost certainly talking about
-  // the product - so it is pre-selected, and they can still change it.
-  const [category, setCategory] = useState(() => (linkedOrder || token ? 'product' : ''));
 
   const feedbackSource = useMemo(() => {
     if (token) return 'feedback-page:token';
@@ -157,74 +149,212 @@ export default function Feedback() {
     );
   }
 
-  // ── The general feedback form ──────────────────────────────────────────
+  // ── Centralized product feedback page ─────────────────────────────────
+  return (
+    <GeneralFeedbackPage
+      feedbackSource={feedbackSource}
+      linkedProduct={linkedProduct}
+      linkedName={linkedName}
+    />
+  );
+}
+
+function GeneralFeedbackPage({ feedbackSource, linkedProduct, linkedName }) {
+  const products = useAllProducts();
+  const [search, setSearch] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [submittedFor, setSubmittedFor] = useState(null);
+
+  // Pre-select the product if one was linked from the URL
+  useEffect(() => {
+    if (!linkedProduct || products.length === 0 || selectedProduct) return;
+    const found = products.find(p => p.slug === linkedProduct || String(p.id) === linkedProduct);
+    if (found) setSelectedProduct(found);
+  }, [linkedProduct, products, selectedProduct]);
+
+  // Lock body scroll while dialog is open
+  useEffect(() => {
+    if (!dialogOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') setDialogOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [dialogOpen]);
+
+  const filtered = useMemo(() =>
+    products.filter(p =>
+      !search || p.name?.toLowerCase().includes(search.toLowerCase())
+    ),
+    [products, search]
+  );
+
+  const handleSubmitted = (product) => {
+    setDialogOpen(false);
+    setSubmittedFor(product);
+    setSelectedProduct(null);
+  };
+
   return (
     <div className={`page-container ${styles.page}`}>
       <Helmet>
-        <title>Share Your Feedback | Subwikha's Hub</title>
-        <meta name="description" content="Tell us what you think - your feedback helps us make every Subwikha's Hub gift more special. Product, delivery, packaging, website or a complaint - we read everything." />
+        <title>Share Your Experience | Subwikha's Hub</title>
+        <meta name="description" content="Tell us what you think of your Subwikha's Hub gift. Select a product and share your experience - your words help us make every gift more special." />
       </Helmet>
 
       <div className={styles.header}>
         <span className={styles.heroIcon}>💌</span>
         <span className="section-label">Your Voice Matters</span>
-        <h1 className={styles.title}>Share Your Feedback</h1>
-        <p className={styles.subtitle}>
-          {linkedOrder
-            ? `Thank you for your order ${linkedOrder}${linkedName ? ` (${linkedName})` : ''} - we'd love to hear what you think of it.`
-            : 'Whether you loved the gift, spotted a problem, or just had an idea - we read every single message. It helps us make every gift more special.'}
-        </p>
+        <h1 className={styles.title}>Share Your Experience</h1>
+        <p className={styles.subtitle}>Every gift tells a story. We&apos;d love to hear yours!</p>
       </div>
 
-      <div className={styles.inner}>
-        {/* The one reusable form, configured for this page. */}
-        <div className={styles.formCard}>
-          <FeedbackForm
-            category={category || undefined}
-            sourcePage={feedbackSource}
-            orderId={linkedOrder || null}
-            productId={linkedProduct || null}
-            productName={linkedName || null}
-            initialDetails={linkedName ? { productName: linkedName } : null}
-            title="Tell us everything"
-          />
+      {submittedFor ? (
+        <div className={styles.successBanner}>
+          <span className={styles.successBannerIcon}>💝</span>
+          <h2 className={styles.successBannerTitle}>Thank you for sharing!</h2>
+          <p className={styles.successBannerText}>
+            Your feedback for <strong>{submittedFor.name}</strong> has been received.
+            Once reviewed, it may appear on our reviews page and helps others choose their perfect gift.
+          </p>
+          <button className="btn-gold" onClick={() => setSubmittedFor(null)}>
+            Leave More Feedback
+          </button>
         </div>
+      ) : (
+        <>
+          <div className={styles.searchRow}>
+            <span className={styles.searchIcon}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <input
+              type="text"
+              className={styles.searchInput}
+              placeholder="Search for a product…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              aria-label="Search products"
+            />
+            {search && (
+              <button className={styles.searchClear} onClick={() => setSearch('')} aria-label="Clear search">✕</button>
+            )}
+          </div>
 
-        {/* A quiet category picker that pre-fills the form. */}
-        <div className={styles.side}>
-          <h2 className={styles.sideTitle}>What would you like to tell us about?</h2>
-          <div className={styles.categoryList}>
-            {FEEDBACK_CATEGORY_CONFIG.map(c => (
-              <button
-                key={c.key}
-                className={`${styles.categoryBtn} ${category === c.key ? styles.categoryBtnActive : ''}`}
-                onClick={() => setCategory(category === c.key ? '' : c.key)}
-              >
-                <span className={styles.categoryIcon}>{c.icon}</span>
-                <span className={styles.categoryText}>
-                  <span className={styles.categoryName}>{c.label}</span>
-                  <span className={styles.categoryDesc}>{c.description}</span>
+          {products.length === 0 ? (
+            <div className={styles.productsLoading}>
+              <div className={styles.productsSpinner} />
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className={styles.emptyState}>
+              <span>No products match &ldquo;{search}&rdquo;</span>
+              <button className={styles.emptyStateClear} onClick={() => setSearch('')}>Clear search</button>
+            </div>
+          ) : (
+            <div className={styles.productGrid}>
+              {filtered.map(p => {
+                const isSelected = selectedProduct?.slug === p.slug;
+                return (
+                  <button
+                    key={p.slug || p.id}
+                    className={`${styles.productCard} ${isSelected ? styles.productCardActive : ''}`}
+                    onClick={() => setSelectedProduct(isSelected ? null : p)}
+                    aria-pressed={isSelected}
+                  >
+                    <div className={styles.productCardImg}>
+                      <img
+                        src={p.images?.[0] || ''}
+                        alt={p.name}
+                        loading="lazy"
+                        draggable="false"
+                      />
+                      {isSelected && <span className={styles.productCardCheck}>✓</span>}
+                    </div>
+                    <span className={styles.productCardName}>{p.name}</span>
+                    {p.price && (
+                      <span className={styles.productCardPrice}>₹{p.price.toLocaleString('en-IN')}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {selectedProduct && (
+            <div className={styles.selectedBar}>
+              <div className={styles.selectedBarLeft}>
+                {selectedProduct.images?.[0] && (
+                  <img src={selectedProduct.images[0]} alt="" className={styles.selectedBarThumb} />
+                )}
+                <span className={styles.selectedBarText}>
+                  <span className={styles.selectedBarLabel}>Selected</span>
+                  <strong className={styles.selectedBarName}>{selectedProduct.name}</strong>
                 </span>
+              </div>
+              <button className="btn-gold" onClick={() => setDialogOpen(true)}>
+                Write Your Review
               </button>
-            ))}
-          </div>
+            </div>
+          )}
+        </>
+      )}
 
-          <div className={styles.privacyNote}>
-            <h3 className={styles.privacyTitle}>🔒 Your privacy</h3>
-            <p>
-              We only ask for your name and contact details so we can get back to you - and you can
-              send feedback completely anonymously instead. We never share anything you tell us with
-              anyone else.
-            </p>
-            <p className={styles.privacyLink}>
-              Read more in our <Link to="/privacy">privacy policy</Link>.
-            </p>
-            <p className={styles.privacyLink}>
-              Want to see what other customers said? <Link to="/reviews">Read our reviews</Link>.
-            </p>
+      {/* Feedback dialog */}
+      {dialogOpen && selectedProduct && (
+        <div
+          className={styles.overlay}
+          onClick={e => { if (e.target === e.currentTarget) setDialogOpen(false); }}
+          role="presentation"
+        >
+          <div className={styles.dialog} role="dialog" aria-modal="true" aria-label="Feedback form">
+            <div className={styles.dialogHead}>
+              <div className={styles.dialogProductInfo}>
+                {selectedProduct.images?.[0] && (
+                  <img
+                    src={selectedProduct.images[0]}
+                    alt={selectedProduct.name}
+                    className={styles.dialogThumb}
+                  />
+                )}
+                <div className={styles.dialogProductDetails}>
+                  <span className={styles.dialogProductLabel}>Reviewing</span>
+                  <span className={styles.dialogProductName}>{selectedProduct.name}</span>
+                  <button
+                    className={styles.changeProductBtn}
+                    onClick={() => { setDialogOpen(false); setSelectedProduct(null); }}
+                  >
+                    Change product
+                  </button>
+                </div>
+              </div>
+              <button
+                className={styles.closeBtn}
+                onClick={() => setDialogOpen(false)}
+                aria-label="Close feedback form"
+              >✕</button>
+            </div>
+
+            <div className={styles.dialogBody}>
+              <FeedbackForm
+                compact
+                category="product"
+                productId={selectedProduct.slug}
+                productName={selectedProduct.name}
+                sourcePage={feedbackSource}
+                initialDetails={{ productName: selectedProduct.name }}
+                onSubmitted={() => handleSubmitted(selectedProduct)}
+                title="Share your experience"
+                subtitle="Your honest words help us make every gift more special 💌"
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

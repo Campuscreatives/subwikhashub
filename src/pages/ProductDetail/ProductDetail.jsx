@@ -11,7 +11,6 @@ import { useCart } from '../../context/CartContext';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import ShareStrip from '../../components/ShareStrip/ShareStrip';
 import PlayNudge from '../../components/PlayNudge/PlayNudge';
-import FeedbackForm from '../../components/Feedback/FeedbackForm';
 import { isOutOfStock, stockRemaining } from '../../lib/stock';
 import { getPersonalizationPreset, personalizationHash } from '../../lib/personalization';
 import { trackEvent, toGaItem } from '../../lib/analytics';
@@ -549,25 +548,6 @@ export default function ProductDetail() {
       <Suspense fallback={null}>
         <ReviewsSection productId={product.slug} limit={6} showLink={false} heading={`Reviews of the ${product.name}`} preloaded={reviewData} />
       </Suspense>
-
-      {/* Feedback about THIS product - the same universal form, pre-set to the
-          product category and carrying the product id with it. */}
-      <section className={styles.feedback}>
-        <div className={styles.feedbackInner}>
-          <span className="section-label">Your Feedback</span>
-          <h2 className={styles.feedbackTitle}>Tell us what you think of the {product.name}</h2>
-          <p className={styles.feedbackHint}>
-            Bought it? Loved it? Not sure? Your honest words help us make the next one better 💌
-          </p>
-          <FeedbackForm
-            compact
-            category="product"
-            productId={product.slug}
-            productName={product.name}
-            sourcePage={`product:${product.slug}`}
-          />
-        </div>
-      </section>
 
       {/* The personalization studio - mounted only while it is open, so the
           ordinary product page never downloads it. */}
