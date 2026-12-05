@@ -413,8 +413,9 @@ export default function AdminFeedback() {
                     <tr>
                       <th>Reference</th>
                       <th>Customer</th>
+                      <th>Product</th>
                       <th>Category</th>
-                      <th>Ratings</th>
+                      <th>Overall Rating</th>
                       <th>Message</th>
                       <th>Status</th>
                       <th>Date</th>
@@ -423,7 +424,7 @@ export default function AdminFeedback() {
                   </thead>
                   <tbody>
                     {filtered.map(item => (
-                      <tr key={item.firestoreId} className={styles.row}>
+                      <tr key={item.firestoreId} className={styles.tableRow}>
                         <td>
                           <span className={styles.ref}>{item.feedback_reference}</span>
                           {item.is_featured && <span className={styles.featuredMark}>★ Featured</span>}
@@ -435,16 +436,14 @@ export default function AdminFeedback() {
                             <span className={styles.customerSub}>{item.customer_phone || item.customer_email || ''}</span>
                           </div>
                         </td>
+                        <td>
+                          <span className={styles.productCell}>{item.product_name || '-'}</span>
+                        </td>
                         <td><span className={styles.category}>{item.feedback_type || item.feedback_category}</span></td>
                         <td>
-                          {item.rating ? (
-                            <span className={styles.rating}>{item.rating}★ <small>{RATING_LABELS[item.rating]}</small></span>
-                          ) : <span className={styles.noRating}>-</span>}
-                          {item.product_quality_rating || item.packaging_rating || item.delivery_rating ? (
-                            <span className={styles.ratingSub}>
-                              P{item.product_quality_rating || '–'} · K{item.packaging_rating || '–'} · D{item.delivery_rating || '–'}
-                            </span>
-                          ) : null}
+                          {item.rating
+                            ? <span className={styles.rating}>{item.rating}★ <small>{RATING_LABELS[item.rating]}</small></span>
+                            : <span className={styles.noRating}>—</span>}
                         </td>
                         <td><span className={styles.message}>{item.feedback_message || '-'}</span></td>
                         <td>
@@ -507,7 +506,7 @@ export default function AdminFeedback() {
                   </thead>
                   <tbody>
                     {requests.map(r => (
-                      <tr key={r.firestoreId} className={styles.row}>
+                      <tr key={r.firestoreId} className={styles.tableRow}>
                         <td><span className={styles.ref}>{r.orderId}</span></td>
                         <td>
                           <div className={styles.customerCell}>
@@ -655,6 +654,8 @@ export default function AdminFeedback() {
       {open && (
         <div className={styles.drawerOverlay} onClick={() => setOpen(null)}>
           <div className={styles.drawer} onClick={e => e.stopPropagation()}>
+
+            {/* ── Fixed header ── */}
             <div className={styles.drawerHead}>
               <div>
                 <h3 className={styles.drawerTitle}>{open.feedback_reference}</h3>
@@ -663,156 +664,186 @@ export default function AdminFeedback() {
               <button className={styles.closeBtn} onClick={() => setOpen(null)}>✕</button>
             </div>
 
-            {(() => {
-              const catConfig = feedbackCategoryConfig(open.feedback_category);
-              return (
-                <section className={styles.card}>
-                  <h4 className={styles.cardTitle}>💬 Feedback</h4>
+            {/* ── Scrollable body ── */}
+            <div className={styles.drawerBody}>
 
-                  {/* Overall rating */}
-                  {open.rating ? (
-                    <div className={styles.overallRating}>
-                      <span className={styles.overallLabel}>Overall rating</span>
-                      <div className={styles.starsRow}>
-                        {[1,2,3,4,5].map(n => (
-                          <span key={n} className={n <= open.rating ? styles.starOn : styles.starOff}>★</span>
-                        ))}
-                        <span className={styles.ratingNumeric}>{open.rating}/5</span>
-                        <span className={styles.ratingText}>{RATING_LABELS[open.rating]}</span>
+              {/* A. Feedback Information */}
+              {(() => {
+                const catConfig = feedbackCategoryConfig(open.feedback_category);
+                return (
+                  <section className={styles.card}>
+                    <h4 className={styles.cardTitle}>💬 Feedback</h4>
+
+                    {open.rating ? (
+                      <div className={styles.overallRating}>
+                        <span className={styles.overallLabel}>Overall rating</span>
+                        <div className={styles.starsRow}>
+                          {[1,2,3,4,5].map(n => (
+                            <span key={n} className={n <= open.rating ? styles.starOn : styles.starOff}>★</span>
+                          ))}
+                          <span className={styles.ratingNumeric}>{open.rating}/5</span>
+                          <span className={styles.ratingText}>{RATING_LABELS[open.rating]}</span>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <p className={styles.noRatingNote}>No overall rating submitted</p>
-                  )}
+                    ) : (
+                      <p className={styles.noRatingNote}>No overall rating submitted</p>
+                    )}
 
-                  {/* Standard sub-ratings */}
-                  {(open.product_quality_rating || open.packaging_rating || open.delivery_rating) && (
-                    <div className={styles.ratingBreakdown}>
-                      <MiniRating label="Product quality" value={open.product_quality_rating} />
-                      <MiniRating label="Packaging" value={open.packaging_rating} />
-                      <MiniRating label="Delivery" value={open.delivery_rating} />
-                    </div>
-                  )}
+                    {(open.product_quality_rating || open.packaging_rating || open.delivery_rating) && (
+                      <div className={styles.ratingBreakdown}>
+                        <MiniRating label="Product quality" value={open.product_quality_rating} />
+                        <MiniRating label="Packaging" value={open.packaging_rating} />
+                        <MiniRating label="Delivery" value={open.delivery_rating} />
+                      </div>
+                    )}
 
-                  {/* Category-specific fields with proper labels */}
-                  {catConfig && Object.keys(open.details || {}).length > 0 && (
-                    <div className={styles.detailsList}>
-                      {catConfig.fields.map(field => {
-                        const val = open.details?.[field.key];
-                        if (!val) return null;
-                        return (
-                          <div key={field.key} className={styles.detailRow}>
-                            <span className={styles.detailLabel}>{field.label}</span>
-                            {field.type === 'rating' ? (
-                              <span className={styles.detailRating}>
-                                {[1,2,3,4,5].map(n => (
-                                  <span key={n} className={n <= Number(val) ? styles.starOn : styles.starOff}>★</span>
-                                ))}
-                                <span className={styles.detailRatingNum}>{val}/5</span>
-                              </span>
-                            ) : (
-                              <span className={styles.detailValue}>{val}</span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                    {catConfig && Object.keys(open.details || {}).length > 0 && (
+                      <div className={styles.detailsList}>
+                        {catConfig.fields.map(field => {
+                          const val = open.details?.[field.key];
+                          if (!val || field.key === 'productName') return null;
+                          return (
+                            <div key={field.key} className={styles.detailRow}>
+                              <span className={styles.detailLabel}>{field.label}</span>
+                              {field.type === 'rating' ? (
+                                <span className={styles.detailRating}>
+                                  {[1,2,3,4,5].map(n => (
+                                    <span key={n} className={n <= Number(val) ? styles.starOn : styles.starOff}>★</span>
+                                  ))}
+                                  <span className={styles.detailRatingNum}>{val}/5</span>
+                                </span>
+                              ) : (
+                                <span className={styles.detailValue}>{val}</span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
 
-                  {open.recommendation !== null && open.recommendation !== undefined && (
-                    <p className={styles.recommendLine}>
-                      {open.recommendation ? '👍 Would recommend us' : '👎 Would not recommend us'}
-                    </p>
-                  )}
-                  {open.feedback_message && (
-                    <p className={styles.messageFull}>{open.feedback_message}</p>
-                  )}
-                  {(open.attachment_urls || []).length > 0 && (
-                    <div className={styles.attachments}>
-                      {open.attachment_urls.map(url => (
-                        <a key={url} href={url} target="_blank" rel="noreferrer">
-                          <img src={url} alt="Feedback attachment" />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              );
-            })()}
+                    {open.recommendation !== null && open.recommendation !== undefined && (
+                      <p className={styles.recommendLine}>
+                        {open.recommendation ? '👍 Would recommend us' : '👎 Would not recommend us'}
+                      </p>
+                    )}
+                    {open.feedback_message && (
+                      <p className={styles.messageFull}>{open.feedback_message}</p>
+                    )}
+                    {(open.attachment_urls || []).length > 0 && (
+                      <div className={styles.attachments}>
+                        {open.attachment_urls.map(url => (
+                          <a key={url} href={url} target="_blank" rel="noreferrer">
+                            <img src={url} alt="Feedback attachment" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                );
+              })()}
 
-            {(open.product_name || open.product_id || open.source_page) && (
+              {/* B. Product Information
+                  product_name / product_id come from the page the customer was on
+                  when they submitted. details.productName is what they typed in the
+                  "Which product?" text field. These can legitimately differ — both
+                  are shown with clear labels so the admin is never confused. */}
               <section className={styles.card}>
                 <h4 className={styles.cardTitle}>📦 Product</h4>
-                {open.product_name && <Row label="Product" value={open.product_name} />}
-                {open.product_id && <Row label="Product ID" value={open.product_id} mono />}
-                {open.source_page && <Row label="Source page" value={open.source_page} />}
+                {open.product_name || open.product_id ? (
+                  <>
+                    <Row label="Product" value={open.product_name} />
+                    <Row label="Product ID" value={open.product_id} mono />
+                    {open.source_page && <Row label="Submitted from" value={open.source_page} />}
+                    {open.details?.productName && open.details.productName !== open.product_name && (
+                      <Row label="Customer mentioned" value={open.details.productName} />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {open.details?.productName
+                      ? <Row label="Customer mentioned" value={open.details.productName} />
+                      : <p className={styles.noRatingNote}>No product information recorded</p>}
+                    {open.source_page && <Row label="Submitted from" value={open.source_page} />}
+                  </>
+                )}
               </section>
-            )}
 
-            <section className={styles.card}>
-              <h4 className={styles.cardTitle}>👤 Customer</h4>
-              <Row label="Name" value={open.is_anonymous ? 'Anonymous' : open.customer_name} />
-              <Row label="Phone" value={open.customer_phone} />
-              <Row label="Email" value={open.customer_email} />
-              <Row label="Order" value={open.order_id} mono />
-              <Row label="Verified purchase" value={open.is_verified_purchase ? 'Yes' : 'No'} />
-            </section>
+              {/* C. Customer Information */}
+              <section className={styles.card}>
+                <h4 className={styles.cardTitle}>👤 Customer</h4>
+                <Row label="Name" value={open.is_anonymous ? 'Anonymous' : open.customer_name} />
+                <Row label="Phone" value={open.customer_phone} />
+                <Row label="Email" value={open.customer_email} />
+              </section>
 
-            <section className={styles.card}>
-              <h4 className={styles.cardTitle}>⚙ Status</h4>
-              <div className={styles.actionRow}>
-                {Object.entries(FEEDBACK_STATUS).map(([key, label]) => (
+              {/* D. Order Information */}
+              <section className={styles.card}>
+                <h4 className={styles.cardTitle}>📋 Order</h4>
+                <Row label="Order reference" value={open.order_id} mono />
+                <Row label="Verified purchase" value={open.is_verified_purchase ? 'Yes ✓' : 'No'} />
+              </section>
+
+              {/* E. Moderation */}
+              <section className={styles.card}>
+                <h4 className={styles.cardTitle}>⚙ Moderation</h4>
+                <div className={styles.actionRow}>
+                  {Object.entries(FEEDBACK_STATUS).map(([key, label]) => (
+                    <button
+                      key={key}
+                      className={`${styles.smallBtn} ${open.status === key ? styles.smallBtnActive : ''}`}
+                      onClick={() => save(open, { status: key })}
+                      disabled={saving}
+                    >
+                      {FEEDBACK_STATUS_LABELS[key] || label}
+                    </button>
+                  ))}
+                </div>
+                <div className={styles.actionRow} style={{ marginTop: 12 }}>
                   <button
-                    key={key}
-                    className={`${styles.smallBtn} ${open.status === key ? styles.smallBtnActive : ''}`}
-                    onClick={() => save(open, { status: key })}
+                    className={`${styles.smallBtn} ${open.is_featured ? styles.smallBtnActive : ''}`}
+                    onClick={() => save(open, { is_featured: !open.is_featured })}
                     disabled={saving}
                   >
-                    {FEEDBACK_STATUS_LABELS[key] || label}
+                    {open.is_featured ? '★ Featured' : '☆ Feature this review'}
                   </button>
-                ))}
-              </div>
-              <div className={styles.actionRow} style={{ marginTop: 12 }}>
-                <button
-                  className={`${styles.smallBtn} ${open.is_featured ? styles.smallBtnActive : ''}`}
-                  onClick={() => save(open, { is_featured: !open.is_featured })}
-                  disabled={saving}
-                >
-                  {open.is_featured ? '★ Featured' : '☆ Feature this review'}
-                </button>
-              </div>
-              <p className={styles.hint}>
-                Only APPROVED reviews are ever shown on the site - the homepage section, the reviews
-                page and the product pages all read from the same approved list.
-              </p>
-            </section>
+                </div>
+                <p className={styles.hint}>
+                  Only APPROVED reviews are shown on the site — homepage, reviews page and product
+                  pages all read from the same approved list.
+                </p>
+              </section>
 
-            <section className={styles.card}>
-              <h4 className={styles.cardTitle}>📝 Reply & notes</h4>
-              <label className={styles.fieldLabel}>Reply to the customer (shown under the review)</label>
-              <textarea
-                className={styles.textarea}
-                rows={3}
-                value={reply}
-                onChange={e => setReply(e.target.value)}
-                placeholder="A reply the customer can be sent…"
-              />
-              <button className={styles.primaryBtn} onClick={() => save(open, { admin_reply: reply })} disabled={saving}>Save reply</button>
+              {/* F. Reply & Notes */}
+              <section className={styles.card}>
+                <h4 className={styles.cardTitle}>📝 Reply &amp; notes</h4>
+                <label className={styles.fieldLabel}>Reply to the customer (shown under the review)</label>
+                <textarea
+                  className={styles.textarea}
+                  rows={3}
+                  value={reply}
+                  onChange={e => setReply(e.target.value)}
+                  placeholder="A reply the customer can be sent…"
+                />
+                <button className={styles.primaryBtn} onClick={() => save(open, { admin_reply: reply })} disabled={saving}>Save reply</button>
 
-              <label className={styles.fieldLabel} style={{ marginTop: 16 }}>Internal notes (never shown to the customer)</label>
-              <textarea
-                className={styles.textarea}
-                rows={3}
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-                placeholder="Private notes for the team…"
-              />
-              <button className={styles.primaryBtn} onClick={() => save(open, { internal_notes: notes })} disabled={saving}>Save notes</button>
-            </section>
+                <label className={styles.fieldLabel} style={{ marginTop: 16 }}>Internal notes (never shown to the customer)</label>
+                <textarea
+                  className={styles.textarea}
+                  rows={3}
+                  value={notes}
+                  onChange={e => setNotes(e.target.value)}
+                  placeholder="Private notes for the team…"
+                />
+                <button className={styles.primaryBtn} onClick={() => save(open, { internal_notes: notes })} disabled={saving}>Save notes</button>
+              </section>
 
-            <div className={styles.dangerZone}>
+            </div>{/* end drawerBody */}
+
+            {/* ── Fixed footer ── */}
+            <div className={styles.drawerFooter}>
               <button className={styles.dangerBtn} onClick={() => remove(open)}>Delete this feedback</button>
             </div>
+
           </div>
         </div>
       )}
@@ -831,9 +862,9 @@ function Stat({ label, value, color }) {
 
 function Row({ label, value, mono }) {
   return (
-    <div className={styles.row}>
+    <div className={styles.infoRow}>
       <span className={styles.rowLabel}>{label}</span>
-      <span className={`${styles.rowValue} ${mono ? styles.mono : ''}`}>{value || '-'}</span>
+      <span className={`${styles.rowValue} ${mono ? styles.mono : ''}`}>{value || '—'}</span>
     </div>
   );
 }

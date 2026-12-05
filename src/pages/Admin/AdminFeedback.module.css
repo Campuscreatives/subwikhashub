@@ -47,52 +47,116 @@
 .select:focus, .search:focus { outline: none; border-color: rgba(201,168,76,0.4); }
 .search { flex: 1; min-width: 220px; max-width: 380px; }
 
+/* ── Table ──────────────────────────────────────────────────────────────────
+   IMPORTANT: .tableRow must NOT set display:flex — that breaks table layout.
+   The old CSS had .row defined twice; the second definition (flex) overwrote
+   the first (table-row), which is why columns were misaligned. Fixed by using
+   separate names: .tableRow for <tr> elements, .infoRow for drawer pairs. */
 .tableWrap { background: #111; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; }
+.table { width: 100%; border-collapse: collapse; min-width: 900px; }
 .table thead tr { border-bottom: 1px solid rgba(255,255,255,0.07); }
-.table th { padding: 12px 16px; text-align: left; font-size: 0.68rem; font-weight: 600; color: rgba(255,255,255,0.38); text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap; }
-.row { border-bottom: 1px solid rgba(255,255,255,0.04); }
-.row:hover { background: rgba(255,255,255,0.02); }
-.table td { padding: 13px 16px; vertical-align: middle; }
-.ref { font-family: monospace; font-size: 0.76rem; color: #c9a84c; background: rgba(201,168,76,0.08); padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.table th { padding: 11px 14px; text-align: left; font-size: 0.68rem; font-weight: 600; color: rgba(255,255,255,0.38); text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap; }
+.tableRow { border-bottom: 1px solid rgba(255,255,255,0.04); }
+.tableRow:hover { background: rgba(255,255,255,0.02); }
+.table td { padding: 12px 14px; vertical-align: middle; }
+
+.ref { font-family: monospace; font-size: 0.76rem; color: #c9a84c; background: rgba(201,168,76,0.08); padding: 3px 8px; border-radius: 4px; white-space: nowrap; display: inline-block; }
 .customerCell { display: flex; flex-direction: column; gap: 2px; }
 .customerName { font-size: 0.85rem; color: #fff; }
 .customerSub { font-size: 0.74rem; color: rgba(255,255,255,0.4); }
+.productCell { font-size: 0.82rem; color: rgba(255,255,255,0.75); display: block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .category { font-size: 0.78rem; color: rgba(255,255,255,0.65); white-space: nowrap; }
 .rating { color: #c9a84c; font-size: 0.85rem; white-space: nowrap; }
 .rating small { color: rgba(255,255,255,0.35); font-size: 0.7rem; }
-.noRating { color: rgba(255,255,255,0.2); }
-.message { font-size: 0.78rem; color: rgba(255,255,255,0.55); display: block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.noRating { color: rgba(255,255,255,0.2); font-size: 0.82rem; }
+.message { font-size: 0.78rem; color: rgba(255,255,255,0.55); display: block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; border: 1px solid; white-space: nowrap; }
 .date { font-size: 0.75rem; color: rgba(255,255,255,0.38); white-space: nowrap; }
 .viewBtn { display: inline-block; padding: 6px 13px; background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.25); border-radius: 6px; color: #c9a84c; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
 .viewBtn:hover { background: rgba(201,168,76,0.2); }
 .tableFooter { padding: 12px 18px; font-size: 0.74rem; color: rgba(255,255,255,0.25); margin: 0; }
 
+/* ── Drawer ─────────────────────────────────────────────────────────────────
+   Three-layer layout: fixed header + scrollable body + fixed footer.
+   This is the only cross-browser-reliable pattern for a side panel where
+   the middle scrolls independently. The old "overflow-y:auto on the whole
+   flex container + sticky header" approach breaks on iOS Safari because the
+   sticky element and the scroll container are the same element. */
+
 .drawerOverlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: flex; justify-content: flex-end; }
-.drawer { width: min(560px, 100%); height: 100%; background: #0f0f0f; border-left: 1px solid rgba(201,168,76,0.2); padding: 0 28px 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-.drawerHead { display: flex; align-items: flex-start; justify-content: space-between; flex-shrink: 0; position: sticky; top: 0; background: #0f0f0f; z-index: 1; padding: 24px 0 16px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 4px; }
+
+.drawer {
+  width: min(560px, 100%);
+  height: 100vh;
+  background: #0f0f0f;
+  border-left: 1px solid rgba(201,168,76,0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;   /* the drawer itself does NOT scroll */
+}
+
+/* Top — always visible, never scrolls */
+.drawerHead {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  background: #0f0f0f;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Middle — the only part that scrolls.
+   min-height:0 is required: flex items default to min-height:auto in Firefox,
+   preventing them from shrinking below their content height. Without it the
+   body grows taller than the drawer and no scroll ever appears. */
+.drawerBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Bottom — always visible, never scrolls */
+.drawerFooter {
+  flex-shrink: 0;
+  padding: 10px 24px 14px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  background: #0f0f0f;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .drawerTitle { font-size: 1.05rem; font-weight: 600; margin: 0 0 4px; }
 .drawerSub { font-size: 0.76rem; color: rgba(255,255,255,0.4); margin: 0; }
-.closeBtn { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 1rem; cursor: pointer; padding: 4px 8px; }
+.closeBtn { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 1rem; cursor: pointer; padding: 4px 8px; flex-shrink: 0; }
 .closeBtn:hover { color: #fff; }
 
 .card { background: #111; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 16px 18px; flex-shrink: 0; }
 .cardTitle { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.7); margin: 0 0 12px; }
-.row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
-.row:last-child { border-bottom: none; }
+
+/* infoRow: label-value pairs inside drawer sections.
+   Named differently from .tableRow to avoid the CSS collision that caused
+   display:flex to bleed onto <tr> elements. */
+.infoRow { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.infoRow:last-child { border-bottom: none; }
 .rowLabel { font-size: 0.77rem; color: rgba(255,255,255,0.4); white-space: nowrap; }
 .rowValue { font-size: 0.82rem; color: rgba(255,255,255,0.85); text-align: right; word-break: break-word; }
 .mono { font-family: monospace; font-size: 0.73rem; color: rgba(255,255,255,0.5); }
 
-.starsRow { display: flex; align-items: center; gap: 2px; margin-bottom: 12px; }
+.starsRow { display: flex; align-items: center; gap: 2px; margin-bottom: 10px; }
 .starOn { color: #c9a84c; font-size: 1.05rem; }
 .starOff { color: rgba(255,255,255,0.15); font-size: 1.05rem; }
 .ratingText { font-size: 0.78rem; color: #c9a84c; margin-left: 8px; }
 .messageFull { font-size: 0.86rem; color: rgba(255,255,255,0.85); line-height: 1.75; white-space: pre-wrap; margin: 0 0 12px; }
 .detailsList { display: flex; flex-direction: column; margin-bottom: 12px; }
 .detailRow { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 0.76rem; color: rgba(255,255,255,0.55); border-bottom: 1px solid rgba(255,255,255,0.04); }
-.attachments { display: flex; flex-wrap: wrap; gap: 8px; }
+.attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .attachments img { width: 74px; height: 74px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); }
 
 .actionRow { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -101,11 +165,10 @@
 .smallBtnActive { background: rgba(201,168,76,0.15); border-color: rgba(201,168,76,0.4); color: #c9a84c; }
 
 .fieldLabel { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); margin-bottom: 7px; }
-.textarea { width: 100%; padding: 10px 14px; background: #1a1a1a; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff; font-family: var(--font-sans); font-size: 0.83rem; resize: vertical; margin-bottom: 10px; line-height: 1.6; }
+.textarea { width: 100%; box-sizing: border-box; padding: 10px 14px; background: #1a1a1a; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff; font-family: var(--font-sans); font-size: 0.83rem; resize: vertical; margin-bottom: 10px; line-height: 1.6; }
 .textarea:focus { outline: none; border-color: rgba(201,168,76,0.45); }
 .primaryBtn { padding: 9px 18px; background: linear-gradient(135deg, #c9a84c, #a8823a); border: none; border-radius: 8px; color: #000; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .primaryBtn:disabled { opacity: 0.4; cursor: not-allowed; }
-.dangerZone { display: flex; justify-content: flex-end; padding-top: 8px; flex-shrink: 0; }
 .dangerBtn { padding: 9px 18px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; color: #f87171; font-size: 0.8rem; cursor: pointer; }
 .dangerBtn:hover { background: rgba(239,68,68,0.18); }
 
@@ -115,16 +178,29 @@
 .emptyState { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 60px 20px; color: rgba(255,255,255,0.4); background: #111; border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; }
 .emptyIcon { font-size: 2.4rem; }
 
-/* ── The reviews table ── */
+/* ── Rating display in drawer ── */
+.overallRating { margin-bottom: 14px; }
+.overallLabel { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.35); display: block; margin-bottom: 6px; }
+.ratingNumeric { font-size: 0.82rem; color: rgba(255,255,255,0.6); margin-left: 8px; }
+.noRatingNote { font-size: 0.78rem; color: rgba(255,255,255,0.3); margin: 0 0 12px; font-style: italic; }
+.ratingBreakdown { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; }
+.miniRating { display: flex; flex-direction: column; gap: 2px; }
+.miniRatingLabel { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.35); }
+.miniRatingValue { font-size: 0.82rem; color: #c9a84c; }
+.recommendLine { font-size: 0.8rem; color: rgba(255,255,255,0.7); margin: 0 0 10px; }
+.detailLabel { font-size: 0.77rem; color: rgba(255,255,255,0.4); flex-shrink: 0; }
+.detailValue { font-size: 0.82rem; color: rgba(255,255,255,0.85); text-align: right; word-break: break-word; }
+.detailRating { display: flex; align-items: center; gap: 4px; }
+.detailRatingNum { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-left: 2px; }
+
+/* ── Table badges ── */
 .featuredMark { display: block; font-size: 0.62rem; color: #c9a84c; margin-top: 3px; }
 .verifiedMark { display: block; font-size: 0.62rem; color: #4ade80; margin-top: 2px; }
-.ratingSub { display: block; font-size: 0.68rem; color: rgba(255,255,255,0.32); margin-top: 3px; white-space: nowrap; }
 .toolbarNote { font-size: 0.76rem; color: rgba(255,255,255,0.42); line-height: 1.6; margin: 0; flex: 1; min-width: 260px; }
 .requestError { display: block; font-size: 0.66rem; color: #f87171; margin-top: 4px; max-width: 220px; }
 
 /* ── Settings ── */
 .settingsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
-
 .checkRow { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
 .checkRow input { width: 17px; height: 17px; margin-top: 2px; accent-color: #c9a84c; cursor: pointer; flex-shrink: 0; }
 .checkRow > span { display: flex; flex-direction: column; gap: 3px; }
@@ -133,6 +209,7 @@
 
 .numberInput {
   width: 100%;
+  box-sizing: border-box;
   padding: 10px 14px;
   background: #1a1a1a;
   border: 1px solid rgba(255,255,255,0.12);
@@ -149,24 +226,11 @@
 
 .hint { font-size: 0.72rem; color: rgba(255,255,255,0.35); line-height: 1.6; margin: 12px 0 0; }
 
-/* ── The rating breakdown in the drawer ── */
-.overallRating { margin-bottom: 14px; }
-.overallLabel { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.35); display: block; margin-bottom: 6px; }
-.ratingNumeric { font-size: 0.82rem; color: rgba(255,255,255,0.6); margin-left: 8px; }
-.noRatingNote { font-size: 0.78rem; color: rgba(255,255,255,0.3); margin: 0 0 14px; font-style: italic; }
-.ratingBreakdown { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; }
-.miniRating { display: flex; flex-direction: column; gap: 2px; }
-.miniRatingLabel { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.35); }
-.miniRatingValue { font-size: 0.82rem; color: #c9a84c; }
-.recommendLine { font-size: 0.8rem; color: rgba(255,255,255,0.7); margin: 0 0 10px; }
-.detailLabel { font-size: 0.77rem; color: rgba(255,255,255,0.4); flex-shrink: 0; }
-.detailValue { font-size: 0.82rem; color: rgba(255,255,255,0.85); text-align: right; word-break: break-word; }
-.detailRating { display: flex; align-items: center; gap: 4px; }
-.detailRatingNum { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-left: 2px; }
-
 @media (max-width: 768px) {
   .content { padding: 16px; }
   .topBar { padding: 0 14px; }
   .toolbar { flex-direction: column; align-items: stretch; }
   .search { max-width: 100%; }
+  .drawer { width: 100%; }
+  .table { min-width: 700px; }
 }
