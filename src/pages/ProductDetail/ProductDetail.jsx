@@ -23,8 +23,6 @@ import styles from './ProductDetail.module.css';
 // never pays for it.
 const PersonalizeModal = lazy(() => import('../../components/Personalize/PersonalizeModal'));
 
-// The reviews are fetched from the server, so they live in their own chunk.
-const ReviewsSection = lazy(() => import('../../components/Reviews/ReviewsSection'));
 
 function hashStr(str) {
   let h = 0;
@@ -542,12 +540,6 @@ export default function ProductDetail() {
           <FaqList faqs={buildProductFaqs(product)} heading={`${product.name} - frequently asked questions`} />
         </div>
       </section>
-
-      {/* The reviews real customers left for THIS product. Only approved
-          reviews are ever returned by the server. */}
-      <Suspense fallback={null}>
-        <ReviewsSection productId={product.slug} limit={6} showLink={false} heading={`Reviews of the ${product.name}`} preloaded={reviewData} />
-      </Suspense>
 
       {/* The personalization studio - mounted only while it is open, so the
           ordinary product page never downloads it. */}

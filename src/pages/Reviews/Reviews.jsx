@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Breadcrumbs } from '../../seo/content';
 import Seo from '../../components/Seo/Seo';
@@ -6,7 +6,10 @@ import { staticHeads } from '../../lib/seo';
 import { ReviewCard, Stars } from '../../components/Reviews/ReviewsSection';
 import { fetchReviews, fetchReviewSummary } from '../../lib/reviewsApi';
 import { RATING_LABELS } from '../../lib/feedback';
+import { useAllProducts } from '../../hooks/useAllProducts';
 import styles from './Reviews.module.css';
+
+const WriteReviewPopup = lazy(() => import('../../components/Reviews/WriteReviewPopup'));
 
 const PAGE_SIZE = 12;
 
@@ -16,6 +19,13 @@ const SORTS = [
 ];
 
 export default function Reviews() {
+  const allProducts = useAllProducts();
+  const productsMap = useMemo(
+    () => Object.fromEntries(allProducts.map(p => [p.slug ?? String(p.id), p])),
+    [allProducts]
+  );
+
+  const [popupOpen, setPopupOpen] = useState(false);
   const [summary, setSummary] = useState(null);
   const [ratingFilter, setRatingFilter] = useState(0);
   const [sort, setSort] = useState('newest');
@@ -109,7 +119,16 @@ export default function Reviews() {
           Every review here comes from a real order - the person rated the product, the packaging and
           the delivery after their gift actually arrived.
         </p>
+        <button type="button" className="btn-gold" onClick={() => setPopupOpen(true)}>
+          Write a Review
+        </button>
       </div>
+
+      {popupOpen && (
+        <Suspense fallback={null}>
+          <WriteReviewPopup onClose={() => setPopupOpen(false)} />
+        </Suspense>
+      )}
 
       {summary && reviewTotal > 0 && (
         <div className={styles.summary}>
@@ -189,7 +208,9 @@ export default function Reviews() {
       ) : (
         <>
           <div className={styles.grid}>
-            {reviews.map(review => <ReviewCard key={review.reference} review={review} />)}
+            {reviews.map(review => (
+              <ReviewCard key={review.reference} review={review} productsMap={productsMap} />
+            ))}
           </div>
           {hasMore && (
             <div className={styles.more}>
@@ -208,7 +229,9 @@ export default function Reviews() {
           Your review helps the next person choose their gift - and it helps us make the next one
           better.
         </p>
-        <Link to="/feedback" className="btn-gold">Share your feedback</Link>
+        <button type="button" className="btn-gold" onClick={() => setPopupOpen(true)}>
+          Write a Review
+        </button>
       </div>
     </div>
   );

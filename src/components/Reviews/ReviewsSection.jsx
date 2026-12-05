@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchReviews, fetchReviewSummary, formatReviewDate } from '../../lib/reviewsApi';
 import styles from './ReviewsSection.module.css';
@@ -19,11 +19,14 @@ export default function ReviewsSection({
   showDistribution = false,
   heading = 'What Our Customers Say',
   showLink = true,
-  // Reviews the page has already fetched - the product page needs them for
-  // the Product schema, so it passes them in rather than asking the server
-  // for the same thing twice.
   preloaded = null,
+  // Optional array of all products — used to show product thumbnail + link on each card.
+  products = null,
 }) {
+  const productsMap = useMemo(() => {
+    if (!products) return null;
+    return Object.fromEntries(products.map(p => [p.slug ?? p.id, p]));
+  }, [products]);
   // The key changes whenever the question changes - a different product, or a
   // different number of reviews - and the previous answer stops being the
   // answer to the new question.
@@ -122,7 +125,7 @@ export default function ReviewsSection({
       {reviews.length > 0 ? (
         <div className={styles.grid}>
           {reviews.map(review => (
-            <ReviewCard key={review.reference} review={review} />
+            <ReviewCard key={review.reference} review={review} productsMap={productsMap} />
           ))}
         </div>
       ) : (
@@ -142,7 +145,12 @@ export default function ReviewsSection({
 }
 
 /** One review, as a card. */
-export function ReviewCard({ review }) {
+export function ReviewCard({ review, productsMap = null }) {
+  const product = productsMap && review.productId ? productsMap[review.productId] : null;
+  const productImg = product
+    ? (Array.isArray(product.images) ? product.images[0] : product.image)
+    : null;
+
   return (
     <article className={styles.card}>
       <div className={styles.cardTop}>
@@ -152,12 +160,26 @@ export function ReviewCard({ review }) {
         )}
       </div>
       {review.rating > 0 && <Stars rating={review.rating} />}
-      {review.productName && <span className={styles.cardProduct}>{review.productName}</span>}
       {review.message && <p className={styles.cardText}>{review.message}</p>}
       {review.adminReply && (
         <div className={styles.reply}>
           <span className={styles.replyLabel}>Reply from Subwikha's Hub</span>
           <p className={styles.replyText}>{review.adminReply}</p>
+        </div>
+      )}
+      {/* Product chip — shows thumbnail + name + link when productsMap is available */}
+      {review.productId && (
+        <div className={styles.cardProductChip}>
+          {productImg && (
+            <img src={productImg} alt="" className={styles.cardProductImg} loading="lazy" />
+          )}
+          {product ? (
+            <Link to={`/products/${review.productId}`} className={styles.cardProductLink}>
+              {review.productName || product.name}
+            </Link>
+          ) : (
+            <span className={styles.cardProduct}>{review.productName}</span>
+          )}
         </div>
       )}
       <div className={styles.cardFoot}>

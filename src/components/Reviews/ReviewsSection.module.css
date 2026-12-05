@@ -155,6 +155,31 @@
   letter-spacing: 0.04em;
 }
 
+/* Product chip: thumbnail + name/link shown at the bottom of a card */
+.cardProductChip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.cardProductImg {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  flex-shrink: 0;
+}
+
+.cardProductLink {
+  font-size: 0.72rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  transition: color 0.2s;
+}
+.cardProductLink:hover { color: var(--white); }
+
 .cardText {
   font-size: 0.85rem;
   color: var(--text-secondary);
