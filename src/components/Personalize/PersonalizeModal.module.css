@@ -883,5 +883,5 @@
   .controls { padding: 14px 16px 20px; }
   .footer { padding: 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   /* Steps: show just the number badge on the smallest phones */
-  .step span:not(.stepNum) { display: none; }
+  .stepLabel { display: none; }
 }

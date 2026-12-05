@@ -378,9 +378,11 @@
 
 @media (max-width: 980px) {
   /* Mobile menu: fill remaining viewport height and scroll if links overflow.
-     100dvh = visible viewport height excluding browser chrome. */
+     100dvh = visible viewport, excluding browser chrome.
+     Subtract: announcement bar (36) + inner nav row (68) + search bar (64)
+     so the menu never extends past the bottom of the visible viewport. */
   .mobileMenu.mobileOpen {
-    max-height: calc(100dvh - 68px - 36px);
+    max-height: calc(100dvh - 36px - 68px - 64px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }

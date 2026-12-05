@@ -253,13 +253,15 @@ export default function PersonalizeModal({ product, preset, onClose, onConfirm }
                 className={`${styles.step} ${step === 'photos' ? styles.stepActive : ''}`}
                 onClick={() => setStep('photos')}
               >
-                <span className={styles.stepNum}>1</span> Photos
+                <span className={styles.stepNum}>1</span>
+                <span className={styles.stepLabel}>Photos</span>
               </button>
               <button
                 className={`${styles.step} ${step === 'details' ? styles.stepActive : ''}`}
                 onClick={() => setStep('details')}
               >
-                <span className={styles.stepNum}>2</span> Details
+                <span className={styles.stepNum}>2</span>
+                <span className={styles.stepLabel}>Details</span>
               </button>
             </div>
 
