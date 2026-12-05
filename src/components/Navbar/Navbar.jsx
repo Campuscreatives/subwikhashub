@@ -39,6 +39,12 @@ export default function Navbar() {
     window.dispatchEvent(new CustomEvent('subwikha:mobilemenu', { detail: { open: menuOpen } }));
   }, [menuOpen]);
 
+  // Lock body scroll while the mobile menu is open (prevents background scroll-through).
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menuOpen]);
+
   // Escape closes the mobile menu (it previously only closed via re-clicking the burger).
   useEffect(() => {
     if (!menuOpen) return;

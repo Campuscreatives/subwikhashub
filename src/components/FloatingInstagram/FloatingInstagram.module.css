@@ -2,7 +2,9 @@
   position: fixed;
   bottom: 32px;
   right: 32px;
-  z-index: 900;
+  /* Below the navbar (1000) but above normal page content.
+     The PersonalizeModal overlay is z-index 1600, so this never covers it. */
+  z-index: 800;
   width: 60px;
   height: 60px;
   border-radius: 50%;
@@ -54,5 +56,11 @@
 }
 
 @media (max-width: 600px) {
-  .btn { bottom: 20px; right: 20px; width: 52px; height: 52px; }
+  /* Raise above the bottom nav/CTA area; account for iPhone home indicator */
+  .btn {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    right: 16px;
+    width: 48px;
+    height: 48px;
+  }
 }

@@ -32,6 +32,10 @@
   gap: 8px;
   transition: opacity 0.3s ease, transform 0.3s ease;
   white-space: nowrap;
+  /* Prevent text from pushing past the bar on wide screens */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .msgVisible { opacity: 1; transform: translateY(0); }
@@ -61,6 +65,12 @@
 .dotActive { background: var(--brand-gold); }
 
 @media (max-width: 600px) {
-  .msg { font-size: 0.6rem; letter-spacing: 0.06em; }
+  .msg { font-size: 0.58rem; letter-spacing: 0.04em; gap: 5px; }
   .dots { display: none; }
+  .bar { padding: 0 8px; }
+}
+
+@media (max-width: 360px) {
+  .msg { font-size: 0.54rem; letter-spacing: 0.02em; }
+  .icon { display: none; }
 }

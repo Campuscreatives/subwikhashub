@@ -369,5 +369,39 @@
   .burger { display: flex; }
   .mobileMenu { display: flex; }
   .mobileSearch { display: block; }
-  .inner { padding: 0 20px; height: 68px; }
+  .inner {
+    padding: 0 max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+    height: 68px;
+  }
+}
+
+@media (max-width: 980px) {
+  /* Mobile menu: fill remaining viewport height and scroll if links overflow.
+     100dvh = visible viewport height excluding browser chrome. */
+  .mobileMenu.mobileOpen {
+    max-height: calc(100dvh - 68px - 36px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Safe-area padding so the last menu item isn't hidden behind the
+     iPhone home indicator. */
+  .mobileUsp {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 600px) {
+  /* Tighten icon gaps slightly on small phones so all 3 icons + burger fit */
+  .actions { gap: 4px; }
+  .iconNavBtn,
+  .cartBtn,
+  .searchToggle,
+  .burger { width: 38px; height: 38px; }
+}
+
+@media (max-width: 360px) {
+  /* On the narrowest phones hide the wishlist icon to prevent overflow */
+  .iconNavBtn { display: none; }
 }

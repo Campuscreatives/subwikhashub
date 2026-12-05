@@ -2,7 +2,8 @@
   position: fixed;
   bottom: 108px;
   right: 32px;
-  z-index: 950;
+  /* Below PersonalizeModal overlay (1600) so it never covers the modal */
+  z-index: 850;
   width: 60px;
   height: 60px;
   border-radius: 50%;
@@ -20,14 +21,21 @@
 .btn:hover { transform: scale(1.1); box-shadow: 0 8px 28px rgba(201, 168, 76, 0.65); }
 
 @media (max-width: 600px) {
-  .btn { bottom: 84px; right: 20px; width: 52px; height: 52px; }
+  .btn {
+    /* Stacks above the Instagram button (which sits at ~80px + safe area) */
+    bottom: calc(140px + env(safe-area-inset-bottom));
+    right: 16px;
+    width: 48px;
+    height: 48px;
+  }
 }
 
 .panel {
   position: fixed;
   bottom: 108px;
   right: 32px;
-  z-index: 1200;
+  /* Below PersonalizeModal overlay (1600) */
+  z-index: 1400;
   width: 360px;
   max-width: calc(100vw - 40px);
   height: 500px;
@@ -42,7 +50,12 @@
 }
 
 @media (max-width: 600px) {
-  .panel { bottom: 84px; right: 20px; width: calc(100vw - 40px); height: 60vh; }
+  .panel {
+    bottom: calc(140px + env(safe-area-inset-bottom));
+    right: 16px;
+    width: calc(100vw - 32px);
+    height: 60dvh;
+  }
 }
 
 .header {
