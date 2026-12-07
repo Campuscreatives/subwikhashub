@@ -110,7 +110,7 @@ function HomeBody() {
       <ul>
         <li>Made by hand, to order, in {SITE.city} - nothing bought in and repackaged.</li>
         <li>Fully personalized - custom names, photos, colours and messages.</li>
-        <li>Delivery charges worked out from your PIN code - {rupee(SITE.deliveryChargeFrom)} for local areas around {SITE.city}, {rupee(SITE.deliveryChargeOuter)} for outer {SITE.city}, {rupee(SITE.deliveryChargeState)} elsewhere in {SITE.region}, {rupee(SITE.deliveryChargeIndia)} elsewhere in India, or free collection from our studio.</li>
+        <li>Delivery charges worked out from your PIN code - {rupee(SITE.deliveryChargeFrom)} for nearby studio zones, {rupee(SITE.deliveryChargeOuter)} for outer city areas, {rupee(SITE.deliveryChargeState)} elsewhere in {SITE.region}, {rupee(SITE.deliveryChargeIndia)} elsewhere in India, or free collection from our studio.</li>
         <li>Gift-ready packaging on every order.</li>
       </ul>
       <h2>What customers say</h2>

@@ -33,7 +33,7 @@ export const localBlogPosts = [
         { slug: 'red-rose-keychain', note: 'a tiny handmade rose from ₹49 - the low-effort, high-impact option.' },
         { slug: 'pipe-cleaner-flower-keychain', note: 'a small handmade flower that never fades.' },
         { slug: 'panda-colour-changing-lamp', note: 'for a sister or a friend who will not sleep before a call.' },
-        { slug: 'custom-fridge-magnet', note: 'for anyone whose kitchen you have seen - their face on the fridge.' },
+        { slug: 'custom-4x4-frame', note: 'a small desk frame with their photo or a quote they look at daily.' },
       ] },
       { h: 'Choose by how much time you have', table: {
         head: ['Making time', 'Gifts', 'Why it matters'],
@@ -55,7 +55,7 @@ export const localBlogPosts = [
   {
     slug: 'handmade-gifts-for-couples',
     title: 'Handmade Gifts for Couples: Ideas That Carry Something of Yours',
-    metaTitle: 'Handmade Gifts for Couples in Coimbatore | Subwikha\'s Hub',
+    metaTitle: "Handmade Gifts for Couples Online | Subwikha's Hub",
     metaDescription:
       'Handmade gifts for couples that feel personal rather than generic: photo frames, resin keepsakes and bouquets made to order in Coimbatore, with prices and making times.',
     date: BLOG_DATE,
@@ -95,27 +95,27 @@ export const localBlogPosts = [
   {
     slug: 'personalized-gift-ideas',
     title: 'Personalized Gifts: 9 Ideas Built Around One Person',
-    metaTitle: 'Personalized Gift Ideas in Coimbatore | Subwikha\'s Hub',
+    metaTitle: "9 Personalized Gift Ideas in India | Subwikha's Hub",
     metaDescription:
-      'Nine personalized gift ideas you can upload a photo and personalize: frames, keychains, coasters and magnets, made to order in Coimbatore from ₹89.',
+      'Nine personalized gift ideas you can customize with a photo, name or quote: frames, keychains, coasters and bouquets, made to order from ₹49.',
     date: BLOG_DATE,
     image: '/images/resin-photo-1.webp',
     imageAlt: 'Resin photo keychain with a photograph set in clear resin',
     answer:
-      `A personalized gift is one built around a specific person: their photo, their name, their date. At ${SITE.name} you upload the photo on the product page, position it, preview the result and add it to your cart - nine gifts start from ${rupee(89)} and are made to order in ${SITE.city}.`,
+      `A personalized gift is one built around a specific person: their photo, their name, their date. At ${SITE.name} you upload the photo on the product page, position it, preview the result and add it to your cart - handmade gifts start from ${rupee(49)} and are crafted to order.`,
     sections: [
       { h: 'What "personalized" actually means here', paras: [
         'It means the thing is made for your photo or your words, not that a name is written on it. That is why most of the gifts below take a photo rather than a name: a name can be anyone\'s, but a photograph is unmistakably yours.',
         'On every product page you can upload the photo, drag and pinch to frame it, and watch the preview update before you commit. Nothing is guessed on our side - you see exactly what will be made.',
       ] },
       { h: 'The nine ideas', list: [
-        { slug: 'custom-fridge-magnet', note: 'their face on the fridge - the smallest, quickest and oddly the most-missed gift.' },
+        { slug: 'custom-4x4-frame', note: 'a compact 4×4 desk frame with your photo, quote or devotional print.' },
         { slug: 'pipe-cleaner-flower-keychain', note: 'a handmade flower on a keyring - playful, ₹49, and it never fades.' },
         { slug: 'pink-daisy-keychain', note: 'the same idea in daisies, for someone who likes things soft.' },
         { slug: 'red-rose-keychain', note: 'a layered pipe cleaner rose - small, and unmistakably a gift.' },
         { slug: 'evil-eye-bell-keychain', note: 'a metal keychain that rings when they walk - for the practical end of the spectrum.' },
         { slug: 'resin-letter-keychain', note: 'a letter - yours or theirs - set in clear resin.' },
-        { slug: 'resin-globe-keychain', note: 'a globe with a map and a place that means something to both of you.' },
+        { slug: 'resin-globe-keychain', note: 'a dome charm with a real pressed flower set inside amber resin.' },
         { slug: 'resin-photo-keychain', note: 'a photo in clear resin on a keyring, so the picture survives in a bag.' },
         { slug: 'custom-resin-photo-coaster', note: 'a photo coaster with gold and silver foil and an engraved date.' },
       ] },
@@ -126,8 +126,8 @@ export const localBlogPosts = [
       { h: 'How long each one takes', table: {
         head: ['Making time', 'Gifts'],
         rows: [
-          ['3–5 business days', 'Fridge magnets, pipe cleaner keychains, resin letter, heart and globe keychains, the evil-eye bell keychain'],
-          ['5–7 business days', 'Resin photo keychains, custom resin photo coasters, every photo frame'],
+          ['2–5 business days', 'Pipe cleaner keychains, 4×4 frames, resin letter, heart and globe keychains, the evil-eye bell keychain'],
+          ['5–7 business days', 'Resin photo keychains, custom resin photo coasters, A5 and A4 photo frames'],
         ],
       } },
       { h: 'Personalizing the words as well as the picture', paras: [
@@ -135,7 +135,7 @@ export const localBlogPosts = [
         'Bouquets come with a message card, written exactly the way you type it, so a line you have been holding onto can be on the card instead of in a text message you delete.',
       ] },
     ],
-    related: ['custom-fridge-magnet', 'resin-photo-keychain', 'custom-photo-frame'],
+    related: ['resin-photo-keychain', 'custom-photo-frame', 'custom-resin-photo-coaster'],
   },
   {
     slug: 'affordable-customized-gifts',
@@ -182,11 +182,11 @@ export const localBlogPosts = [
         `Delivery is ${rupee(SITE.deliveryChargeFrom)} in the main ${SITE.city} areas, ${rupee(SITE.deliveryChargeOuter)} in outer ${SITE.city}, ${rupee(SITE.deliveryChargeState)} elsewhere in ${SITE.region} and ${rupee(SITE.deliveryChargeIndia)} elsewhere in India - and free collection from the studio for customers in the main areas. The charge is worked out from your PIN code at checkout, before you pay.`,
       ] },
     ],
-    related: ['pipe-cleaner-flower-keychain', 'custom-fridge-magnet', 'custom-4x4-frame'],
+    related: ['pipe-cleaner-flower-keychain', 'resin-photo-keychain', 'custom-4x4-frame'],
   },
   {
     slug: 'personalized-photo-frame-ideas',
-    title: 'Personalized Photo Frame Ideas: 8 Ways to Turn One Photo into a Gift',
+    title: '8 Ways to Turn One Picture into a Personalized Frame Gift',
     metaTitle: 'Personalized Photo Frame Gift Ideas | Subwikha\'s Hub',
     metaDescription:
       'Eight ways to turn one photograph into a handmade personalized frame - Polaroid collages, wedding cutouts, desk frames and resin keepsakes, made to order in Coimbatore.',
@@ -324,7 +324,7 @@ export const localBlogPosts = [
   },
   {
     slug: 'gifts-for-mother-and-father-india',
-    title: "Gifts for Mother & Father in India: Mother's Day & Father's Day Ideas",
+    title: "Thoughtful Handmade Gifts for Parents in India",
     metaTitle: "Handmade Gifts for Mother & Father India | Subwikha's Hub",
     metaDescription:
       "Meaningful handmade gifts for Mother's Day, Father's Day and parents' anniversaries: photo frames, resin photo coasters, sunflower pots and keepsakes from ₹99.",
