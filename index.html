@@ -74,6 +74,14 @@
          before the first paint, and the @font-face rules live in the
          render-blocking stylesheet (src/styles/fonts.css), so the browser finds
          them even earlier still. -->
+    <!-- Early connection hints for resources needed immediately after first paint.
+         Firebase/Firestore is queried as soon as React mounts (products, reviews).
+         Cloudinary hosts all product images.
+         These run in parallel with HTML parsing and save a DNS+TLS round trip each. -->
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://www.googleapis.com" crossorigin />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+
     <link rel="preload" as="font" type="font/woff2" href="/fonts/playfair-display-normal-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/nunito-normal-latin.woff2" crossorigin />
 
