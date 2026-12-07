@@ -523,7 +523,7 @@ export const staticHeads = {
     jsonLd: [orgAndStoreSchema(), websiteSchema()],
   }),
   shop: () => head({
-    title: `Online Gift Shop in Coimbatore${suffix}`,
+    title: `Handmade Gifts Online Store${suffix}`,
     description: `Browse handmade gifts: chocolate bouquets, resin keychains, photo frames and night lights from ${rupee(PRICE_MIN)}. Delivery charge worked out from your PIN code.`,
     path: '/shop',
     jsonLd: [breadcrumbSchema([HOME, crumb('Shop', '/shop')])],
@@ -598,7 +598,7 @@ export const staticHeads = {
     jsonLd: [breadcrumbSchema([HOME, crumb('Build a Hamper', '/hamper')])],
   }),
   giftFinder: () => head({
-    title: `Gift Finder Quiz: Gifts in Coimbatore${suffix}`,
+    title: `Gift Finder Quiz: Find a Handmade Gift${suffix}`,
     description: `Not sure what to gift? Answer 3 quick questions about the occasion and budget and get a handmade gift recommendation from ${SITE.name} in seconds.`,
     path: '/gift-finder',
     jsonLd: [breadcrumbSchema([HOME, crumb('Gift Finder', '/gift-finder')])],
@@ -610,8 +610,8 @@ export const staticHeads = {
     jsonLd: [breadcrumbSchema([HOME, crumb('Play & Win', '/game')])],
   }),
   blog: () => head({
-    title: `Gift Guides: Handmade Gifts in Coimbatore${suffix}`,
-    description: `Gift guides from ${SITE.name}: chocolate vs flower bouquets, anniversary gift ideas in India and how resin art gifts are made by hand in ${SITE.city}.`,
+    title: `Gift Guides & Handmade Ideas${suffix}`,
+    description: `Gift guides from ${SITE.name}: birthday, anniversary, couple, girlfriend, boyfriend, parents, budget under ₹200/₹500, resin art, pipe cleaner bouquets and Coimbatore delivery.`,
     path: '/blog',
     pageSchema: blogIndexSchema(blogPosts),
     jsonLd: [breadcrumbSchema([HOME, crumb('Blog', '/blog')])],
@@ -683,18 +683,18 @@ export function productHead(p, opts = {}) {
     `${p.name} Online in India${suffix}`,
     `Buy ${p.name} Online in India${suffix}`,
     `${p.name}: Handmade Gift Online${suffix}`,
-    `Buy ${p.name}: Handmade in ${SITE.city}${suffix}`,
+    `Buy ${p.name}: Handmade Gift${suffix}`,
     `${p.name}: Handmade Gift in India${suffix}`,
     `${p.name} Online${suffix}`,
   ];
   const lead = tag ? `${p.name}: ${tag}.` : `${p.name}.`;
   const descs = [
     `${lead} Handmade to order in ${SITE.city}, ${priceLine}, ready in ${days}. Delivered across India.`,
-    `${lead} Handmade to order in ${SITE.city}, ${priceLine}, ready in ${days}. Delivered across India with secure checkout.`,
-    `${lead} Handmade to order in ${SITE.city} from ${priceLine}, ready in ${days}. Delivery charge worked out from your PIN code.`,
-    `${lead} Handmade in ${SITE.city}, ${priceLine}, ready in ${days}, delivered across India. Secure Razorpay checkout.`,
-    `${lead} Handmade to order in ${SITE.city}, ${priceLine}, ready in ${days}. Delivery charges by PIN-code zone across India.`,
-    `${lead} Handmade to order in ${SITE.city}, ${priceLine}, ready in ${days}. Delivered across India. Secure Razorpay checkout.`,
+    `${lead} Handmade to order, ${priceLine}, ready in ${days}. Delivered across India with secure checkout.`,
+    `${lead} Handmade to order from ${priceLine}, ready in ${days}. Delivery charge worked out from your PIN code.`,
+    `${lead} Handmade in India, ${priceLine}, ready in ${days}, delivered nationwide. Secure Razorpay checkout.`,
+    `${lead} Handmade to order, ${priceLine}, ready in ${days}. Delivery charges by PIN-code zone across India.`,
+    `${lead} Handmade to order, ${priceLine}, ready in ${days}. Delivered across India. Secure Razorpay checkout.`,
   ];
   return head({
     title: productTitle(p, titles),
@@ -723,11 +723,11 @@ export function categoryHead(c, list) {
     title: c.metaTitle,
     description: c.metaDescription,
     path: `/category/${c.slug}`,
-    image: list[0]?.images[0],
+    image: list[0]?.images?.[0],
     pageSchema: itemListSchema(list, c.h1, `/category/${c.slug}`),
     jsonLd: [
       breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(c.name, `/category/${c.slug}`)]),
-      faqSchema(c.faqs || [], abs(`/category/${c.slug}`)),
+      ...(c.faqs?.length ? [faqSchema(c.faqs, abs(`/category/${c.slug}`))] : []),
     ],
   });
 }
@@ -737,10 +737,11 @@ export function giftHead(g, list) {
     title: g.metaTitle,
     description: g.metaDescription,
     path: `/gifts/${g.slug}`,
-    image: list[0]?.images[0],
+    image: list[0]?.images?.[0],
     pageSchema: itemListSchema(list, g.h1, `/gifts/${g.slug}`),
     jsonLd: [
       breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(g.name, `/gifts/${g.slug}`)]),
+      ...(g.faqs?.length ? [faqSchema(g.faqs, abs(`/gifts/${g.slug}`))] : []),
     ],
   });
 }
@@ -790,8 +791,8 @@ export function blogHead(post) {
 // made) rather than "image1". Image 0 is the hero shot; later ones say which view they are.
 export function productImageAlt(p, i = 0) {
   const what = p.tagline ? ` - ${p.tagline.toLowerCase()}` : '';
-  const base = `${p.name}${what}, handmade in ${SITE.city}`;
-  return i === 0 ? base : `${base} - another view of the same handmade gift`;
+  const base = `${p.name}${what}`;
+  return i === 0 ? base : `${p.name} - alternate view (${i + 1})`;
 }
 
 // ───────────────────────── <head> HTML for prerender ─────────────────────────

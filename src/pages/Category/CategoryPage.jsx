@@ -1,7 +1,9 @@
 import { useParams, Link, Navigate } from 'react-router-dom';
 import Seo from '../../components/Seo/Seo';
 import ProductCard from '../../components/ProductCard/ProductCard';
-import { categoryBySlug, productsForPage, listStats } from '../../data/seoContent';
+import { productsForPage, listStats } from '../../data/seoContent';
+import { resolveCategoryPage } from '../../lib/seoAutomation';
+import { useAllProducts } from '../../hooks/useAllProducts';
 import { categoryHead } from '../../lib/seo';
 import { Breadcrumbs, AnswerBox, PriceTable, FaqList, DetailBlocks, ExploreLinks } from '../../seo/content';
 
@@ -10,9 +12,10 @@ import { Breadcrumbs, AnswerBox, PriceTable, FaqList, DetailBlocks, ExploreLinks
 // interactive ProductCard grid so visitors can add to cart straight from the page.
 export default function CategoryPage() {
   const { slug } = useParams();
-  const c = categoryBySlug(slug);
+  const catalogue = useAllProducts();
+  const c = resolveCategoryPage(slug, catalogue);
   if (!c) return <Navigate to="/shop" replace />;
-  const list = productsForPage(c);
+  const list = productsForPage(c, catalogue);
   const s = listStats(list);
 
   return (
@@ -24,7 +27,7 @@ export default function CategoryPage() {
         <AnswerBox>{c.answer(s)}</AnswerBox>
         <div className="seo-product-grid">{list.map((p) => <ProductCard key={p.slug} product={p} />)}</div>
         <PriceTable list={list} LinkComp={Link} caption={`${c.name}: price, making time and customization`} />
-        <DetailBlocks details={c.details} />
+        {c.details?.length > 0 && <DetailBlocks details={c.details} />}
         <FaqList faqs={c.faqs} />
         <ExploreLinks LinkComp={Link} />
       </div>

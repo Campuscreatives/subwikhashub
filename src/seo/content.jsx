@@ -160,6 +160,16 @@ export function BlogArticleBody({ post, LinkComp }) {
           })}
         </ul>
       </section>
+      {post.relatedLinks?.length > 0 && (
+        <section>
+          <h2>Explore related collections and guides</h2>
+          <ul className="seo-linkrow">
+            {post.relatedLinks.map((lnk) => (
+              <li key={lnk.href}><A href={lnk.href} LinkComp={LinkComp}>{lnk.label}</A></li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

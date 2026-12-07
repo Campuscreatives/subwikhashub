@@ -12,6 +12,7 @@ import {
 import {
   categoryPages, giftPages, blogPosts, productsForPage, listStats, buildProductFaqs,
 } from '../data/seoContent.js';
+import { discoverDynamicCategories } from '../lib/seoAutomation.js';
 import {
   localLanding, localLandingProducts,
 } from '../data/localSeo.js';
@@ -156,8 +157,8 @@ function HowToOrderBody() {
       <AnswerBox>{`Ordering a custom gift from ${SITE.name} takes five steps: choose your gift, pay securely on the website by UPI, card, net banking or wallet, send us your photo or message on Instagram, we make it by hand in ${SITE.city} (3–7 business days depending on the piece), and it is couriered to you across ${SITE.countryName} in about ${SITE.transitTime}.`}</AnswerBox>
       <h2>1. Choose your gift</h2>
       <p>Browse the shop, pick a category, or let the gift finder choose for you. Every listing shows what is included, how long it takes to make and what it arrives in.</p>
-      <h2>2. Pay securely on the website</h2>
-      <p>Pay by UPI, card, net banking or any wallet through Razorpay. The order is confirmed the moment the payment goes through. Cash on delivery is not available.</p>
+      <h2>2. Pay online or choose partial advance</h2>
+      <p>Pay by UPI, card, net banking or any wallet through Razorpay. You can pay 100% upfront, or choose a 25% or 50% advance online and pay the remaining balance in cash on delivery.</p>
       <h2>3. Share your customization</h2>
       <p>For anything personalized - a photo, a name, a date, a message - send it to us on {SITE.instagramHandle}. We send a draft of the design back and only start making it once you have said yes.</p>
       <h2>4. We make it by hand</h2>
@@ -202,7 +203,7 @@ function CategoryBody({ c, catalogue }) {
       <AnswerBox>{c.answer(s)}</AnswerBox>
       <ProductGridStatic list={list} />
       <PriceTable list={list} caption={`${c.name}: price, making time and customization`} />
-      <DetailBlocks details={c.details} />
+      {c.details?.length > 0 && <DetailBlocks details={c.details} />}
       <FaqList faqs={c.faqs} />
       <ExploreLinks />
     </>
@@ -220,7 +221,9 @@ function GiftBody({ g, catalogue }) {
       <p>{g.intro}</p>
       <ProductGridStatic list={list} />
       <PriceTable list={list} caption={`${g.name}: price, making time and customization`} />
+      {g.details?.length > 0 && <DetailBlocks details={g.details} />}
       <p>{DELIVERY_SUMMARY}</p>
+      <FaqList faqs={g.faqs} />
       <ExploreLinks />
     </>
   );
@@ -554,13 +557,14 @@ export function buildRoutes(productList = products) {
   add('/shop', staticHeads.shop(), <ShopBody />, ['src/data/products.js', 'src/pages/Shop/Shop.jsx'], { changefreq: 'weekly', priority: 0.9 });
   add('/categories', staticHeads.categories(), <CategoriesBody />, ['src/data/seoContent.js', 'src/pages/Categories/Categories.jsx'], { changefreq: 'weekly', priority: 0.8 });
   add('/how-to-order', staticHeads.howToOrder(), <HowToOrderBody />, ['src/data/site.js', 'src/pages/HowToOrder/HowToOrder.jsx'], { priority: 0.8 });
-  categoryPages.forEach((c) => add(`/category/${c.slug}`, categoryHead(c, productsForPage(c, productList)), <CategoryBody c={c} catalogue={productList} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
+  const allCategories = [...categoryPages, ...discoverDynamicCategories(productList)];
+  allCategories.forEach((c) => add(`/category/${c.slug}`, categoryHead(c, productsForPage(c, productList)), <CategoryBody c={c} catalogue={productList} />, ['src/data/products.js', 'src/data/seoContent.js', 'src/lib/seoAutomation.js'], { priority: 0.8 }));
   giftPages.forEach((g) => add(`/gifts/${g.slug}`, giftHead(g, productsForPage(g, productList)), <GiftBody g={g} catalogue={productList} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
   productList.forEach((p) => add(`/product/${p.slug}`, productHead(p), <ProductBody p={p} />, ['src/data/products.js'], {
     priority: 0.8,
     // The product's real photos, so they can be listed in the image sitemap -
     // image search is a genuine source of traffic for a gift shop.
-    images: goodImages(p).map((src) => ({ loc: abs(src), title: `${p.name} - handmade in ${SITE.city}` })),
+    images: goodImages(p).map((src) => ({ loc: abs(src), title: p.tagline ? `${p.name} - ${p.tagline}` : p.name })),
   }));
   add('/blog', staticHeads.blog(), <BlogIndexBody />, ['src/data/seoContent.js'], { priority: 0.6 });
   blogPosts.forEach((b) => add(`/blog/${b.slug}`, blogHead(b), <BlogPostBody post={b} />, ['src/data/seoContent.js'], { priority: 0.6, lastmod: b.date }));

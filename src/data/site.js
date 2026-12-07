@@ -153,4 +153,4 @@ export const SUMMARY =
 export const DELIVERY_SUMMARY =
   `Gifts are made to order in ${SITE.city}: about 2–7 business days depending on the product (around ${SITE.customizationTime} for custom photo pieces), ` +
   `then ${SITE.transitTime} courier delivery across ${SITE.countryName}. ` +
-  `${rupee(SITE.deliveryChargeFrom)} for local areas around ${SITE.city}, ${rupee(SITE.deliveryChargeOuter)} for outer ${SITE.city}, ${rupee(SITE.deliveryChargeState)} elsewhere in ${SITE.region}, ${rupee(SITE.deliveryChargeIndia)} elsewhere in ${SITE.countryName}, or collect your order free from our studio.`;
+  `${rupee(SITE.deliveryChargeFrom)} for nearby studio zones, ${rupee(SITE.deliveryChargeOuter)} for outer city areas, ${rupee(SITE.deliveryChargeState)} elsewhere in ${SITE.region}, ${rupee(SITE.deliveryChargeIndia)} elsewhere in ${SITE.countryName}, or collect your order free from our studio.`;

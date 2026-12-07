@@ -73,6 +73,11 @@ export const giftFamilies = [
     text: 'A colour-changing panda lamp and a cute animal night light.',
   },
   {
+    name: 'Photo gifts',
+    href: '/category/photo-gifts',
+    text: 'Frames, resin photo keychains and resin photo coasters built around your photograph.',
+  },
+  {
     name: 'Fridge magnets',
     // There is no magnet category page - the fridge magnet is a single product,
     // and a one-product landing page would be thin. So it links to the gift.
@@ -104,7 +109,7 @@ export const customizationOptions = [
 /** The ordering process, as it actually happens. */
 export const orderingSteps = [
   { h: '1. Choose your gift and personalize it', text: 'Pick from the shop, upload your photo, and see the finished piece in the preview before you add it to the cart.' },
-  { h: '2. Pay online', text: 'UPI, cards, net banking and wallets through Razorpay. There is no cash-on-delivery, so nothing is dispatched until the payment clears.' },
+  { h: '2. Pay online or choose partial advance', text: 'UPI, cards, net banking and wallets through Razorpay. Pay 100% upfront, or choose a 25% or 50% advance online with the remaining balance in cash on delivery.' },
   { h: '3. We make it', text: 'Everything is handmade to order - 3–5 business days for keychains, bouquets and magnets, 5–7 business days for photo frames and resin pieces.' },
   { h: '4. It is packed and couriered', text: 'Gift-wrapped in our black and gold paper, then couriered. Delivery across India takes about 3–4 days after dispatch.' },
   { h: '5. You get asked how it went', text: 'A few days after delivery we email you a personal link to rate the product, the packaging and the delivery.' },
@@ -154,7 +159,7 @@ export const localFaqs = [
   },
   {
     q: 'How do I pay?',
-    a: 'Online only, through Razorpay - UPI, credit and debit cards, net banking and wallets. There is no cash-on-delivery.',
+    a: 'Pay through Razorpay using UPI, credit/debit cards, net banking or wallets. You can pay 100% upfront, or pay a 25% or 50% advance online and the remaining balance in cash on delivery.',
   },
 ];
 

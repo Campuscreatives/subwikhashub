@@ -20,15 +20,21 @@ const CATEGORY_ART = {
   keychains: { img: '/images/resin-photo-1.webp', note: 'Small gifts with a lot of meaning' },
   'night-lights': { img: '/images/lamp-1.webp', note: 'Cute lamps and colour-changing lights' },
   'pipe-cleaner-flowers': { img: '/images/pipe-bouquet-1.webp', note: 'Flowers that never wilt' },
-  personalized: { img: '/images/4x4frame.webp', note: 'Your name, your photo, your message' },
+  personalized: { img: '/images/frame-2.webp', note: 'Your name, your photo, your message' },
+  'photo-gifts': { img: '/images/resin-coaster-1.webp', note: 'Frames, coasters and photo keychains' },
 };
 
 const GIFT_ART = {
   birthday: { img: '/images/bouquet-3.webp', note: 'For the day they are thinking of you' },
   anniversary: { img: '/images/frame-2.webp', note: 'For the two of you' },
+  'valentines-day': { img: '/images/resin-3.webp', note: 'Forever roses, hearts and chocolates' },
+  wedding: { img: '/images/frame-6.webp', note: 'Couple frames and celebration bouquets' },
   'for-couples': { img: '/images/sunflower-pot-1.webp', note: 'Gifts that belong to both of you' },
   'for-her': { img: '/images/cute-panda-7-2.webp', note: 'Pretty things, made to order' },
   'for-him': { img: '/images/evil-eye-2.webp', note: 'Useful, and personal' },
+  'for-friends': { img: '/images/pipe-2.webp', note: 'Playful keepsakes for best friends' },
+  housewarming: { img: '/images/resin-coaster-1.webp', note: 'Coasters, desk frames and lamps' },
+  'under-200': { img: '/images/pipe-1.webp', note: 'Handmade keepsakes from ₹49' },
   'under-500': { img: '/images/resin-2.webp', note: 'Thoughtful gifts on a smaller budget' },
   'under-1000': { img: '/images/resin-photo-2.webp', note: 'A little more room to be generous' },
 };
@@ -41,7 +47,7 @@ function Card({ to, label, note, img }) {
           src={srcFor(img)}
           srcSet={srcsetFor(img)}
           sizes="(max-width: 720px) 46vw, (max-width: 1024px) 30vw, 280px"
-          alt={`${label} - handmade gifts from ${SITE.city}`}
+          alt={`${label} — ${note}`}
           width="600"
           height="600"
           loading="lazy"

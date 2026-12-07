@@ -57,6 +57,7 @@ try {
   const seo = await vite.ssrLoadModule('/src/lib/seo.js');
   const siteMod = await vite.ssrLoadModule('/src/data/site.js');
   const content = await vite.ssrLoadModule('/src/data/seoContent.js');
+  const autoSeo = await vite.ssrLoadModule('/src/lib/seoAutomation.js');
   const faqMod = await vite.ssrLoadModule('/src/data/faqs.js');
   const productsMod = await vite.ssrLoadModule('/src/data/products.js');
   const policyMod = await vite.ssrLoadModule('/src/data/policyContent.jsx');
@@ -286,6 +287,10 @@ try {
 
   // ── 5. llms.txt / llms-full.txt ──
   const { categoryPages, giftPages, blogPosts, productsForPage, buildProductFaqs: productFaqs } = content;
+  const allCategories = [...categoryPages, ...autoSeo.discoverDynamicCategories(mergedProductList)];
+  const archAudit = autoSeo.auditSeoArchitecture(mergedProductList);
+  problems.push(...archAudit.errors);
+  warnings.push(...archAudit.warnings);
   // The crawl files describe the catalogue the site actually sells, which is
   // the static one plus anything an admin created - the same list the pages
   // were built from.
@@ -318,7 +323,7 @@ try {
     `- [Customer reviews](${abs('/reviews')}): ratings from real orders`,
     `- [Gift shops in Coimbatore](${abs('/gift-shops-in-coimbatore')}): what this studio makes, and where it delivers`, '',
     '## Gift categories', '',
-    ...categoryPages.map((c) => `- [${c.name}](${abs(`/category/${c.slug}`)}): ${c.metaDescription}`), '',
+    ...allCategories.map((c) => `- [${c.name}](${abs(`/category/${c.slug}`)}): ${c.metaDescription}`), '',
     '## Gifts by occasion, recipient and budget', '',
     ...giftPages.map((g) => `- [${g.name}](${abs(`/gifts/${g.slug}`)}): ${g.metaDescription}`), '',
     '## Products', '',

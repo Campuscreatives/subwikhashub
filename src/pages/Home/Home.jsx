@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../../components/Seo/Seo';
@@ -20,10 +20,14 @@ const ReviewsSection = lazy(() => import('../../components/Reviews/ReviewsSectio
 const OCCASION_PILLS = [
   { to: '/gifts/birthday', label: 'Birthday' },
   { to: '/gifts/anniversary', label: 'Anniversary' },
+  { to: '/gifts/valentines-day', label: "Valentine's" },
+  { to: '/gifts/wedding', label: 'Wedding' },
   { to: '/gifts/for-her', label: 'For Her' },
   { to: '/gifts/for-him', label: 'For Him' },
   { to: '/gifts/for-couples', label: 'For Couples' },
+  { to: '/gifts/for-friends', label: 'Friends' },
   { to: '/category/personalized', label: 'Personalized' },
+  { to: '/gifts/under-200', label: 'Under ₹200' },
   { to: '/gifts/under-500', label: 'Under ₹500' },
   { to: '/gifts/under-1000', label: 'Under ₹1000' },
 ];

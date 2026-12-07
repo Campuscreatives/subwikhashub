@@ -13,9 +13,12 @@ import { localBlogPosts } from './blogLocal.js';
 // static + Firestore list; the static catalogue is the default.
 
 export function listStats(list) {
+  if (!list || !list.length) {
+    return { n: 0, min: 0, max: 0, range: rupee(0), days: '3–7' };
+  }
   const lows = list.map((p) => priceOf(p).low);
   const highs = list.map((p) => priceOf(p).high);
-  const days = list.map((p) => String(p.deliveryDays).split('-').map(Number)).flat();
+  const days = list.map((p) => String(p.deliveryDays || '3-5').split('-').map(Number)).flat().filter((n) => !Number.isNaN(n));
   const min = Math.min(...lows);
   const max = Math.max(...highs);
   return {
@@ -23,7 +26,7 @@ export function listStats(list) {
     min,
     max,
     range: min === max ? rupee(min) : `${rupee(min)}–${rupee(max)}`,
-    days: `${Math.min(...days)}–${Math.max(...days)}`,
+    days: days.length ? `${Math.min(...days)}–${Math.max(...days)}` : '3–7',
   };
 }
 
@@ -213,6 +216,33 @@ export const categoryPages = [
       { q: 'Can I get a preview before it is made?', a: 'Yes - we send a draft of the design on Instagram before making anything, and we only start once you have approved it.' },
     ],
   },
+  {
+    slug: 'photo-gifts',
+    name: 'Photo Gifts',
+    h1: 'Personalized Photo Gifts - Frames, Keychains & Resin Coasters',
+    metaTitle: "Personalized Photo Gifts Online India | Subwikha's Hub",
+    metaDescription:
+      'Turn your photo into a handmade gift: custom Polaroid and A4 photo frames, resin photo keychains and photo coasters made to order from ₹149.',
+    match: (p) => ['frames', 'photo', 'coasters', 'magnets'].includes(p.category),
+    answer: (s) =>
+      `Photo gifts at ${SITE.name} cost ${s.range} and turn your own photographs into everyday keepsakes. Choose a Resin Photo Keychain (${rupee(149)}), a 4×4 desk frame (${rupee(179)}), a Custom Resin Photo Coaster (${rupee(259)}), an A5 Polaroid frame (${rupee(399)}) or an A4 collage frame (${rupee(499)}). Made to order in ${SITE.city}.`,
+    details: [
+      { h: 'Ways to gift a photograph', items: [
+        'For a wall or shelf: A5 Custom Photo Frame (₹399) with Polaroids and a Spotify code, or A4 Birthday and Wedding frames (₹499).',
+        'For a desk or coffee table: Custom 4×4 Frame (₹179), Personalized 4×4 Photo Frame (₹199) or Custom Resin Photo Coaster on a wooden easel (₹259).',
+        'To carry every day: Resin Photo Keychain (₹149) cast with your photograph inside clear resin.',
+      ] },
+      { h: 'Photo tips for the sharpest print', items: [
+        'Send the original image file rather than a compressed screenshot, taken in natural daylight with clear faces.',
+        'We crop and arrange the layout around your photo and send a draft on Instagram before printing or pouring resin.',
+      ] },
+    ],
+    faqs: [
+      { q: 'Which photo gift is most affordable?', a: `The Resin Photo Keychain (${rupee(149)}) and Custom 4×4 Frame (${rupee(179)}) are the lowest-priced in-stock photo gifts.` },
+      { q: 'How long do custom photo gifts take to make?', a: '4×4 frames take 3–5 business days, while A5/A4 frames, resin photo keychains and resin photo coasters take 5–7 business days plus courier delivery.' },
+      { q: 'Can I preview my photo layout before you make it?', a: `Yes - after ordering, send your photo to ${SITE.instagramHandle} on Instagram and we confirm the draft with you before printing or casting.` },
+    ],
+  },
 ];
 
 // ─────────────────── Occasion, recipient and budget pages ───────────────────
@@ -234,6 +264,10 @@ export const giftPages = [
     answer: (s) =>
       `${s.n} handmade birthday gifts are available at ${SITE.name}, priced ${s.range}. The Custom A4 Birthday Frame (${rupee(499)}) is the one built around a date, a Chocolate Bouquet (from ${rupee(299)}) arrives with roses and something to eat, and the resin keychains (from ${rupee(99)}) are ready fastest. Every one is made to order in ${SITE.city} and delivered across ${SITE.countryName}.`,
     intro: 'A birthday gift works best when it is about the day itself: a frame with the date marked, a bouquet with their favourite chocolates in it, or a small keychain that turns up with something else they already love.',
+    faqs: [
+      { q: 'What is the most popular personalized birthday gift?', a: `The Custom A4 Birthday Frame (${rupee(499)}) with a highlighted calendar date, up to six photos and a birthday message is our most requested birthday frame, alongside Chocolate Bouquets from ${rupee(299)}.` },
+      { q: 'How early should I order a birthday gift?', a: 'Order 7–10 days ahead for keychains, night lights and bouquets (3–5 business days making time), and 10–14 days ahead for photo frames and resin photo gifts (5–7 business days).' },
+    ],
   },
   {
     slug: 'anniversary',
@@ -246,6 +280,44 @@ export const giftPages = [
     answer: (s) =>
       `${SITE.name} has ${s.n} handmade anniversary gifts priced ${s.range}. The A4 Wedding & Couple Frame (${rupee(499)}) and the Custom Photo Frame (${rupee(399)}) are built around photographs of the two of you; a Chocolate Bouquet (from ${rupee(299)}) is the one to send when you want it to arrive on the day. The photo pieces take 5–7 business days to make.`,
     intro: 'Anniversary gifts tend to be remembered for what is inside them - a photo, a date, a song - rather than for the object itself. Most of the pieces here are personalized for the two of you, which is why they need a few extra days.',
+    faqs: [
+      { q: 'What is a good handmade anniversary gift under ₹500?', a: `The A5 Custom Photo Frame (${rupee(399)}) with Polaroid photos and a Spotify song code, the Custom Resin Photo Coaster (${rupee(259)}) engraved with your anniversary date, and the Resin Photo Keychain (${rupee(149)}) are all under ${rupee(500)}.` },
+      { q: 'Can I pair a bouquet and a photo frame as one anniversary gift?', a: 'Yes - use the Build a Hamper page to combine 2 to 4 gifts and get an automatic 10% discount on the bundle.' },
+    ],
+  },
+  {
+    slug: 'valentines-day',
+    name: "Valentine's Day Gifts",
+    h1: "Valentine's Day Gifts - Romantic Bouquets & Photo Keepsakes",
+    metaTitle: "Handmade Valentine's Day Gifts India | Subwikha's Hub",
+    metaDescription:
+      "Romantic handmade Valentine's Day gifts: chocolate bouquets, forever pipe cleaner roses, pressed-flower resin hearts and photo frames from ₹49.",
+    match: (p) => p.occasion?.includes("Valentine's Day"),
+    answer: (s) =>
+      `${s.n} romantic handmade gifts for Valentine's Day are available at ${SITE.name}, priced ${s.range}. Choose a Chocolate Bouquet from ${rupee(299)}, a lasting Pipe Cleaner Flower Bouquet (${rupee(179)}), a Resin Heart Keychain with pressed flowers (${rupee(99)}) or a Red Rose Keychain (${rupee(49)}). Made to order in ${SITE.city}.`,
+    intro: "Valentine's Day gifts do not need to be expensive to feel personal. A handmade rose that never wilts, a bouquet packed with their favourite chocolates, or a Spotify-code Polaroid frame built around your song says more than anything off a supermarket shelf.",
+    faqs: [
+      { q: "What is a lasting alternative to fresh Valentine's roses?", a: `Our Pipe Cleaner Flower Bouquet (${rupee(179)}) and Red Rose Keychain (${rupee(49)}) are handcrafted with layered petals that never wilt or need water.` },
+      { q: "Can you hide my name if it is a Valentine's surprise?", a: 'Yes - at checkout, choose "This is a gift" to add a custom message card and optionally hide your sender name on the packing slip.' },
+    ],
+  },
+  {
+    slug: 'wedding',
+    name: 'Wedding Gifts',
+    h1: 'Wedding Gifts - Personalized Couple Frames & Handmade Bouquets',
+    metaTitle: "Handmade Wedding & Couple Gifts India | Subwikha's Hub",
+    metaDescription:
+      'Personalized wedding gifts for couples in India: A4 couple collage frames, custom bouquets and resin photo keepsakes made to order from ₹199.',
+    match: (p) =>
+      p.occasion?.includes('Wedding')
+      || (p.occasion?.includes('Anniversary') && ['frames', 'bouquets', 'coasters'].includes(p.category)),
+    answer: (s) =>
+      `${s.n} handmade wedding and couple gifts are available at ${SITE.name}, priced ${s.range}. The A4 Wedding & Couple Frame (${rupee(499)}) pairs a colour cutout photo of the couple with a vintage black-and-white collage and both printed names, while handmade bouquets and engraved photo coasters make lasting reception keepsakes.`,
+    intro: 'A wedding gift stands out when it belongs exclusively to the couple. Instead of generic boxed tableware, a framed wedding portrait with both names, an engraved resin photo coaster or a handmade bouquet stays memorable.',
+    faqs: [
+      { q: 'Which frame is best as a wedding gift for a couple?', a: `The A4 Wedding & Couple Frame (${rupee(499)}) is made specifically for weddings, combining a main couple portrait with a vintage collage and both names printed.` },
+      { q: 'Can you deliver a wedding gift directly to the couple?', a: 'Yes - enter the recipient address at checkout, and delivery is calculated by PIN code across Coimbatore, Tamil Nadu and India.' },
+    ],
   },
   {
     slug: 'for-couples',
@@ -257,6 +329,10 @@ export const giftPages = [
     answer: (s) =>
       `${s.n} handmade gifts for couples are available at ${SITE.name}, priced ${s.range}. They cover anniversaries, weddings and Valentine's Day, and they range from the ${rupee(49)} red rose keychain to the ${rupee(499)} couple frame. What they have in common is that each one holds something only the two of you recognise - a photograph, a date, a song.`,
     intro: 'For two people, the best gifts are shared ones: a framed photo, a pair of keychains, or a bouquet you open together. Buying two of the same small gift often lands better than buying one large one.',
+    faqs: [
+      { q: 'Can I order matching keychains for a couple?', a: `Yes - ordering two Resin Photo Keychains (${rupee(149)} each) or two Resin Letter Keychains (${rupee(99)} each) with your initials is a popular couple pairing.` },
+      { q: 'Which couple gift includes a song?', a: `The A5 Custom Photo Frame (${rupee(399)}) includes a scannable Spotify code for your chosen song alongside up to three Polaroid photos and a quote.` },
+    ],
   },
   {
     slug: 'for-him',
@@ -268,6 +344,10 @@ export const giftPages = [
     answer: (s) =>
       `${s.n} handmade gift picks for him are available at ${SITE.name}, priced ${s.range}. The Evil Eye Bell Keychain (${rupee(99)}) is the practical end of the list, the Resin Photo Keychain (${rupee(149)}) is the one that travels with him every day, and the personalized photo frames (${rupee(399)}–${rupee(499)}) are the ones that end up on a wall.`,
     intro: 'Useful or sentimental beats generic: a keychain he carries daily, or a frame that puts a shared memory on his desk rather than in a cupboard.',
+    faqs: [
+      { q: 'What is a practical personalized gift for a boyfriend or husband?', a: `The Resin Photo Keychain (${rupee(149)}), Evil Eye Bell Keychain (${rupee(99)}) and Custom Resin Photo Coaster (${rupee(259)}) with an engraved date are easy everyday keepsakes.` },
+      { q: 'Can I customize a birthday frame for him in a dark theme?', a: `Yes - the Custom A4 Birthday Frame (${rupee(499)}) is available in a dark black-background theme as well as pastel.` },
+    ],
   },
   {
     slug: 'for-her',
@@ -279,6 +359,58 @@ export const giftPages = [
     answer: (s) =>
       `${s.n} handmade gift picks for her are available at ${SITE.name}, priced ${s.range}. A Chocolate Bouquet (from ${rupee(299)}) if she likes flowers, the Pipe Cleaner Flower Bouquet (${rupee(179)}) if she would rather it did not wilt, the Resin Heart Keychain (${rupee(99)}) if she likes small things, and the Panda Colour-Changing Lamp (${rupee(399)}).`,
     intro: 'Flowers that never wilt, a bouquet with chocolates inside, or a small resin heart with real pressed flowers in it - gifts that are personal without being expensive.',
+    faqs: [
+      { q: 'What are the best gifts for a girlfriend or wife under ₹500?', a: `A Chocolate Bouquet (from ${rupee(299)}), the A5 Custom Photo Frame (${rupee(399)}), the Panda Colour-Changing Lamp (${rupee(399)}) and the Pipe Cleaner Flower Bouquet (${rupee(179)}) all sit under ${rupee(500)}.` },
+      { q: 'Can I choose the chocolates and flower colour for her bouquet?', a: 'Yes - you can note your chocolate preference or pipe cleaner flower colour at checkout or share it with us on Instagram after ordering.' },
+    ],
+  },
+  {
+    slug: 'for-friends',
+    name: 'Friendship Gifts',
+    h1: 'Friendship Gifts - Cute Keychains, Pots & Keepsakes',
+    metaTitle: "Handmade Friendship Gifts Online India | Subwikha's Hub",
+    metaDescription:
+      'Thoughtful friendship gifts under ₹500: resin photo keychains, pipe cleaner sunflower pots, daisy keychains and custom frames delivered across India.',
+    match: (p) => p.occasion?.includes('Friendship Day'),
+    answer: (s) =>
+      `${s.n} handmade friendship gifts are available at ${SITE.name}, priced ${s.range}. Pick a ${rupee(49)} Pipe Cleaner Flower or Pink Daisy Keychain, a ${rupee(99)} Resin Letter Keychain, a ${rupee(129)} Pipe Cleaner Sunflower Pot for their desk, or a ${rupee(149)} Resin Photo Keychain carrying your favourite snapshot together.`,
+    intro: 'Good gifts for friends are playful, easy to keep on a desk or backpack, and personal without feeling overdone. From ₹49 handmade daisy keychains to matching photo charms, every piece is crafted to order.',
+    faqs: [
+      { q: 'What are the best friendship gifts under ₹200?', a: `Pipe cleaner flower and daisy keychains (${rupee(49)}), Resin Letter Keychains (${rupee(99)}), the Pipe Cleaner Sunflower Pot (${rupee(129)}) and the Resin Photo Keychain (${rupee(149)}) are all under ${rupee(200)}.` },
+      { q: 'Can I order matching gifts for a group of friends?', a: 'Yes - you can order multiple quantities in one cart or combine 2 to 4 gifts in our Hamper Builder for 10% off.' },
+    ],
+  },
+  {
+    slug: 'housewarming',
+    name: 'Housewarming Gifts',
+    h1: 'Housewarming Gifts - Custom Coasters, Frames & Desk Pots',
+    metaTitle: "Handmade Housewarming Gifts in India | Subwikha's Hub",
+    metaDescription:
+      'Unique handmade housewarming gifts: custom resin photo coasters, 4×4 desk frames, pipe cleaner sunflower pots and cute night lights from ₹129.',
+    match: (p) => p.occasion?.includes('Housewarming') || ['lighting', 'pots'].includes(p.category),
+    answer: (s) =>
+      `${s.n} handmade housewarming and home-decor gifts are available at ${SITE.name}, priced ${s.range}. Highlights include the Custom Resin Photo Coaster on a wooden easel (${rupee(259)}), compact 4×4 custom frames (${rupee(179)}–${rupee(199)}), the Pipe Cleaner Sunflower Pot (${rupee(129)}) and USB-rechargeable bedside night lights (${rupee(129)}–${rupee(399)}).`,
+    intro: 'A new home needs small warm details on shelves, bedside tables and coffee tables. These handmade coasters, compact quote frames, everlasting sunflower pots and soft night lamps fit any room without taking up clutter.',
+    faqs: [
+      { q: 'What is a unique handmade housewarming gift under ₹300?', a: `The Custom Resin Photo Coaster (${rupee(259)}) with a wooden easel and engraved date, or a Custom 4×4 Frame (${rupee(179)}) with a housewarming quote or devotional print.` },
+      { q: 'Do the sunflower pots or night lights require maintenance?', a: 'No - the pipe cleaner sunflower pot never needs water, and both animal night lights are USB rechargeable.' },
+    ],
+  },
+  {
+    slug: 'under-200',
+    name: 'Gifts Under ₹200',
+    h1: 'Gifts Under ₹200 - Affordable Handmade & Custom Picks',
+    metaTitle: "Handmade Personalized Gifts Under ₹200 | Subwikha's Hub",
+    metaDescription:
+      'Affordable handmade gifts under ₹200 in India: pipe cleaner roses from ₹49, resin charms ₹99, resin photo keychains ₹149 and 4×4 frames ₹179.',
+    match: (p) => priceOf(p).high <= 200,
+    answer: (s) =>
+      `${s.n} handmade gifts at ${SITE.name} cost ${rupee(200)} or less, ranging ${s.range}. Pipe cleaner flower, daisy and rose keychains start at ${rupee(49)}; resin letter, heart, globe and evil-eye bell keychains are ${rupee(99)}; animal night lights and sunflower pots are ${rupee(129)}; and photo keychains, flower bouquets and 4×4 frames stay under ${rupee(200)}.`,
+    intro: 'You do not need a big budget to give something handmade and personal. Whether you are buying return gifts, friendship keepsakes or a small birthday add-on, every item here is crafted to order in Coimbatore for ₹199 or less.',
+    faqs: [
+      { q: 'Can I get a custom photo gift under ₹200?', a: `Yes - the Resin Photo Keychain (${rupee(149)}), Custom 4×4 Frame (${rupee(179)}) and Personalized 4×4 Photo Frame (${rupee(199)}) all include your own photo under ${rupee(200)}.` },
+      { q: 'What is the lowest-priced handmade gift available?', a: `Our Pipe Cleaner Flower Keychain, Pink Daisy Keychain and Red Rose Keychain are each ${rupee(49)} and take 2–4 business days to make.` },
+    ],
   },
   {
     slug: 'under-500',
@@ -290,6 +422,10 @@ export const giftPages = [
     answer: (s) =>
       `${s.n} handmade gifts at ${SITE.name} cost under ${rupee(500)} in every size option, ranging ${s.range}. Pipe cleaner keychains start at ${rupee(49)}, resin keychains are ${rupee(99)}, and photo frames, night lights and bouquets all stay below ${rupee(500)}. Most of them can carry a photo, a name or a message.`,
     intro: 'A small budget does not mean a generic gift. Everything under ₹500 here is still handmade, and several pieces carry a photograph - which is more personal than most of what costs more.',
+    faqs: [
+      { q: 'What are the best handmade gifts between ₹200 and ₹500?', a: `Standout picks between ₹200 and ₹500 include the Custom Resin Photo Coaster (${rupee(259)}), A5 Custom Photo Frame (${rupee(399)}), Panda Colour-Changing Lamp (${rupee(399)}), and A4 Birthday or Wedding Frames (${rupee(499)}).` },
+      { q: 'Is delivery included in the ₹500 price?', a: `Delivery is calculated by PIN code at checkout - from ${rupee(SITE.deliveryChargeFrom)} in local Coimbatore areas or free if you collect from our studio.` },
+    ],
   },
   {
     slug: 'under-1000',
@@ -297,12 +433,16 @@ export const giftPages = [
     h1: 'Gifts Under ₹1000 - Premium Handmade Picks',
     metaTitle: "Premium Handmade Gifts Under ₹1000 in India | Subwikha's Hub",
     metaDescription: 'Premium handmade gifts under ₹1000: personalized frames, chocolate bouquets in three sizes and a colour-changing panda lamp, delivered across India.',
-    // The upper-mid tier of the catalog. Every item is under ₹1000 (the top price is ₹699);
+    // The upper-mid tier of the catalog. Every item is under ₹1000;
     // this page focuses on the ₹300+ pieces so it isn't a duplicate of the under-₹500 page.
     match: (p) => priceOf(p).high >= 300,
     answer: (s) =>
       `${s.n} premium handmade gifts at ${SITE.name} cost under ${rupee(1000)}, priced ${s.range}. They are the personalized photo, birthday and wedding frames (${rupee(399)}–${rupee(499)}), the Panda Colour-Changing Lamp (${rupee(399)}) and chocolate bouquets in small, medium and large sizes (${rupee(299)}–${rupee(699)}). Made to order in ${SITE.city} and delivered across ${SITE.countryName}.`,
     intro: 'When the occasion calls for something bigger, these are the pieces worth opening in front of someone. Still well under ₹1,000, and still made for one particular person.',
+    faqs: [
+      { q: 'Can I build a gift hamper under ₹1000?', a: 'Yes - pick 2 to 4 gifts in our Hamper Builder (such as a ₹399 photo frame plus a ₹299 chocolate bouquet or ₹149 resin keychain) and receive an automatic 10% bundle discount.' },
+      { q: 'Can I pay in part and pay the rest on delivery?', a: 'Yes - at checkout via Razorpay you can pay 100% upfront, or choose a 25% or 50% advance and pay the remaining balance in cash on delivery.' },
+    ],
   },
 ];
 

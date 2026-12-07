@@ -240,6 +240,260 @@ export const localBlogPosts = [
       ] },
     ],
     related: ['custom-photo-frame', 'custom-4x4-frame', 'custom-resin-photo-coaster'],
+    relatedLinks: [
+      { label: 'Photo Frames', href: '/category/photo-frames' },
+      { label: 'Photo Gifts', href: '/category/photo-gifts' },
+      { label: 'Wedding Gifts', href: '/gifts/wedding' },
+    ],
+  },
+  {
+    slug: 'gifts-for-girlfriend-and-wife-india',
+    title: 'Gifts for Girlfriend & Wife in India: Handmade Ideas That Last',
+    metaTitle: "Gifts for Girlfriend & Wife in India | Subwikha's Hub",
+    metaDescription:
+      'Thoughtful handmade gifts for your girlfriend or wife in India: chocolate bouquets, forever pipe cleaner roses, Spotify frames and resin hearts from ₹49.',
+    date: '2026-12-07',
+    image: '/images/bouquet-1.webp',
+    imageAlt: 'Handmade chocolate bouquet with fresh red roses wrapped in black and gold paper',
+    answer:
+      `The best handmade gifts for a girlfriend or wife pair romance with something personal: a Chocolate Bouquet from ${rupee(299)}, a Pipe Cleaner Flower Bouquet that never wilts (${rupee(179)}), an A5 Custom Photo Frame with a Spotify code for your song (${rupee(399)}), or a pressed-flower Resin Heart Keychain (${rupee(99)}). Made to order in ${SITE.city}.`,
+    sections: [
+      { h: 'How to pick by what she loves', table: {
+        head: ['If she loves…', 'Best handmade gift', 'Price'],
+        rows: [
+          ['Chocolates and roses', 'Chocolate Bouquet (Small, Medium or Large)', '₹299–₹699'],
+          ['Flowers that never fade', 'Pipe Cleaner Flower Bouquet', '₹179'],
+          ['Photos and "your song"', 'A5 Custom Photo Frame with Spotify code', '₹399'],
+          ['Cute bedside decor', 'Panda Colour-Changing Lamp (7 colours)', '₹399'],
+          ['Small meaningful tokens', 'Resin Heart Keychain or Red Rose Keychain', '₹99 / ₹49'],
+        ],
+      } },
+      { h: 'Why handmade beats generic store gifts', paras: [
+        'A boxed perfume or off-the-shelf teddy works for anyone; a Polaroid frame with three photos of the two of you, a quote in your own words, and a Spotify scan code for your song only works for her.',
+        'At Subwikha\'s Hub, every personalized order receives a design draft on Instagram before crafting begins, so you can adjust the wording or photo placement before it is printed or cast.',
+      ] },
+      { h: 'Pairing two gifts for a custom hamper', paras: [
+        'Combining a lasting keepsake (such as the ₹399 Custom Photo Frame or ₹179 Pipe Cleaner Flower Bouquet) with a small ₹49 Red Rose Keychain or ₹149 Resin Photo Keychain gives her something to display and something to carry every day. Our Build a Hamper page automatically takes 10% off when you combine 2 to 4 items.',
+      ] },
+    ],
+    related: ['chocolate-bouquet', 'pipe-cleaner-flower-bouquet', 'custom-photo-frame', 'panda-colour-changing-lamp', 'resin-heart-keychain'],
+    relatedLinks: [
+      { label: 'Gifts for Her', href: '/gifts/for-her' },
+      { label: "Valentine's Day Gifts", href: '/gifts/valentines-day' },
+      { label: 'Anniversary Gifts', href: '/gifts/anniversary' },
+      { label: 'Build a Hamper (10% Off)', href: '/hamper' },
+    ],
+  },
+  {
+    slug: 'gifts-for-boyfriend-and-husband-india',
+    title: 'Gifts for Boyfriend & Husband in India: Practical & Personal Picks',
+    metaTitle: "Gifts for Boyfriend & Husband in India | Subwikha's Hub",
+    metaDescription:
+      'Practical and personal handmade gifts for your boyfriend or husband: resin photo keychains, evil eye bell keychains, Spotify frames and coasters from ₹99.',
+    date: '2026-12-07',
+    image: '/images/evil-eye-1.webp',
+    imageAlt: 'Antique-finish evil eye bell keychain with engraved phoenix and blue evil eye bead',
+    answer:
+      `Men rarely keep clutter, so the best gifts for a boyfriend or husband are either carried daily or placed on a work desk. Top handmade picks at ${SITE.name} include the Resin Photo Keychain (${rupee(149)}), Evil Eye Bell Keychain (${rupee(99)}), Custom Resin Photo Coaster (${rupee(259)}) and Custom A4 Birthday Frame (${rupee(499)}).`,
+    sections: [
+      { h: 'Everyday carry vs desk keepsakes', table: {
+        head: ['Gift', 'Where he uses it', 'Personalization', 'Price'],
+        rows: [
+          ['Resin Photo Keychain', 'Bike, car or house keys', 'Your photo in clear resin', '₹149'],
+          ['Evil Eye Bell Keychain', 'Keys or backpack', 'Gold, Silver or Bronze finish', '₹99'],
+          ['Resin Letter Keychain', 'Keys or bag', 'His initial + glitter/flowers', '₹99'],
+          ['Custom Resin Photo Coaster', 'Work desk or coffee table', 'Photo + engraved name or date', '₹259'],
+          ['A5 Custom Photo Frame', 'Desk, shelf or bedroom wall', '3 Polaroids + quote + Spotify code', '₹399'],
+          ['Custom A4 Birthday Frame', 'Bedroom or studio wall', 'Birthday calendar + up to 6 photos', '₹499'],
+        ],
+      } },
+      { h: 'What works best for a boyfriend on a budget', paras: [
+        'If you want something personal under ₹200, a Resin Photo Keychain (₹149) puts a picture of the two of you on his bike or house keys every single day. Pairing it with a ₹99 Evil Eye Bell Keychain keeps the total under ₹250 while giving both protection symbolism and a shared memory.',
+      ] },
+      { h: 'What works best for a husband on an anniversary or birthday', paras: [
+        'For milestone birthdays and anniversaries, the Custom A4 Birthday Frame (₹499 in a dark theme) highlights the exact calendar date alongside six photos, while the A4 Wedding & Couple Frame (₹499) frames a couple portrait over a vintage black-and-white memory collage.',
+      ] },
+    ],
+    related: ['resin-photo-keychain', 'evil-eye-bell-keychain', 'custom-resin-photo-coaster', 'custom-photo-frame', 'custom-a4-birthday-frame'],
+    relatedLinks: [
+      { label: 'Gifts for Him', href: '/gifts/for-him' },
+      { label: 'Gifts for Couples', href: '/gifts/for-couples' },
+      { label: 'Birthday Gifts', href: '/gifts/birthday' },
+      { label: 'Gifts Under ₹500', href: '/gifts/under-500' },
+    ],
+  },
+  {
+    slug: 'gifts-for-mother-and-father-india',
+    title: "Gifts for Mother & Father in India: Mother's Day & Father's Day Ideas",
+    metaTitle: "Handmade Gifts for Mother & Father India | Subwikha's Hub",
+    metaDescription:
+      "Meaningful handmade gifts for Mother's Day, Father's Day and parents' anniversaries: photo frames, resin photo coasters, sunflower pots and keepsakes from ₹99.",
+    date: '2026-12-07',
+    image: '/images/resin-coaster-1.webp',
+    imageAlt: 'Custom resin photo coaster with gold and silver foil on a wooden easel',
+    answer:
+      `Parents appreciate gifts tied to family photos and home spaces rather than novelty gadgets. Handmade gifts for mother and father at ${SITE.name} include Custom 4×4 Frames (${rupee(179)}), Custom Resin Photo Coasters on wooden easels (${rupee(259)}), A4 Couple & Family Frames (${rupee(499)}), Pipe Cleaner Sunflower Pots (${rupee(129)}) and Evil Eye Bell Keychains (${rupee(99)}).`,
+    sections: [
+      { h: "Thoughtful Mother's Day and Mom birthday ideas", paras: [
+        'Mothers tend to keep family photos and small desk blooms where they see them every day. A Pipe Cleaner Sunflower Pot (₹129) brings bright yellow petals to a windowsill or kitchen shelf without ever needing water, while the A5 Custom Photo Frame (₹399) holds three Polaroid family prints and a personal note.',
+        'For a smaller token, a Resin Heart Keychain with real pressed flowers (₹99) or a Pink Daisy Keychain (₹49) attaches neatly to her handbag.',
+      ] },
+      { h: "Practical Father's Day and Dad birthday ideas", paras: [
+        'Fathers usually prefer useful keepsakes over decorative clutter. The Evil Eye Bell Keychain (₹99 in antique gold, silver or bronze) works well on scooter, car or house keys, while the Custom Resin Photo Coaster (₹259) sits on his office desk with a family photo and an engraved date.',
+        'A Custom 4×4 Frame (₹179) can also hold a devotional print, a family portrait, or a short message for his study table.',
+      ] },
+      { h: "Gifts for parents' anniversary", paras: [
+        'For your parents\' wedding anniversary, the A4 Wedding & Couple Frame (₹499) combines one main colour photo with a vintage black-and-white collage of older family photos and both of their names printed on the design.',
+      ] },
+    ],
+    related: ['custom-4x4-frame', 'custom-resin-photo-coaster', 'pipe-cleaner-sunflower-pot', 'a4-wedding-couple-frame', 'evil-eye-bell-keychain'],
+    relatedLinks: [
+      { label: 'Photo Gifts', href: '/category/photo-gifts' },
+      { label: 'Housewarming Gifts', href: '/gifts/housewarming' },
+      { label: 'Wedding & Couple Gifts', href: '/gifts/wedding' },
+      { label: 'Gifts Under ₹500', href: '/gifts/under-500' },
+    ],
+  },
+  {
+    slug: 'pipe-cleaner-flowers-everlasting-bouquets',
+    title: 'Pipe Cleaner Flowers & Bouquets in India: Why Everlasting Blooms Win',
+    metaTitle: "Pipe Cleaner Flowers & Bouquets India | Subwikha's Hub",
+    metaDescription:
+      'Why handmade pipe cleaner flower bouquets and sunflower pots are trending in India: prices from ₹49, colours, durability and care compared to fresh flowers.',
+    date: '2026-12-07',
+    image: '/images/pipe-bouquet-1.webp',
+    imageAlt: 'Handmade pipe cleaner flower bouquet with layered petals wrapped in pink paper and satin ribbon',
+    answer:
+      `Pipe cleaner flowers (also called chenille-stem or fuzzy-wire flowers) are handcrafted bouquets and desk blooms that never wilt or shed petals. At ${SITE.name}, pipe cleaner keychains start at ${rupee(49)}, the Pipe Cleaner Sunflower Pot is ${rupee(129)}, and a full Pipe Cleaner Flower Bouquet is ${rupee(179)}. Ready in 2–5 business days.`,
+    sections: [
+      { h: 'What makes pipe cleaner flowers different from artificial plastic flowers', paras: [
+        'Factory-made plastic flowers often look stiff and generic. Each pipe cleaner flower is twisted, shaped and layered petal by petal by hand using soft fuzzy chenille stems, giving it a plush velvet-like texture and custom colour combinations.',
+        'Because there is no water or pollen, they travel safely across India by courier and sit on hostel desks, office tables and bookshelves for years.',
+      ] },
+      { h: 'Pipe cleaner flower gifts available at Subwikha\'s Hub', table: {
+        head: ['Product', 'What it includes', 'Customizable', 'Price'],
+        rows: [
+          ['Pipe Cleaner Flower Bouquet', 'Large layered bloom, leaves, paper wrap & satin ribbon', 'Flower colour & size (Small/Medium/Large)', '₹179'],
+          ['Pipe Cleaner Sunflower Pot', 'Sunflower + 2 buds in a maroon heart pot', 'Ribbon colour (Red/Gold/Pink/White)', '₹129'],
+          ['Pipe Cleaner Flower Keychain', 'Mini flower pot + yellow sunflower charm', 'Pink Daisy, Orange Bloom or Red Rose', '₹49'],
+          ['Pink Daisy Keychain', 'Pink daisy pot + sunflower on keyring', 'Fixed handmade design', '₹49'],
+          ['Red Rose Keychain', 'Layered red rose + sunflower on keyring', 'Fixed handmade design', '₹49'],
+        ],
+      } },
+      { h: 'How to care for pipe cleaner bouquets', paras: [
+        'Keep them dry and dust them lightly with a soft dry brush or gentle air blow every few months. Avoid squashing the petals inside tight luggage, and the stems can always be gently reshaped by hand.',
+      ] },
+    ],
+    related: ['pipe-cleaner-flower-bouquet', 'pipe-cleaner-sunflower-pot', 'pipe-cleaner-flower-keychain', 'red-rose-keychain', 'pink-daisy-keychain'],
+    relatedLinks: [
+      { label: 'Pipe Cleaner Flowers Category', href: '/category/pipe-cleaner-flowers' },
+      { label: 'Bouquets Category', href: '/category/bouquets' },
+      { label: 'Gifts Under ₹200', href: '/gifts/under-200' },
+    ],
+  },
+  {
+    slug: 'gifts-under-200-india-handmade',
+    title: 'Handmade Gifts Under ₹200 in India: 11 Personal Picks From ₹49',
+    metaTitle: "Best Handmade Gifts Under ₹200 Guide | Subwikha's Hub",
+    metaDescription:
+      '12 handmade gifts under ₹200 in India: pipe cleaner rose keychains (₹49), resin letter charms (₹99), animal night lights (₹129) and photo keychains (₹149).',
+    date: '2026-12-07',
+    image: '/images/pipe-2.webp',
+    imageAlt: 'Handmade pipe cleaner pink daisy and flower keychains priced under ₹200',
+    answer:
+      `Finding a personalized or handmade gift under ₹200 in India is difficult on big portals once shipping is added. At ${SITE.name}, eleven in-stock handmade gifts sit between ${rupee(49)} and ${rupee(199)}—including pipe cleaner keychains (${rupee(49)}), resin charms (${rupee(99)}), sunflower pots (${rupee(129)}), resin photo keychains (${rupee(149)}) and 4×4 frames (${rupee(179)}).`,
+    sections: [
+      { h: 'Every in-stock gift under ₹200 by price', table: {
+        head: ['Gift', 'Price', 'Best for', 'Making time'],
+        rows: [
+          ['Pipe Cleaner Flower / Pink Daisy / Red Rose Keychain', '₹49', 'Return gifts, friends, Valentine tokens', '2–4 business days'],
+          ['Resin Letter / Heart / Globe Keychain', '₹99', 'Birthdays, Friendship Day, couples', '3–5 business days'],
+          ['Evil Eye Bell Keychain (Gold/Silver/Bronze)', '₹99', 'Rakhi, siblings, practical everyday gift', '2–4 business days'],
+          ['Cute Animal Night Light (Panda/Bear/Unicorn)', '₹129', 'Kids, sisters, cosy desk decor', '2–4 business days'],
+          ['Pipe Cleaner Sunflower Pot', '₹129', 'Friends, colleagues, desk gifting', '3–5 business days'],
+          ['Resin Photo Keychain', '₹149', 'Best friends, couples, custom photo keepsake', '5–7 business days'],
+          ['Pipe Cleaner Flower Bouquet', '₹179', 'Birthdays, anniversaries, everlasting blooms', '3–5 business days'],
+          ['Custom 4×4 Frame', '₹179', 'Quotes, small photos, housewarming', '3–5 business days'],
+        ],
+      } },
+      { h: 'Ideas for college gifts, Secret Santa and return gifts under ₹200', paras: [
+        'For college Secret Santa or birthday return gifts, the ₹49 pipe cleaner keychains and ₹99 resin initial keychains let you give each person something handmade with their initial or favourite flower colour instead of a generic pen or chocolate bar.',
+        'If your budget allows one standout piece at ₹149–₹179, a Resin Photo Keychain or Pipe Cleaner Flower Bouquet feels noticeably more thoughtful than mass-produced mugs.',
+      ] },
+    ],
+    related: ['pipe-cleaner-flower-keychain', 'resin-letter-keychain', 'evil-eye-bell-keychain', 'resin-photo-keychain', 'pipe-cleaner-flower-bouquet', 'custom-4x4-frame'],
+    relatedLinks: [
+      { label: 'Shop Gifts Under ₹200', href: '/gifts/under-200' },
+      { label: 'Friendship Gifts', href: '/gifts/for-friends' },
+      { label: 'Gifts Under ₹500', href: '/gifts/under-500' },
+    ],
+  },
+  {
+    slug: 'surprise-gifts-long-distance-india',
+    title: 'How to Send a Handmade Surprise Gift Across India (Without Spoiling It)',
+    metaTitle: "Surprise & Long-Distance Gifts India | Subwikha's Hub",
+    metaDescription:
+      'How to send a handmade surprise gift across India: anonymous sender options, custom message cards, Spotify frames and PIN-code courier delivery timelines.',
+    date: '2026-12-07',
+    image: '/images/lamp-1.webp',
+    imageAlt: 'Cute silicone animal night light packed as a surprise handmade gift',
+    answer:
+      `To send a surprise gift across India from ${SITE.name}, select "This is a gift" at checkout, enter the recipient's PIN code and address, type your custom gift card message and optionally hide your sender name. Gifts take 2–7 business days to craft in ${SITE.city}, plus ${SITE.transitTime} courier delivery across ${SITE.countryName}.`,
+    sections: [
+      { h: 'What travels safely over long distance', paras: [
+        'If you are shipping to another city in Tamil Nadu or across India, choose non-perishable handmade keepsakes such as the Pipe Cleaner Flower Bouquet (₹179), A5 Custom Photo Frame (₹399), Custom Resin Photo Coaster (₹259), Resin Photo Keychain (₹149) or Panda Colour-Changing Lamp (₹399).',
+        'Chocolate Bouquets (₹299–₹699) include fresh roses, so they are best suited for Coimbatore and nearby Tamil Nadu addresses where transit is shortest.',
+      ] },
+      { h: 'How anonymous / secret-admirer surprise orders work', paras: [
+        'At checkout, tick the gifting option to enter the recipient\'s delivery details separately from your own contact details, add a handwritten card message, and choose to keep your name off the packing slip. We also keep prices off gift-wrapped parcels.',
+      ] },
+      { h: 'Timeline checklist so it lands on the exact week', paras: [
+        'Add making time (2–4 days for keychains/lamps, 3–5 days for bouquets/4×4 frames, 5–7 days for custom photo frames and resin photo gifts) plus 3–4 days for courier transit. Ordering 10–14 days before the birthday or anniversary keeps the surprise stress-free.',
+      ] },
+    ],
+    related: ['custom-photo-frame', 'pipe-cleaner-flower-bouquet', 'panda-colour-changing-lamp', 'resin-photo-keychain'],
+    relatedLinks: [
+      { label: 'How to Order', href: '/how-to-order' },
+      { label: 'Shipping & Delivery Zones', href: '/shipping' },
+      { label: 'Gift Finder Quiz', href: '/gift-finder' },
+      { label: 'Birthday Gifts', href: '/gifts/birthday' },
+    ],
+  },
+  {
+    slug: 'personalized-gifts-in-coimbatore-guide',
+    title: 'Personalized Gifts in Coimbatore: Studio Pickup, Local Delivery & Custom Orders',
+    metaTitle: "Personalized Gifts in Coimbatore Guide | Subwikha's Hub",
+    metaDescription:
+      'How custom gift ordering works in Coimbatore: ₹45 local delivery, free studio pickup in Vadavalli and Thondamuthur, design drafts and turnaround times.',
+    date: '2026-12-07',
+    image: '/images/frame-6.webp',
+    imageAlt: 'A4 Wedding and Couple personalized photo frame crafted in Coimbatore',
+    answer:
+      `Looking for personalized gifts in Coimbatore? ${SITE.name} crafts custom photo frames, chocolate bouquets, resin photo keychains, coasters and pipe cleaner flowers to order in ${SITE.city}. Local delivery is ${rupee(SITE.deliveryChargeFrom)} for main areas (Vadavalli, Thondamuthur, Selvapuram, Perur, Vedapatti), ${rupee(SITE.deliveryChargeOuter)} for outer Coimbatore, or free studio pickup.`,
+    sections: [
+      { h: 'Coimbatore delivery zones and studio collection', table: {
+        head: ['Area', 'Delivery charge', 'Notes'],
+        rows: [
+          ['Main Coimbatore (Thondamuthur, Vadavalli, Selvapuram, Perur, Vedapatti & nearby)', '₹45', 'Calculated by PIN code at checkout'],
+          ['Outer Coimbatore', '₹90', 'Calculated by PIN code at checkout'],
+          ['Direct Studio Collection (main area)', 'Free', 'Select Direct Pickup at checkout'],
+          ['Rest of Tamil Nadu / Rest of India', '₹150 / ₹200', 'Courier transit ~3–4 days after crafting'],
+        ],
+      } },
+      { h: 'Why ordering online from a Coimbatore studio beats walking store to store', paras: [
+        'Walk-in gift shops usually carry pre-printed mugs and cushions, or ask you to wait days without showing a layout preview. On Subwikha\'s Hub, you can crop and preview your photo directly on the product page, pay online (100% or 25%/50% advance with balance on delivery via Razorpay), and approve a design draft on Instagram before we start making your piece.',
+      ] },
+      { h: 'What Coimbatore customers order most', paras: [
+        'Local buyers frequently order fresh-rose Chocolate Bouquets (₹299–₹699) for same-city celebrations, A4 Birthday and Wedding Frames (₹499) for family events, and Pipe Cleaner Flower Bouquets (₹179) or Resin Photo Keychains (₹149) for college and friendship gifting.',
+      ] },
+    ],
+    related: ['chocolate-bouquet', 'a4-wedding-couple-frame', 'custom-a4-birthday-frame', 'custom-resin-photo-coaster', 'pipe-cleaner-flower-bouquet'],
+    relatedLinks: [
+      { label: 'Gift Shops in Coimbatore', href: '/gift-shops-in-coimbatore' },
+      { label: 'Personalized Gifts', href: '/category/personalized' },
+      { label: 'Resin Art Coimbatore', href: '/category/resin-art' },
+      { label: 'Contact Studio', href: '/contact' },
+    ],
   },
 ];
 
