@@ -76,10 +76,11 @@
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
-        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" }
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-pwAMUmotteX4b7Bd42M2aihLzX8e6kXuXfzWc/1JyoM=' 'sha256-b1b0X/nhs4GEFIeMACLlM7aZw9s4CdoCcveYKf/gBUI=' 'sha256-E+U5kXs3izWIuGduqLYF4gp+tN+Te4Z4R5esr4SeeKY=' https://analytics.ahrefs.com https://www.googletagmanager.com https://www.clarity.ms https://checkout.razorpay.com https://www.instagram.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://res.cloudinary.com https://firebasestorage.googleapis.com https://www.googletagmanager.com https://www.google-analytics.com https://www.instagram.com; font-src 'self'; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://*.googleapis.com https://api.razorpay.com https://analytics.ahrefs.com https://www.google-analytics.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://www.clarity.ms https://api.cloudinary.com https://res.cloudinary.com; frame-src https://checkout.razorpay.com https://www.instagram.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" }
       ]
     },
     {

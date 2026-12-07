@@ -515,7 +515,7 @@ function categoryLabel(slug) {
 export const staticHeads = {
   home: () => head({
     title: `Personalized Gifts in Coimbatore | ${SITE.name}`,
-    description: `Handmade and customized gifts from Subwikha's Hub in Coimbatore: chocolate bouquets, resin art, personalized photo frames, keychains and night lights, made to order and delivered across India.`,
+    description: `Handmade gifts from Coimbatore: chocolate bouquets, resin art, photo frames and keychains. Made to order, delivered across India.`,
     path: '/',
     // The homepage hero's first slide (HeroShowcase SLIDE_IDS[0] = product id 8) is the LCP
     // element; preloading it here (homepage only) instead of on every route in index.html.
