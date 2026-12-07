@@ -55,7 +55,7 @@ export const localBlogPosts = [
   {
     slug: 'handmade-gifts-for-couples',
     title: 'Handmade Gifts for Couples: Ideas That Carry Something of Yours',
-    metaTitle: "Handmade Gifts for Couples Online | Subwikha's Hub",
+    metaTitle: "Couple Gift Ideas Made by Hand | Subwikha's Hub",
     metaDescription:
       'Handmade gifts for couples that feel personal rather than generic: photo frames, resin keepsakes and bouquets made to order in Coimbatore, with prices and making times.',
     date: BLOG_DATE,

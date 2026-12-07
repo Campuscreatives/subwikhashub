@@ -523,7 +523,7 @@ export const staticHeads = {
     jsonLd: [orgAndStoreSchema(), websiteSchema()],
   }),
   shop: () => head({
-    title: `Handmade Gifts Online Store${suffix}`,
+    title: `Handmade Gifts Online Store India${suffix}`,
     description: `Browse handmade gifts: chocolate bouquets, resin keychains, photo frames and night lights from ${rupee(PRICE_MIN)}. Delivery charge worked out from your PIN code.`,
     path: '/shop',
     jsonLd: [breadcrumbSchema([HOME, crumb('Shop', '/shop')])],
@@ -555,14 +555,14 @@ export const staticHeads = {
     jsonLd: [orgAndStoreSchema(), breadcrumbSchema([HOME, crumb('Contact', '/contact')])],
   }),
   reviews: () => head({
-    title: `Reviews of Our Handmade Gifts in Coimbatore${suffix}`,
+    title: `Customer Reviews: Handmade Gifts${suffix}`,
     description: `Read what our customers say about the handmade gifts from ${SITE.city}: the product, the packaging and the delivery, rated by the people who received them.`,
     path: '/reviews',
     pageSchema: reviewsPageSchema(),
     jsonLd: [breadcrumbSchema([HOME, crumb('Customer Reviews', '/reviews')])],
   }),
   faq: (faqs) => head({
-    title: `FAQs: Custom Gifts in Coimbatore${suffix}`,
+    title: `FAQs: Ordering Custom Handmade Gifts${suffix}`,
     description: `Answers on ordering custom gifts, resin art timelines, photo customization, delivery across India, payment, returns and gift ideas under ₹1000.`,
     path: '/faq',
     jsonLd: [faqSchema(faqs), breadcrumbSchema([HOME, crumb('FAQ', '/faq')])],
