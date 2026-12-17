@@ -560,12 +560,15 @@ export function buildRoutes(productList = products) {
   const allCategories = [...categoryPages, ...discoverDynamicCategories(productList)];
   allCategories.forEach((c) => add(`/category/${c.slug}`, categoryHead(c, productsForPage(c, productList)), <CategoryBody c={c} catalogue={productList} />, ['src/data/products.js', 'src/data/seoContent.js', 'src/lib/seoAutomation.js'], { priority: 0.8 }));
   giftPages.forEach((g) => add(`/gifts/${g.slug}`, giftHead(g, productsForPage(g, productList)), <GiftBody g={g} catalogue={productList} />, ['src/data/products.js', 'src/data/seoContent.js'], { priority: 0.8 }));
-  productList.forEach((p) => add(`/product/${p.slug}`, productHead(p), <ProductBody p={p} />, ['src/data/products.js'], {
-    priority: 0.8,
-    // The product's real photos, so they can be listed in the image sitemap -
-    // image search is a genuine source of traffic for a gift shop.
-    images: goodImages(p).map((src) => ({ loc: abs(src), title: p.tagline ? `${p.name} - ${p.tagline}` : p.name })),
-  }));
+  productList.forEach((p) => {
+    const categoryPage = categoryPages.find((c) => c.match?.(p));
+    add(`/product/${p.slug}`, productHead(p, { categoryPage }), <ProductBody p={p} />, ['src/data/products.js'], {
+      priority: 0.8,
+      // The product's real photos, so they can be listed in the image sitemap -
+      // image search is a genuine source of traffic for a gift shop.
+      images: goodImages(p).map((src) => ({ loc: abs(src), title: p.tagline ? `${p.name} - ${p.tagline}` : p.name })),
+    });
+  });
   add('/blog', staticHeads.blog(), <BlogIndexBody />, ['src/data/seoContent.js'], { priority: 0.6 });
   blogPosts.forEach((b) => add(`/blog/${b.slug}`, blogHead(b), <BlogPostBody post={b} />, ['src/data/seoContent.js'], { priority: 0.6, lastmod: b.date }));
   add('/about', staticHeads.about(), <AboutBody />, ['src/pages/About/About.jsx', 'src/data/aboutContent.js']);

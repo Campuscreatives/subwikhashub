@@ -522,12 +522,16 @@ export const staticHeads = {
     preload: '/images/bouquet-1.webp',
     jsonLd: [orgAndStoreSchema(), websiteSchema()],
   }),
-  shop: () => head({
-    title: `Handmade Gifts Online Store India${suffix}`,
-    description: `Browse handmade gifts: chocolate bouquets, resin keychains, photo frames and night lights from ${rupee(PRICE_MIN)}. Delivery charge worked out from your PIN code.`,
-    path: '/shop',
-    jsonLd: [breadcrumbSchema([HOME, crumb('Shop', '/shop')])],
-  }),
+  shop: () => {
+    const shopList = products.filter((p) => p.inStock !== false).slice(0, 10);
+    return head({
+      title: `Handmade Gifts Online Store India${suffix}`,
+      description: `Browse handmade gifts: chocolate bouquets, resin keychains, photo frames and night lights from ${rupee(PRICE_MIN)}. Delivery charge worked out from your PIN code.`,
+      path: '/shop',
+      pageSchema: itemListSchema(shopList, 'Handmade Gifts Online Store India', '/shop'),
+      jsonLd: [breadcrumbSchema([HOME, crumb('Shop', '/shop')])],
+    });
+  },
   categories: () => head({
     title: `Birthday, Anniversary & Personalized Gifts${suffix}`,
     description: `Every way into ${SITE.name}: birthday, anniversary, gifts for her and for him, photo gifts, personalized gifts, handmade resin art, keychains and night lights. Made in ${SITE.city}, delivered across India.`,
@@ -712,7 +716,12 @@ export function productHead(p, opts = {}) {
     // one. It simply has no `image` property until the photo exists.
     pageSchema: productSchema(p, opts),
     jsonLd: [
-      breadcrumbSchema([HOME, crumb('Shop', '/shop'), crumb(p.name, `/product/${p.slug}`)]),
+      breadcrumbSchema([
+        HOME,
+        crumb('Shop', '/shop'),
+        ...(opts.categoryPage ? [crumb(opts.categoryPage.name, `/category/${opts.categoryPage.slug}`)] : []),
+        crumb(p.name, `/product/${p.slug}`),
+      ]),
       faqSchema(buildProductFaqs(p), abs(`/product/${p.slug}`)),
     ],
   });

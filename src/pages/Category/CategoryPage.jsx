@@ -25,6 +25,7 @@ export default function CategoryPage() {
         <Breadcrumbs LinkComp={Link} items={[{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop' }, { name: c.name, path: `/category/${c.slug}` }]} />
         <h1>{c.h1}</h1>
         <AnswerBox>{c.answer(s)}</AnswerBox>
+        {c.intro && <p>{c.intro}</p>}
         <div className="seo-product-grid">{list.map((p) => <ProductCard key={p.slug} product={p} />)}</div>
         <PriceTable list={list} LinkComp={Link} caption={`${c.name}: price, making time and customization`} />
         {c.details?.length > 0 && <DetailBlocks details={c.details} />}

@@ -1,4 +1,5 @@
 {
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/",
@@ -68,7 +69,7 @@
     },
     {
       "source": "/product/:slug",
-      "destination": "/app.html"
+      "destination": "/api/product-fallback?slug=:slug"
     }
   ],
   "headers": [

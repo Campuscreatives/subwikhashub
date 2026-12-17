@@ -5,6 +5,7 @@ import { db } from '../../firebase';
 import ReferralShare from '../../components/ReferralShare/ReferralShare';
 import FeedbackForm from '../../components/Feedback/FeedbackForm';
 import { ORDER_TYPE, formatDeliveryDate } from '../../lib/giftOrders';
+import { trackEvent, toGaItem } from '../../lib/analytics';
 import styles from './OrderSuccess.module.css';
 
 function makeReferralCode(firstName) {
@@ -18,6 +19,7 @@ export default function OrderSuccess() {
   const navigate = useNavigate();
   const canvasRef = useRef(null);
   const [referralCode, setReferralCode] = useState(null);
+  const purchaseFiredRef = useRef(false);
 
   // The buyer is the person who placed the order. `address` is kept as the
   // fallback so an older checkout session still renders correctly.
@@ -34,6 +36,26 @@ export default function OrderSuccess() {
   // A part-paid order still has a balance to pay on delivery. A full-payment
   // order has nothing outstanding, so the COD notice is not shown at all.
   const hasBalance = Number(state?.codAmount) > 0;
+
+  // Fire GA4 purchase once per order. Guards:
+  //   1. purchaseFiredRef – prevents double-fire within the same render lifecycle
+  //   2. localStorage key – survives React StrictMode's unmount/remount cycle
+  // On page refresh, location.state is gone so the component redirects to '/'
+  // before this effect runs again — no duplicate is possible via refresh.
+  useEffect(() => {
+    if (!state?.orderId || state?.total == null) return;
+    if (purchaseFiredRef.current) return;
+    const lsKey = `subwikha_ga4_purch_${state.orderId}`;
+    if (localStorage.getItem(lsKey)) return;
+    purchaseFiredRef.current = true;
+    localStorage.setItem(lsKey, '1');
+    trackEvent('purchase', {
+      transaction_id: state.orderId,
+      value: state.total,
+      currency: 'INR',
+      items: (state.items || []).map(item => toGaItem(item)),
+    });
+  }, [state?.orderId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!state) return;

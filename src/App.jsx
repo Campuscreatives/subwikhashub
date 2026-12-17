@@ -224,6 +224,7 @@ export default function App() {
         wheelMultiplier: 0.9,
       });
       lenisInstance = lenis;
+      window.__lenis = lenis;
 
       const raf = (time) => {
         lenis.raf(time);

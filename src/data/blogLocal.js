@@ -57,7 +57,7 @@ export const localBlogPosts = [
     title: 'Handmade Gifts for Couples: Ideas That Carry Something of Yours',
     metaTitle: "Couple Gift Ideas Made by Hand | Subwikha's Hub",
     metaDescription:
-      'Handmade gifts for couples that feel personal rather than generic: photo frames, resin keepsakes and bouquets made to order in Coimbatore, with prices and making times.',
+      'Handmade gifts for couples that feel personal rather than generic: photo frames, resin keepsakes, bouquets and keychains made to order in Coimbatore.',
     date: BLOG_DATE,
     image: '/images/frame-6.webp',
     imageAlt: 'A4 wedding and couple photo frame with a black and white memory collage and printed names',
@@ -189,7 +189,7 @@ export const localBlogPosts = [
     title: '8 Ways to Turn One Picture into a Personalized Frame Gift',
     metaTitle: 'Personalized Photo Frame Gift Ideas | Subwikha\'s Hub',
     metaDescription:
-      'Eight ways to turn one photograph into a handmade personalized frame - Polaroid collages, wedding cutouts, desk frames and resin keepsakes, made to order in Coimbatore.',
+      'Eight personalized photo frame ideas: Polaroid collages, wedding cutouts, desk frames and resin keepsakes, all made to order in Coimbatore.',
     date: BLOG_DATE,
     image: '/images/frame-2.webp',
     imageAlt: 'Custom photo frame with a printed picture ready for personalization',

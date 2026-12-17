@@ -2,7 +2,7 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import Seo from '../../components/Seo/Seo';
 import { productHead, productImageAlt } from '../../lib/seo';
-import { buildProductFaqs } from '../../data/seoContent';
+import { buildProductFaqs, categoryPages } from '../../data/seoContent';
 import { fetchReviews, fetchReviewSummary } from '../../lib/reviewsApi';
 import { FaqList, Breadcrumbs } from '../../seo/content';
 import { useAllProducts } from '../../hooks/useAllProducts';
@@ -105,6 +105,7 @@ export default function ProductDetail() {
     );
   }
 
+  const categoryPage = categoryPages.find((c) => c.match?.(product));
   const related = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4);
   const discount = product.originalPrice ? Math.round((1 - activePrice / product.originalPrice) * 100) : 0;
 
@@ -258,7 +259,7 @@ export default function ProductDetail() {
 
   return (
     <div className={`page-container ${styles.detail}`}>
-      <Seo head={productHead(product, { outOfStock, rating: reviewData })} />
+      <Seo head={productHead(product, { outOfStock, rating: reviewData, categoryPage })} />
 
       {/* Breadcrumb - the same semantic <nav><ol> the crawler-visible HTML
           uses, so the trail a visitor sees and the trail a crawler reads are
@@ -269,6 +270,7 @@ export default function ProductDetail() {
           items={[
             { name: 'Home', path: '/' },
             { name: 'Shop', path: '/shop' },
+            ...(categoryPage ? [{ name: categoryPage.name, path: `/category/${categoryPage.slug}` }] : []),
             { name: product.name, path: `/product/${product.slug}` },
           ]}
         />

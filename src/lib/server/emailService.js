@@ -38,7 +38,7 @@ export async function resolveEmailSettings(db) {
   let saved = {};
   try {
     const snap = await db.collection(EMAIL_SETTINGS_COLLECTION).doc(EMAIL_SETTINGS_DOC).get();
-    if (snap.exists()) saved = snap.data() || {};
+    if (snap.exists) saved = snap.data() || {};
   } catch (err) {
     console.error('Could not read the email settings:', err);
   }
@@ -329,14 +329,41 @@ export async function sendFeedbackRequest(db, {
 /**
  * The customer's own order confirmation.
  *
- * A different template from the admin notification: it goes to the BUYER's
- * address only (never to a gift recipient), and only when the shop has
- * configured a customer template whose To field is `{{to_email}}`. Without
- * one this is a no-op rather than a second copy landing in the admin inbox.
+ * Routes through the configured provider:
+ *   - Resend: sends directly with the message as the email body (no external
+ *     template needed).
+ *   - EmailJS: requires EMAILJS_BUYER_TEMPLATE_ID; silently skips when it is
+ *     not configured so an unconfigured template never sends a copy to the
+ *     admin inbox instead.
  */
 export async function sendCustomerEmail(db, { to, name, subject, message }) {
+  if (!to) return false;
+
+  const settings = await resolveEmailSettings(db);
+
+  if (settings.provider === EMAIL_PROVIDER.RESEND) {
+    if (!settings.resendApiKey) {
+      console.error('Customer email skipped: RESEND_API_KEY is not set.');
+      return false;
+    }
+    try {
+      // Wrap the plain-text message in minimal HTML so it renders cleanly in
+      // email clients. The message was built as human-readable plain text so
+      // pre-wrap preserves its structure without reformatting.
+      const escaped = (message || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const html = `<pre style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;white-space:pre-wrap;margin:0;">${escaped}</pre>`;
+      await dispatch({ settings, recipient: to, subject, html, text: message });
+      return true;
+    } catch (err) {
+      console.error('Customer email failed:', err.message);
+      return false;
+    }
+  }
+
+  // EmailJS path — only runs when a buyer template is configured.
   const customerTemplateId = process.env.EMAILJS_BUYER_TEMPLATE_ID;
-  if (!customerTemplateId || !to) return false;
+  if (!customerTemplateId) return false;
   try {
     const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
@@ -373,7 +400,7 @@ export async function sendCustomerEmail(db, { to, name, subject, message }) {
 export async function retryNotification(db, key) {
   const logRef = db.collection(EMAIL_LOG_COLLECTION).doc(key);
   const snap = await logRef.get();
-  if (!snap.exists()) return { sent: false, error: 'That notification no longer exists.' };
+  if (!snap.exists) return { sent: false, error: 'That notification no longer exists.' };
   const previous = snap.data();
   if (previous.status === EMAIL_DELIVERY_STATUS.SENT) {
     return { sent: false, skipped: true, reason: 'It already went out.' };

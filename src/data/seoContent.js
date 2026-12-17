@@ -41,6 +41,7 @@ export const categoryPages = [
     metaDescription:
       'Order a handmade chocolate bouquet or a pipe cleaner flower bouquet online. Made to order in Coimbatore, customizable, delivered across India from ₹179.',
     match: (p) => p.category === 'bouquets',
+    intro: 'Two kinds of bouquet: a fresh chocolate bouquet that arrives with roses and chocolates you choose, or a handmade pipe cleaner flower bouquet that keeps its shape for years. Both are made to order in Coimbatore.',
     answer: (s) =>
       `A bouquet from ${SITE.name} costs ${s.range}: a pipe cleaner flower bouquet is ${rupee(179)}, and a chocolate bouquet runs from ${rupee(299)} (small) to ${rupee(699)} (large) with the chocolates you choose inside. Both take 3–5 business days to make in ${SITE.city}.`,
     details: [
@@ -60,15 +61,17 @@ export const categoryPages = [
       { q: 'How much does a chocolate bouquet cost?', a: `A chocolate bouquet from ${SITE.name} starts at ${rupee(299)} for a small bouquet, ${rupee(499)} for medium and ${rupee(699)} for large. The exact price depends on size and the chocolates you choose.` },
       { q: 'Can I choose the chocolates in my bouquet?', a: `Yes. Chocolates are chosen by you - share your preference with your order or by Instagram DM to ${SITE.instagramHandle}.` },
       { q: 'What is a good bouquet that lasts a long time?', a: `The pipe cleaner flower bouquet (${rupee(179)}) is handcrafted, never wilts and needs no watering, so it works as a lasting keepsake.` },
+      { q: 'How far in advance should I order a bouquet?', a: 'Both bouquets take 3–5 business days to make, then 3–4 days courier delivery. Order 7–10 days before the occasion to leave room for delivery.' },
     ],
   },
   {
     slug: 'photo-frames',
     name: 'Photo Frames',
-    h1: 'Personalized Photo Frames - Made to Order',
-    metaTitle: "Personalized Photo Frames Online | Subwikha's Hub",
+    h1: 'Personalized Photo Frames Online - Custom Sizes & Designs',
+    metaTitle: "Personalized Photo Frames Online India | Subwikha's Hub",
     metaDescription: 'Custom photo frames in 4×4, A5 and A4 sizes with your photos, names and message. Wedding, anniversary and birthday frames made in Coimbatore from ₹179.',
     match: (p) => p.category === 'frames',
+    intro: 'Every frame here is designed around the photos you send, not a fixed template. After you order, send your photos, names and message on Instagram — we show you a layout draft and only print once you say yes.',
     answer: (s) =>
       `A personalized photo frame from ${SITE.name} costs ${s.range}: a 4×4 frame is ${rupee(179)}, the A5 Custom Photo Frame is ${rupee(399)}, and the A4 birthday and wedding frames are ${rupee(499)}. Every frame is designed around the photos you send, which is why they take 5–7 business days to make before they are couriered anywhere in ${SITE.countryName}.`,
     details: [
@@ -89,16 +92,19 @@ export const categoryPages = [
       { q: 'What photo frame sizes do you make?', a: 'Custom photo frames are available in 4×4 inch, A5 and A4 sizes, depending on the design you choose.' },
       { q: 'How many photos can I add to a frame?', a: 'The A5 Custom Photo Frame holds up to 3 Polaroid-style photos, and the A4 Birthday Frame supports a collage of up to 6 photos.' },
       { q: 'Which frame is best for an anniversary?', a: 'The A5 Custom Photo Frame (₹399) and the A4 Wedding & Couple Frame (₹499) are the most popular couple gifts.' },
+      { q: 'How long does a custom photo frame take to make?', a: 'The 4×4 frame takes 3–5 business days; the A5 and A4 designed frames take 5–7 business days, plus about 3–4 days courier delivery.' },
+      { q: 'Can I see a layout preview before the frame is printed?', a: `Yes — after ordering, send your photos to ${SITE.instagramHandle} on Instagram and we confirm the design with a draft before printing anything.` },
     ],
   },
   {
     slug: 'resin-art',
     name: 'Resin Art',
     h1: 'Handmade Resin Art Gifts - Keychains, Coasters & Photo Keepsakes',
-    metaTitle: "Handmade Resin Art & Photo Gifts | Subwikha's Hub",
+    metaTitle: "Handmade Resin Art & Photo Gifts India | Subwikha's Hub",
     metaDescription:
       'Handmade resin art gifts made in Coimbatore: resin photo keychains, pressed-flower heart and globe keychains, and custom resin photo coasters from ₹99.',
     match: (p) => ['resin', 'photo', 'coasters'].includes(p.category),
+    intro: 'Each resin piece is hand-cast in a mould, cured, and finished by hand — which is why no two look quite identical. Photo pieces carry your own photograph set permanently inside the resin.',
     answer: (s) =>
       `Resin art gifts from ${SITE.name} cost ${s.range}: the letter, heart and globe keychains are ${rupee(99)}, the resin photo keychain is ${rupee(149)} and the custom resin photo coaster is ${rupee(259)}. Pieces without a photo take 3–5 business days; pieces carrying your own photo take 5–7, because the print has to be made and the resin has to cure.`,
     details: [
@@ -115,8 +121,9 @@ export const categoryPages = [
     ],
     faqs: [
       { q: 'How long does resin art take to make?', a: 'Resin keychains take 3–5 business days; resin photo keychains and photo coasters take 5–7 business days, plus delivery.' },
-      { q: 'Can I put my own photo in resin?', a: 'Yes - the Resin Photo Keychain and Custom Resin Photo Coaster are both made with your own photo.' },
+      { q: 'Can I put my own photo in resin?', a: 'Yes — the Resin Photo Keychain and Custom Resin Photo Coaster are both made with your own photo set inside clear resin.' },
       { q: 'Are resin pieces identical?', a: 'No. Each resin piece is handmade, so small variations in pressed flowers, foil and finish make every piece unique.' },
+      { q: 'What is the most affordable handmade resin gift?', a: `The Resin Letter, Heart and Globe Keychains are each ${rupee(99)} — the entry point for handmade resin art gifts.` },
     ],
   },
   {
@@ -126,6 +133,7 @@ export const categoryPages = [
     metaTitle: "Handmade & Custom Keychains Online | Subwikha's Hub",
     metaDescription: 'Shop handmade and custom keychains: resin photo keychains, letter and flower keychains, pipe cleaner roses and bell keychains from ₹49, delivered across India.',
     match: (p) => ['metal', 'resin', 'photo', 'pipe'].includes(p.category),
+    intro: 'From ₹49 pipe cleaner flowers to ₹149 photo keychains, every keychain here is small enough to send with a card and personal enough to keep. The resin keychains come in a gift box.',
     answer: (s) =>
       `Keychains at ${SITE.name} cost ${s.range}. The pipe cleaner flower, pink daisy and red rose keychains are ${rupee(49)}, the resin letter, heart and globe keychains and the evil eye bell keychain are ${rupee(99)}, and the resin photo keychain - the one that carries your own picture - is ${rupee(149)}. Ready in ${s.days} business days, depending on the piece.`,
     details: [
@@ -139,16 +147,19 @@ export const categoryPages = [
     faqs: [
       { q: 'What is the cheapest keychain?', a: 'The pipe cleaner flower, pink daisy and red rose keychains are the most affordable at ₹49 each.' },
       { q: 'Which keychain can hold my photo?', a: 'The Resin Photo Keychain (₹149) is cast with your own photo inside a clear resin circle.' },
+      { q: 'Which keychains are customizable?', a: `The Resin Letter Keychain (${rupee(99)}) takes any initial, the Resin Photo Keychain (${rupee(149)}) carries your own photo, and the Pipe Cleaner Flower Keychain (${rupee(49)}) is available in Pink Daisy, Orange Bloom and Red Rose.` },
+      { q: 'What is a good keychain gift under ₹100?', a: `The Pipe Cleaner Flower, Pink Daisy and Red Rose Keychains are each ${rupee(49)}, and the Resin Letter, Heart and Globe Keychains and the Evil Eye Bell Keychain are each ${rupee(99)}.` },
     ],
   },
   {
     slug: 'night-lights',
     name: 'Night Lights',
-    h1: 'Cute Night Lights & Colour-Changing Lamps as Gifts',
-    metaTitle: "Cute Night Lights & Panda Lamps | Subwikha's Hub",
+    h1: 'Night Lights & Colour-Changing Lamps - Handmade Gifts Online',
+    metaTitle: "USB Night Lights & Panda Lamps Online India | Subwikha's Hub",
     metaDescription:
-      'Cute silicone animal night lights and a 7-colour panda lamp, USB rechargeable and gift-ready. Order online from ₹129 with delivery across India.',
+      'Cute silicone animal night lights (panda, bear, unicorn) and a 7-colour panda lamp, USB rechargeable and gift-ready. Order from ₹129, delivered across India.',
     match: (p) => p.category === 'lighting',
+    intro: 'USB rechargeable and gift-ready, these soft silicone lamps make a thoughtful present without needing a battery change. The small animal light glows in warm white; the large panda lamp cycles through seven colours at the touch of a button.',
     answer: (s) =>
       `Night lights from ${SITE.name} cost ${s.range}: the Cute Animal Night Light in panda, bear or unicorn is ${rupee(129)}, and the large Panda Colour-Changing Lamp, which glows in seven colours, is ${rupee(399)}. Both are USB rechargeable, ready in ${s.days} business days, and they travel better than a bouquet of flowers simply because they cannot wilt.`,
     details: [
@@ -158,8 +169,10 @@ export const categoryPages = [
       ] },
     ],
     faqs: [
-      { q: 'Are the night lights rechargeable?', a: 'Yes, both night lights are USB rechargeable.' },
+      { q: 'Are the night lights rechargeable?', a: 'Yes, both night lights are USB rechargeable with a standard micro-USB cable — no batteries to replace.' },
       { q: 'What colours does the panda lamp show?', a: 'The Panda Colour-Changing Lamp cycles through 7 colours: white, red, green, blue, yellow, pink and purple.' },
+      { q: 'Which night light is the best birthday gift for a child?', a: `The Cute Animal Night Light (${rupee(129)}) in panda, bear or unicorn is a popular birthday gift for children: it is soft silicone, squeeze-activated and USB rechargeable.` },
+      { q: 'What is a good desk or bedside gift under ₹400?', a: `The Cute Animal Night Light (${rupee(129)}) for a warm bedside glow, or the Panda Colour-Changing Lamp (${rupee(399)}) for a larger lamp that cycles through seven colours.` },
     ],
   },
   {
@@ -264,9 +277,23 @@ export const giftPages = [
     answer: (s) =>
       `${s.n} handmade birthday gifts are available at ${SITE.name}, priced ${s.range}. The Custom A4 Birthday Frame (${rupee(499)}) is the one built around a date, a Chocolate Bouquet (from ${rupee(299)}) arrives with roses and something to eat, and the resin keychains (from ${rupee(99)}) are ready fastest. Every one is made to order in ${SITE.city} and delivered across ${SITE.countryName}.`,
     intro: 'A birthday gift works best when it is about the day itself: a frame with the date marked, a bouquet with their favourite chocolates in it, or a small keychain that turns up with something else they already love.',
+    details: [
+      { h: 'Birthday gifts by budget', items: [
+        `Under ${rupee(200)}: Resin Letter or Heart Keychain (${rupee(99)}), Evil Eye Bell Keychain (${rupee(99)}), Cute Animal Night Light (${rupee(129)}), Resin Photo Keychain (${rupee(149)}), Pipe Cleaner Flower Bouquet (${rupee(179)}).`,
+        `Under ${rupee(500)}: Custom Resin Photo Coaster (${rupee(259)}), Panda Colour-Changing Lamp (${rupee(399)}), Custom Photo Frame with Spotify code (${rupee(399)}), Custom A4 Birthday Frame (${rupee(499)}).`,
+        `Big bouquet: Medium Chocolate Bouquet (${rupee(499)}), Large Chocolate Bouquet (${rupee(699)}) — the grandest gift for a milestone birthday.`,
+      ] },
+      { h: 'Making time by gift type', items: [
+        '2–4 business days: pipe cleaner keychains, evil eye bell keychain, cute animal night light, panda lamp.',
+        '3–5 business days: resin letter, heart and globe keychains, pipe cleaner bouquet, 4×4 frame.',
+        '5–7 business days: resin photo keychain, photo coasters, all A4/A5 photo frames — order 10–14 days ahead for a photo gift on a specific date.',
+      ] },
+    ],
     faqs: [
       { q: 'What is the most popular personalized birthday gift?', a: `The Custom A4 Birthday Frame (${rupee(499)}) with a highlighted calendar date, up to six photos and a birthday message is our most requested birthday frame, alongside Chocolate Bouquets from ${rupee(299)}.` },
       { q: 'How early should I order a birthday gift?', a: 'Order 7–10 days ahead for keychains, night lights and bouquets (3–5 business days making time), and 10–14 days ahead for photo frames and resin photo gifts (5–7 business days).' },
+      { q: 'What is a good personalized birthday gift under ₹200?', a: `The Resin Photo Keychain (${rupee(149)}) with their photo set in clear resin, or the Pipe Cleaner Flower Bouquet (${rupee(179)}) that never wilts, are both under ${rupee(200)} and feel genuinely personal.` },
+      { q: 'Can I add a birthday message to any gift?', a: 'Yes — a personalized message card is included with every order. Bouquets include a hand-written card; for frames, the message is printed inside the design.' },
     ],
   },
   {
@@ -280,9 +307,19 @@ export const giftPages = [
     answer: (s) =>
       `${SITE.name} has ${s.n} handmade anniversary gifts priced ${s.range}. The A4 Wedding & Couple Frame (${rupee(499)}) and the Custom Photo Frame (${rupee(399)}) are built around photographs of the two of you; a Chocolate Bouquet (from ${rupee(299)}) is the one to send when you want it to arrive on the day. The photo pieces take 5–7 business days to make.`,
     intro: 'Anniversary gifts tend to be remembered for what is inside them - a photo, a date, a song - rather than for the object itself. Most of the pieces here are personalized for the two of you, which is why they need a few extra days.',
+    details: [
+      { h: 'Anniversary gifts by type', items: [
+        `Photo keepsakes: Custom Photo Frame (${rupee(399)}) with up to 3 Polaroids, calligraphy name, quote and Spotify code; A4 Wedding & Couple Frame (${rupee(499)}) with couple cutout on a vintage black and white collage.`,
+        `Carry it daily: Resin Photo Keychain (${rupee(149)}) with your photograph set in clear resin on a silver keyring.`,
+        `For the coffee table: Custom Resin Photo Coaster (${rupee(259)}) with gold and silver foil and your anniversary date engraved.`,
+        `Bouquet: Chocolate Bouquet from ${rupee(299)} (small), ${rupee(499)} (medium) or ${rupee(699)} (large) with a personalized message card.`,
+      ] },
+    ],
     faqs: [
       { q: 'What is a good handmade anniversary gift under ₹500?', a: `The A5 Custom Photo Frame (${rupee(399)}) with Polaroid photos and a Spotify song code, the Custom Resin Photo Coaster (${rupee(259)}) engraved with your anniversary date, and the Resin Photo Keychain (${rupee(149)}) are all under ${rupee(500)}.` },
-      { q: 'Can I pair a bouquet and a photo frame as one anniversary gift?', a: 'Yes - use the Build a Hamper page to combine 2 to 4 gifts and get an automatic 10% discount on the bundle.' },
+      { q: 'Can I pair a bouquet and a photo frame as one anniversary gift?', a: 'Yes — use the Build a Hamper page to combine 2 to 4 gifts and get an automatic 10% discount on the bundle.' },
+      { q: 'Which anniversary gift includes a Spotify song code?', a: `The A5 Custom Photo Frame (${rupee(399)}) includes a scannable Spotify code for one song, alongside up to three Polaroid photos, a calligraphy name and a personal quote.` },
+      { q: 'How long before our anniversary should I order?', a: 'Photo frames and resin photo pieces take 5–7 business days to make, plus 3–4 days for courier delivery. Order at least 10–14 days before the anniversary to arrive on time.' },
     ],
   },
   {
@@ -432,9 +469,22 @@ export const giftPages = [
     answer: (s) =>
       `${s.n} handmade gifts at ${SITE.name} cost under ${rupee(500)} in every size option, ranging ${s.range}. Pipe cleaner keychains start at ${rupee(49)}, resin keychains are ${rupee(99)}, and photo frames, night lights and bouquets all stay below ${rupee(500)}. Most of them can carry a photo, a name or a message.`,
     intro: 'A small budget does not mean a generic gift. Everything under ₹500 here is still handmade, and several pieces carry a photograph - which is more personal than most of what costs more.',
+    details: [
+      { h: 'What you can personalize under ₹500', items: [
+        `Pipe Cleaner Flower, Pink Daisy and Red Rose Keychains (${rupee(49)}): choose the flower colour at checkout.`,
+        `Resin Letter Keychain (${rupee(99)}): choose any letter — a charm with glitter, pressed flowers or a marble swirl.`,
+        `Resin Photo Keychain (${rupee(149)}): your photograph set in clear resin on a silver keyring.`,
+        `Custom 4×4 Frame (${rupee(179)}): a desk frame with your photo, quote or design printed inside.`,
+        `Pipe Cleaner Flower Bouquet (${rupee(179)}): choose the flower colour and bouquet size.`,
+        `Custom Resin Photo Coaster (${rupee(259)}): your photo with gold and silver foil, engraved name or date, on a wooden easel.`,
+        `Custom Photo Frame (${rupee(399)}): Polaroid photos, calligraphy name, quote and a Spotify scan code.`,
+        `Chocolate Bouquet (${rupee(299)}–${rupee(499)} small/medium): roses and chocolates with a personalized message card.`,
+      ] },
+    ],
     faqs: [
       { q: 'What are the best handmade gifts between ₹200 and ₹500?', a: `Standout picks between ₹200 and ₹500 include the Custom Resin Photo Coaster (${rupee(259)}), A5 Custom Photo Frame (${rupee(399)}), Panda Colour-Changing Lamp (${rupee(399)}), and A4 Birthday or Wedding Frames (${rupee(499)}).` },
-      { q: 'Is delivery included in the ₹500 price?', a: `Delivery is calculated by PIN code at checkout - from ${rupee(SITE.deliveryChargeFrom)} in local Coimbatore areas or free if you collect from our studio.` },
+      { q: 'Is delivery included in the ₹500 price?', a: `Delivery is calculated by PIN code at checkout — from ${rupee(SITE.deliveryChargeFrom)} in local Coimbatore areas or free if you collect from our studio.` },
+      { q: 'Which gifts under ₹500 include a photo?', a: `The Resin Photo Keychain (${rupee(149)}), Custom 4×4 Frame (${rupee(179)}), Custom Resin Photo Coaster (${rupee(259)}) and A5 Custom Photo Frame (${rupee(399)}) all carry your own photograph.` },
     ],
   },
   {
